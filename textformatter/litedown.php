@@ -20,17 +20,12 @@ class litedown
 	/** @var ContainerInterface */
 	protected $container;
 
-	/** @var \phpbb\config\config */
-	protected $config;
-
 	/**
-	 * @param ContainerInterface    $container Service container
-	 * @param \phpbb\config\config $config    Configuration
+	 * @param ContainerInterface $container Service container
 	 */
-	public function __construct(ContainerInterface $container, \phpbb\config\config $config)
+	public function __construct(ContainerInterface $container)
 	{
 		$this->container = $container;
-		$this->config = $config;
 	}
 
 	/**
@@ -56,11 +51,11 @@ class litedown
 		$parser->enable_bbcode('quote');
 		$parser->enable_bbcode('url');
 		$parser->set_vars(array(
-			'max_font_size'  => $this->config['max_post_font_size'],
-			'max_img_height' => $this->config['max_post_img_height'],
-			'max_img_width'  => $this->config['max_post_img_width'],
-			'max_smilies'    => $this->config['max_post_smilies'],
-			'max_urls'       => $this->config['max_post_urls'],
+			'max_font_size'  => 0,
+			'max_img_height' => 0,
+			'max_img_width'  => 0,
+			'max_smilies'    => 0,
+			'max_urls'       => 0,
 		));
 
 		return $parser->parse($decode_entities ? html_entity_decode($text, ENT_QUOTES) : $text);

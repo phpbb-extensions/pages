@@ -24,7 +24,15 @@ class litedown_test extends \phpbb_test_case
 		$parser->expects(self::once())->method('disable_magic_url');
 		$parser->expects(self::once())->method('enable_smilies');
 		$parser->expects(self::exactly(4))->method('enable_bbcode');
-		$parser->expects(self::once())->method('set_vars');
+		$parser->expects(self::once())
+			->method('set_vars')
+			->with(array(
+				'max_font_size'  => 0,
+				'max_img_height' => 0,
+				'max_img_width'  => 0,
+				'max_smilies'    => 0,
+				'max_urls'       => 0,
+			));
 		$parser->expects(self::once())
 			->method('parse')
 			->with('**Markdown**')
@@ -36,7 +44,7 @@ class litedown_test extends \phpbb_test_case
 			->with('phpbb.pages.text_formatter.parser')
 			->willReturn($parser);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\config\config(array()));
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<r><STRONG>Markdown</STRONG></r>', $litedown->parse('**Markdown**', true, false, true));
 	}
 
@@ -56,7 +64,7 @@ class litedown_test extends \phpbb_test_case
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturn($parser);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\config\config(array()));
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame(
 			'<t>&amp;lt;script&amp;gt;</t>',
 			$litedown->parse('&lt;script&gt;', false, false, false, false)
@@ -81,7 +89,7 @@ class litedown_test extends \phpbb_test_case
 			->with('phpbb.pages.text_formatter.renderer')
 			->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\config\config(array()));
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<p>Page</p>', $litedown->render('<r/>', false));
 	}
 
@@ -100,7 +108,7 @@ class litedown_test extends \phpbb_test_case
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\config\config(array()));
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 
 		$this->expectException('\RuntimeException');
 		$this->expectExceptionMessage('Rendering failed');

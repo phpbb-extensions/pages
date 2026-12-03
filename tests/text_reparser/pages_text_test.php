@@ -66,6 +66,37 @@ class pages_text_test extends \phpbb_textreparser_test_row_based_plugin
 		self::assertSame($text, $this->get_rows(array(2))[0]['text']);
 	}
 
+	public static function automatic_email_data()
+	{
+		$plain = '<t>Write to admin@example.com for help.</t>';
+		$linked = '<r>Write to <EMAIL email="admin@example.com">admin@example.com</EMAIL> for help.</r>';
+
+		return array(
+			'preserve email link' => array($linked, OPTION_FLAG_BBCODE | OPTION_FLAG_LINKS, $linked),
+			'restore email link' => array($plain, OPTION_FLAG_BBCODE | OPTION_FLAG_LINKS, $linked),
+			'leave email as text' => array($plain, OPTION_FLAG_BBCODE, $plain),
+		);
+	}
+
+	/**
+	 * @dataProvider automatic_email_data
+	 */
+	public function test_standard_reparse_uses_saved_parse_links_option($text, $options, $expected)
+	{
+		$this->db->sql_query('UPDATE phpbb_pages SET ' . $this->db->sql_build_array('UPDATE', array(
+			'page_content' => $text,
+			'page_content_bbcode_options' => $options,
+			'page_content_bbcode_uid' => '',
+		)) . ' WHERE page_id = 2');
+
+		$reparser = $this->get_reparser();
+		$reparser->reparse_range(2, 2);
+		self::assertSame($expected, $this->get_rows(array(2))[0]['text']);
+
+		$reparser->reparse_range(2, 2);
+		self::assertSame($expected, $this->get_rows(array(2))[0]['text']);
+	}
+
 	public function test_forced_reparse_preserves_literal_entities()
 	{
 		$text = '<t>[b]&amp;lt;literal&amp;gt;[/b]</t>';
