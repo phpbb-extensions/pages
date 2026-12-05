@@ -50,7 +50,7 @@ interface page_interface
 
 	/**
 	* Get all custom page link icons (SVG, PNG and GIF)
-	* Added by the user to the core style/theme/images directories
+	* Added by the user to images/pages or legacy style directories
 	*
 	* @return array Array of icon image paths
 	* @access public
@@ -69,7 +69,7 @@ interface page_interface
 
 	/**
 	* Get custom page templates (pages_*.html)
-	* Added by the user to the core style/template directores
+	* Includes files from the board styles and the extension
 	*
 	* @return array Array of template file paths
 	* @access public

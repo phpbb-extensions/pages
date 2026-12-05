@@ -56,6 +56,11 @@ services:
             - '@template'
             - '@user'
 
+    phpbb.pages.icon_storage:
+        class: phpbb\pages\storage\icon_storage
+        arguments:
+            - '%core.root_path%'
+
     phpbb.pages.listener:
         class: phpbb\pages\event\listener
         arguments:
@@ -139,6 +144,7 @@ services:
             - '%phpbb.pages.tables.pages%'
             - '%phpbb.pages.tables.pages_links%'
             - '%phpbb.pages.tables.pages_pages_links%'
+            - '@phpbb.pages.icon_storage'
 
     phpbb.pages.routing.loader:
         class: phpbb\pages\routing\page_loader
