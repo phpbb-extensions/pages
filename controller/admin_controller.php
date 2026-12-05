@@ -469,7 +469,7 @@ class admin_controller implements admin_interface
 			trigger_error($this->lang->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
 
-		$this->cache->destroy('_pages_icons');
+		$this->cache->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
 	}
 
 	/**
