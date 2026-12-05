@@ -20,9 +20,6 @@ class page implements page_interface
 {
 	public const ICON_CACHE_KEY = '_pages_link_icons';
 
-	/** @var icon_storage|null */
-	private $icon_storage;
-
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -34,6 +31,9 @@ class page implements page_interface
 
 	/** @var \phpbb\extension\manager */
 	protected $extension_manager;
+
+	/** @var icon_storage */
+	protected $icon_storage;
 
 	/** @var \phpbb\user */
 	protected $user;
@@ -53,18 +53,18 @@ class page implements page_interface
 	/**
 	* Constructor
 	*
-	* @param \phpbb\cache\driver\driver_interface $cache                    Cache driver interface
-	* @param ContainerInterface                   $container                Service container interface
-	* @param \phpbb\db\driver\driver_interface    $db                       Database connection
-	* @param \phpbb\extension\manager             $extension_manager        Extension manager object
-	* @param \phpbb\user                          $user                     User object
-	* @param string                               $pages_table              Table name
-	* @param string                               $pages_links_table        Table name
-	* @param string                               $pages_pages_links_table  Table name
-	* @param icon_storage|null                    $icon_storage             Custom icon storage
+	* @param \phpbb\cache\driver\driver_interface $cache                   Cache driver interface
+	* @param ContainerInterface                   $container               Service container interface
+	* @param \phpbb\db\driver\driver_interface    $db                      Database connection
+	* @param \phpbb\extension\manager             $extension_manager       Extension manager object
+	* @param icon_storage                         $icon_storage            Custom icon storage
+	* @param \phpbb\user                          $user                    User object
+	* @param string                               $pages_table             Table name
+	* @param string                               $pages_links_table       Table name
+	* @param string                               $pages_pages_links_table Table name
 	* @access public
 	*/
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, ContainerInterface $container, \phpbb\db\driver\driver_interface $db, \phpbb\extension\manager $extension_manager, \phpbb\user $user, $pages_table, $pages_links_table, $pages_pages_links_table, ?icon_storage $icon_storage = null)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, ContainerInterface $container, \phpbb\db\driver\driver_interface $db, \phpbb\extension\manager $extension_manager, icon_storage $icon_storage, \phpbb\user $user, $pages_table, $pages_links_table, $pages_pages_links_table)
 	{
 		$this->cache = $cache;
 		$this->container = $container;
@@ -171,10 +171,7 @@ class page implements page_interface
 				return in_array(pathinfo($path, PATHINFO_EXTENSION), icon_storage::EXTENSIONS, true);
 			}, ARRAY_FILTER_USE_KEY);
 
-			if ($this->icon_storage !== null)
-			{
-				$icons = $this->icon_storage->get_icons() + $icons;
-			}
+			$icons = $this->icon_storage->get_icons() + $icons;
 
 			$this->cache->put(self::ICON_CACHE_KEY, $icons);
 		}

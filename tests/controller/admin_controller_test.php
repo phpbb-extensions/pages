@@ -123,11 +123,14 @@ class admin_controller_test extends \phpbb_database_test_case
 		$operator_container->method('get')
 			->with('phpbb.pages.entity')
 			->willReturnCallback($entity_factory);
+		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
+		$icon_storage->method('get_icons')->willReturn(array());
 		$this->page_operator = new \phpbb\pages\operators\page(
 			$cache,
 			$operator_container,
 			$this->db,
 			$extension_manager,
+			$icon_storage,
 			$user,
 			'phpbb_pages',
 			'phpbb_pages_links',

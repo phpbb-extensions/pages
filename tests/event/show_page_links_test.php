@@ -91,6 +91,8 @@ class show_page_links_test extends \phpbb_database_test_case
 			->getMock();
 
 		// Set up the listener
+		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
+		$icon_storage->method('get_icons')->willReturn(array());
 		$listener = new \phpbb\pages\event\listener(
 			$auth,
 			$controller_helper,
@@ -100,6 +102,7 @@ class show_page_links_test extends \phpbb_database_test_case
 				$phpbb_container,
 				$db,
 				$ext_manager,
+				$icon_storage,
 				$user,
 				'phpbb_pages',
 				'phpbb_pages_links',

@@ -65,11 +65,11 @@ class page_operator_get_page_icon_test extends \phpbb_test_case
 				$this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class),
 				$this->createMock(\phpbb\db\driver\driver_interface::class),
 				new \phpbb_mock_extension_manager($root . '/'),
+				$assets,
 				$user,
 				'phpbb_pages',
 				'phpbb_pages_links',
-				'phpbb_pages_pages_links',
-				$assets
+				'phpbb_pages_pages_links'
 			);
 			$operator = new \phpbb\pages\operators\page(...$arguments);
 
