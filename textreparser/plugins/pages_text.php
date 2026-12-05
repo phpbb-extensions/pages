@@ -76,7 +76,6 @@ class pages_text extends \phpbb\textreparser\row_based_plugin
 	 */
 	private function reparse_standard_content(array $record, bool $force_bbcode_reparsing): string
 	{
-		$record['enable_magic_url'] = $this->guess_magic_url($record);
 		$record = $this->add_missing_fields($record);
 
 		$flags = ($record['enable_bbcode'] || $force_bbcode_reparsing) ? OPTION_FLAG_BBCODE : 0;
