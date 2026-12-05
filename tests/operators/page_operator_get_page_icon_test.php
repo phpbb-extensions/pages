@@ -3,7 +3,7 @@
 *
 * Pages extension for the phpBB Forum Software package.
 *
-* @copyright (c) 2014 phpBB Limited <https://www.phpbb.com>
+* @copyright (c) 2026 phpBB Limited <https://www.phpbb.com>
 * @license GNU General Public License, version 2 (GPL-2.0)
 *
 */
@@ -16,13 +16,19 @@ class page_operator_get_page_icon_test extends \phpbb_test_case
 	{
 		$root = tempnam(sys_get_temp_dir(), 'pages-icons-');
 		unlink($root);
-		mkdir($root);
+		if (!mkdir($root) && !is_dir($root))
+		{
+			$this->fail(sprintf('Directory "%s" was not created', $root));
+		}
 
 		try
 		{
 			foreach (array('child', 'parent', 'prosilver', 'unrelated') as $style)
 			{
-				mkdir("$root/styles/$style/theme/images", 0777, true);
+				if (!mkdir("$root/styles/$style/theme/images", 0777, true) && !is_dir("$root/styles/$style/theme/images"))
+				{
+					$this->fail(sprintf('Directory "%s" was not created', "$root/styles/$style/theme/images"));
+				}
 			}
 
 			$files = array(

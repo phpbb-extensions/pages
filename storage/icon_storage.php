@@ -3,12 +3,15 @@
 *
 * Pages extension for the phpBB Forum Software package.
 *
-* @copyright (c) 2014 phpBB Limited <https://www.phpbb.com>
+* @copyright (c) 2026 phpBB Limited <https://www.phpbb.com>
 * @license GNU General Public License, version 2 (GPL-2.0)
 *
 */
 
 namespace phpbb\pages\storage;
+
+use phpbb\filesystem\exception\filesystem_exception;
+use phpbb\filesystem\filesystem_interface;
 
 class icon_storage
 {
@@ -23,7 +26,12 @@ class icon_storage
 		$this->root = $root_path . self::DIRECTORY;
 	}
 
-	public function create_directories(\phpbb\filesystem\filesystem_interface $filesystem, array $styles)
+	/**
+	 * @param filesystem_interface $filesystem
+	 * @param array $styles
+	 * @return void
+	 */
+	public function create_directories(filesystem_interface $filesystem, array $styles)
 	{
 		$directories = array($this->root);
 		foreach (array_unique(array_merge(array('all', 'prosilver'), $styles)) as $style)
@@ -38,23 +46,25 @@ class icon_storage
 		{
 			if (is_link($directory))
 			{
-				throw new \phpbb\filesystem\exception\filesystem_exception('FILESYSTEM_CANNOT_CREATE_DIRECTORY', $directory);
+				throw new filesystem_exception('FILESYSTEM_CANNOT_CREATE_DIRECTORY', $directory);
 			}
 
 			try
 			{
 				$filesystem->mkdir($directory);
 			}
-			catch (\phpbb\filesystem\exception\filesystem_exception $e)
+			catch (filesystem_exception $e)
 			{
-				throw new \phpbb\filesystem\exception\filesystem_exception($e->getMessage(), $directory, array(), $e);
+				throw new filesystem_exception($e->getMessage(), $directory, array(), $e);
 			}
 		}
 	}
 
 	/**
-	* Return board-relative file paths in the same format as the phpBB finder.
-	*/
+	 * Return board-relative file paths in the same format as the phpBB finder.
+	 *
+	 * @return array
+	 */
 	public function get_icons()
 	{
 		$paths = array();
