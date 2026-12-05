@@ -54,7 +54,7 @@ class admin_controller_test extends pages_functional_base
 		self::request('GET', 'index.php');
 
 		$cache = $this->get_cache_driver();
-		$cached_icons = $cache->get('_pages_icons');
+		$cached_icons = $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY);
 		self::assertIsArray($cached_icons);
 
 		// A request without a valid form key must not purge the icon cache
@@ -62,7 +62,7 @@ class admin_controller_test extends pages_functional_base
 		$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
 		$cache->unload();
 		$cache->load();
-		self::assertSame($cached_icons, $cache->get('_pages_icons'));
+		self::assertSame($cached_icons, $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
 
 		// Submitting the purge form with its form key clears the icon cache
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
@@ -70,7 +70,7 @@ class admin_controller_test extends pages_functional_base
 		self::submit($form);
 		$cache->unload();
 		$cache->load();
-		self::assertFalse($cache->get('_pages_icons'));
+		self::assertFalse($cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
 	}
 
 	/**

@@ -17,6 +17,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 */
 class page implements page_interface
 {
+	public const ICON_CACHE_KEY = '_pages_link_icons';
+
+	private const ICON_EXTENSIONS = array('svg', 'png', 'gif');
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -31,6 +35,9 @@ class page implements page_interface
 
 	/** @var \phpbb\user */
 	protected $user;
+
+	/** @var array|null */
+	private $page_icons;
 
 	/** @var string */
 	protected $pages_table;
@@ -140,7 +147,7 @@ class page implements page_interface
 	}
 
 	/**
-	* Get all custom page link icons (pages_*.gif)
+	* Get all custom page link icons (SVG, PNG and GIF)
 	* Added by the user to the core style/theme/images directories
 	*
 	* @return array Array of icon image paths
@@ -148,15 +155,23 @@ class page implements page_interface
 	*/
 	public function get_page_icons()
 	{
-		// For efficiency, found icons are cached
-		if (($icons = $this->cache->get('_pages_icons')) === false)
+		if ($this->page_icons !== null)
 		{
-			$icons = $this->find('styles', 'pages_', '.gif');
-
-			$this->cache->put('_pages_icons', $icons);
+			return $this->page_icons;
 		}
 
-		return $icons;
+		// For efficiency, found icons are cached
+		if (($icons = $this->cache->get(self::ICON_CACHE_KEY)) === false)
+		{
+			$icons = array_filter($this->find('styles', 'pages_', ''), static function ($path) {
+				return in_array(pathinfo($path, PATHINFO_EXTENSION), self::ICON_EXTENSIONS, true);
+			}, ARRAY_FILTER_USE_KEY);
+
+			$this->cache->put(self::ICON_CACHE_KEY, $icons);
+		}
+
+		$this->page_icons = $icons;
+		return $this->page_icons;
 	}
 
 	/**
@@ -169,25 +184,42 @@ class page implements page_interface
 	*/
 	public function get_page_icon($name)
 	{
-		static $icons;
+		$icons = $this->get_page_icons();
+		$filename = 'pages_' . $name . '.gif';
+		$path = 'styles/' . $this->user->style['style_path'] . '/theme/images/' . $filename;
 
-		// We only need to load the icons once
-		if ($icons === null)
+		return isset($icons[$path]) ? $filename : '';
+	}
+
+	/**
+	* Get the board-relative path to a custom page link icon.
+	*
+	* @param string $name Page route name
+	* @return string Icon path, or an empty string when no icon matches
+	*/
+	public function get_page_icon_path($name)
+	{
+		$icons = $this->get_page_icons();
+		$styles = array($this->user->style['style_path']);
+		if (!empty($this->user->style['style_parent_id']))
 		{
-			$icons = $this->get_page_icons();
+			$styles = array_merge($styles, array_reverse(explode('/', $this->user->style['style_parent_tree'])));
 		}
 
-		$icon = '';
-		foreach ($icons as $icon_path => $ext_name)
+		foreach ($styles as $style)
 		{
-			if (strpos($icon_path, $this->user->style['style_path'] . '/theme/images/pages_' . $name . '.gif') !== false)
+			$prefix = 'styles/' . $style . '/theme/images/pages_' . $name . '.';
+			foreach (self::ICON_EXTENSIONS as $extension)
 			{
-				$icon = 'pages_' . $name . '.gif';
-				break;
+				$path = $prefix . $extension;
+				if (isset($icons[$path]))
+				{
+					return $path;
+				}
 			}
 		}
 
-		return $icon;
+		return '';
 	}
 
 	/**
@@ -221,7 +253,8 @@ class page implements page_interface
 			->suffix($suffix)
 			->core_path("$path/")
 			->extension_directory("/$path")
-			->find()
+			// The icon scan has its own cache so the ACP purge can refresh it.
+			->find($suffix !== '')
 		;
 	}
 

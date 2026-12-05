@@ -49,7 +49,7 @@ interface page_interface
 	public function delete_page($page_id);
 
 	/**
-	* Get all custom page link icons (pages_*.gif)
+	* Get all custom page link icons (SVG, PNG and GIF)
 	* Added by the user to the core style/theme/images directories
 	*
 	* @return array Array of icon image paths

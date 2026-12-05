@@ -374,7 +374,7 @@ class admin_controller_test extends \phpbb_database_test_case
 	public function test_purge_icons_destroys_only_pages_icon_cache()
 	{
 		$cache = $this->createMock(\phpbb\cache\driver\driver_interface::class);
-		$cache->expects(self::once())->method('destroy')->with('_pages_icons');
+		$cache->expects(self::once())->method('destroy')->with(\phpbb\pages\operators\page::ICON_CACHE_KEY);
 		$this->replace_controller_service('cache', $cache);
 
 		$this->controller->purge_icons();
