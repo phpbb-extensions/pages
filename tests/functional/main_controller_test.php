@@ -57,7 +57,7 @@ TWIG
 		self::assertDirectoryExists($images . 'prosilver');
 		foreach ($files as $path => $contents)
 		{
-			self::assertFileDoesNotExist($path);
+			self::assertFileNotExists($path);
 		}
 		try
 		{
