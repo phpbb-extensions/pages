@@ -60,10 +60,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Private',
 	'ACP_PAGES_EMPTY'					=> 'No pages found',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Purge icons',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Purge pages icons cache',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Purge this cache after adding, renaming, moving or removing icon files.<br><br>Place custom SVG, PNG or GIF icons in <samp class="error">images/pages/all/</samp> to share it across styles. Use the page’s URL route in the filename (e.g.: <samp class="error">pages_route.png</samp>). For a style-specific override, add the icon to <samp class="error">images/pages/*style*/</samp>, where <samp class="error">*style*</samp> is the style’s directory name.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Page link icon cache',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Purge the icon cache after adding, renaming, moving or removing custom image files for page links.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Purge icon cache',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Are you sure you want to delete this page?',
@@ -97,7 +97,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Page link locations',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Select one or more locations where the link to this page can appear. Use CTRL+CLICK (or CMD+CLICK on Mac) to select/deselect more than one item.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Page link icon',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Enter the name of a <strong><a href="%s" target="_blank">Font Awesome</a></strong> icon to use with the page link. Leave this field blank to use a custom image or the default icon.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Enter a <a href="%s" target="_blank">Font Awesome</a> icon name to use it for this page’s links. Leave this field blank to use a matching custom image if one exists, or the built-in Pages icon otherwise.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Use a custom image',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Leave the Font Awesome field blank. Name your file with <samp>pages_</samp> followed by the page’s URL route and a supported extension (<samp>.svg</samp>, <samp>.png</samp> or <samp>.gif</samp>). For example, use <samp>pages_about.svg</samp> for the route <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'In your phpBB installation, place the file in <samp>images/pages/all/</samp> to share it across styles. For a style-specific override, use <samp>images/pages/&lt;style&gt;/</samp>, replacing <samp>&lt;style&gt;</samp> with the style’s directory name.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'After adding, renaming, moving or removing an icon file, select <strong>%1$s</strong> on <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Display page',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'If set to no, the page will not be accessible. (Note: Admins will still be able to access the page, allowing them to privately preview the page while developing it.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Display page to guests',

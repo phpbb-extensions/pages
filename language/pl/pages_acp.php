@@ -60,10 +60,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Prywatny',
 	'ACP_PAGES_EMPTY'					=> 'Nie znaleziono strony',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Czyść ikony',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Wyczyść pamięć podręczną ikon',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Aby niestandardowe ikony stron poprawnie się wyświetlały, koniecznie jest wyczyszczenie pamięci podręcznej tego rozszerzenia.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Pamięć podręczna ikon odnośników do stron',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Wyczyść pamięć podręczną ikon po dodaniu, zmianie nazwy, przeniesieniu lub usunięciu plików niestandardowych obrazów używanych w odnośnikach do stron.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Wyczyść pamięć podręczną ikon',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Czy na pewno chcesz usunąć tę stronę?',
@@ -97,7 +97,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokalizacja linku do strony',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Wybierz jedno lub wiele miejsc, w których ma wyświetlać się link do tej strony. Aby zaznaczyć wiele miejsc, kliknij i przytrzymaj przycisk "Ctrl".',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odnośnika do strony',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Wprowadź nazwę ikony <strong><a href="%s" target="_blank">Font Awesome</a></strong>, która ma być używana przy odnośniku do strony. Pozostaw to pole puste, aby użyć tradycyjnych ikon graficznych CSS/GIF rozszerzenia Pages.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Wprowadź nazwę ikony z zestawu <a href="%s" target="_blank">Font Awesome</a>, aby użyć jej w odnośnikach do tej strony. Pozostaw pole puste, aby użyć pasującego obrazu niestandardowego, jeśli istnieje, lub wbudowanej ikony rozszerzenia Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Użyj niestandardowego obrazu',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Pozostaw pole Font Awesome puste. Nazwa pliku powinna zaczynać się od <samp>pages_</samp>, po którym należy podać ścieżkę URL strony i obsługiwane rozszerzenie (<samp>.svg</samp>, <samp>.png</samp> lub <samp>.gif</samp>). Na przykład dla ścieżki <samp>about</samp> użyj pliku <samp>pages_about.svg</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Umieść plik w katalogu <samp>images/pages/all/</samp> swojej instalacji phpBB, aby używać go we wszystkich stylach. Aby użyć innego obrazu w określonym stylu, użyj katalogu <samp>images/pages/&lt;style&gt;/</samp>, zastępując <samp>&lt;style&gt;</samp> nazwą katalogu tego stylu.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Po dodaniu, zmianie nazwy, przeniesieniu lub usunięciu pliku ikony wybierz <strong>%1$s</strong> w sekcji <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Wyświetlanie strony',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Jeśli jest ustawione na "nie", strona nie będzie dostępna. <i>(Uwaga: Administratorzy nadal będą mogli uzyskać dostęp do strony, co jest pomocne np. przy ocenie tworzonej strony.)</i>',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Wyświetlanie strony dla gości',

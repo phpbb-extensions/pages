@@ -40,7 +40,8 @@ class admin_controller_test extends pages_functional_base
 		// Assert Pages display appears
 		$this->assertContainsLang('ACP_PAGES_EMPTY', $crawler->filter('#main')->text());
 		$this->assertContainsLang('ACP_PAGES_MANAGE', $crawler->filter('#main')->text());
-		$this->assertContainsLang('ACP_PAGES_PURGE_ICONS_LABEL', $crawler->filter('#main')->text());
+		$cache_panel = $crawler->filter('#main table ~ #pages_add_page + #pages_purge_icons');
+		$this->assertContainsLang('ACP_PAGES_ICON_CACHE', $cache_panel->filter('legend')->text());
 	}
 
 	/**
@@ -66,7 +67,7 @@ class admin_controller_test extends pages_functional_base
 
 		// Submitting the purge form with its form key clears the icon cache
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-		$form = $crawler->selectButton($this->lang('ACP_PAGES_PURGE_ICONS'))->form();
+		$form = $crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form();
 		self::submit($form);
 		$cache->unload();
 		$cache->load();
@@ -85,6 +86,7 @@ class admin_controller_test extends pages_functional_base
 		$form = $crawler->selectButton($this->lang('ACP_PAGES_CREATE_PAGE'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
 
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
@@ -128,6 +130,7 @@ class admin_controller_test extends pages_functional_base
 		$edit_link = $row->filter('a[href*="action=edit"]')->link();
 
 		$crawler = self::$client->click($edit_link);
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		self::assertSame('feed', $form['page_route']->getValue());
 		$updated_title = 'Edited legacy feed page';

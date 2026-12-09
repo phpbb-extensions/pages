@@ -60,10 +60,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privat',
 	'ACP_PAGES_EMPTY'					=> 'Ingen sider fundet',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Tøm ikoner',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Tøm sidernes ikonmellemlager',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Når der tilføjes tilpassede ikoner til sidelink, kan det være nødvendigt at tømme ikonmellemlageret for at se de nye ikoner. Placer tilpassede ikoner med navnet <samp>pages_rute.gif</samp>, hvor <samp>rute</samp> er sidens rutenavn, i phpBB’s <samp>styles/*/theme/images/</samp>-mappe.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache for sidelinkikoner',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Tøm ikoncachen, når du har tilføjet, omdøbt, flyttet eller fjernet brugerdefinerede billedfiler til sidelinks.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Tøm ikoncachen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Er du sikker på, at du vil slette siden?',
@@ -97,7 +97,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Placeringer af sidens link',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Vælg en eller flere placeringer hvor linket til siden kan vises. Brug CTRL+KLIK (eller CMD+KLIK på Mac) for at vælge/fravælge flere end ét element.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon til sidens link',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Indtast navnet på et <strong><a href="%s" target="_blank">Font Awesome</a></strong>-ikon, som skal bruges med sidelinket. Lad feltet være tomt, for at bruge Pages’ traditionelle CSS-/GIF-billedikoner.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Indtast navnet på et <a href="%s" target="_blank">Font Awesome</a>-ikon til links til denne side. Lad feltet stå tomt for at bruge et matchende brugerdefineret billede, hvis det findes, eller det indbyggede Pages-ikon.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Brug et brugerdefineret billede',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Lad feltet Font Awesome stå tomt. Navngiv filen med <samp>pages_</samp> efterfulgt af sidens URL-rute og en understøttet filendelse (<samp>.svg</samp>, <samp>.png</samp> eller <samp>.gif</samp>). Brug f.eks. <samp>pages_about.svg</samp> til ruten <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Placér filen i <samp>images/pages/all/</samp> i din phpBB-installation for at bruge den på tværs af typografier. Brug <samp>images/pages/&lt;style&gt;/</samp> til at angive et andet billede for en bestemt typografi, og erstat <samp>&lt;style&gt;</samp> med typografiens mappenavn.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Når du har tilføjet, omdøbt, flyttet eller fjernet en ikonfil, skal du vælge <strong>%1$s</strong> under <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Vis side',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Hvis den er sat til nej, kan siden ikke tilgås. (Bemærk: Administratorer kan stadig tilgå siden, så de kan forhåndsvise siden privat mens den udvikles).',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Vis side til gæster',

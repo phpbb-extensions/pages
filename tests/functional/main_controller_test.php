@@ -67,7 +67,7 @@ TWIG
 			}
 
 			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-			self::submit($crawler->selectButton($this->lang('ACP_PAGES_PURGE_ICONS'))->form());
+			self::submit($crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form());
 			foreach (array_keys($icons) as $path)
 			{
 				$route = substr(pathinfo($path, PATHINFO_FILENAME), strlen('pages_'));

@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privatno',
 	'ACP_PAGES_EMPTY'					=> 'Nije pronađena niti jedna stranica.',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Isprazni ikone',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Isprazni priručnu memoriju ikona stranica',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Prilikom dodavanja ikona linkova prilagođenih stranica, (a) kako bi nove ikone postale vidljive, ponekad treba isprazniti priručnu memoriju ikona stranica.<br />Prilagođene ikone, nazvane npr. <samp>pages_route.gif</samp>, (a) gdje je <samp>route</samp> <em>usmjerno</em> ime stranice, pohrani u <samp>styles/*/theme/images/</samp> mape phpBBa.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Predmemorija ikona poveznica na stranice',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Isprazni predmemoriju ikona nakon dodavanja, preimenovanja, premještanja ili uklanjanja prilagođenih slikovnih datoteka za poveznice na stranice.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Isprazni predmemoriju ikona',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Jesi li siguran/na da želiš izbrisati stranicu?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokacije linkova stranice',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Izaberi jednu odnosno odaberi više lokacija na kojima će link na stranicu biti prikazan.<br />Za o(do)značavanje više od jedne stavke, koristi CTRL+KLIK (CMD+KLIK na Macu).',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona poveznice stranice',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Unesite naziv ikone <strong><a href="%s" target="_blank">Font Awesome</a></strong> koja će se koristiti uz poveznicu stranice. Ostavite ovo polje prazno za korištenje tradicionalnih CSS/GIF slikovnih ikona proširenja Pages.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Unesi naziv ikone iz zbirke <a href="%s" target="_blank">Font Awesome</a> za poveznice na ovu stranicu. Ostavi polje prazno za korištenje odgovarajuće prilagođene slike ako postoji ili ugrađene ikone proširenja Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Koristi prilagođenu sliku',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Ostavi polje Font Awesome prazno. Naziv datoteke započni s <samp>pages_</samp>, zatim dodaj URL putanju stranice i podržani nastavak (<samp>.svg</samp>, <samp>.png</samp> ili <samp>.gif</samp>). Primjerice, za putanju <samp>about</samp> upotrijebi <samp>pages_about.svg</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Datoteku smjesti u <samp>images/pages/all/</samp> u instalaciji phpBB-a kako bi se koristila u svim stilovima. Za drugu sliku u određenom stilu koristi <samp>images/pages/&lt;style&gt;/</samp>, pri čemu <samp>&lt;style&gt;</samp> zamijeni nazivom mape tog stila.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Nakon dodavanja, preimenovanja, premještanja ili uklanjanja datoteke ikone odaberi <strong>%1$s</strong> u odjeljku <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Prikaži stranicu',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Ukoliko je onemogućeno, stranica će biti nedostupna [svima osim administratori(ca)ma koji/e će joj (i dalje) moći pristupati i uređivati ju].',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Prikaži stranicu gostima',
