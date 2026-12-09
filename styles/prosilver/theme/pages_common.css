@@ -1,27 +1,28 @@
 .pages-link-icon {
+	display: inline-block;
 	position: relative;
-}
-
-/* Use the same font metrics and baseline as the adjacent Font Awesome icons. */
-.pages-link-icon::before {
-	content: "\00a0";
-	padding: 0;
+	width: 18px;
+	height: 14px;
+	vertical-align: -2px;
 }
 
 .pages-link-icon-image {
 	position: absolute;
-	inset-block-start: 50%;
-	inset-inline-start: 1px;
+	inset: 0;
 	width: 14px;
 	height: 14px;
+	margin: auto;
 	object-fit: contain;
-	transform: translateY(-50%);
 }
 
 .pages-link-icon-mask {
 	background-color: currentColor;
-	-webkit-mask: var(--pages-link-icon) center / contain no-repeat;
-	mask: var(--pages-link-icon) center / contain no-repeat;
+	-webkit-mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
 }
 
 @media (forced-colors: active) {

@@ -91,16 +91,28 @@ TWIG
 			{
 				$route = substr(pathinfo($path, PATHINFO_FILENAME), strlen('pages_'));
 				$link = $crawler->filter(".icon-page-{$route}");
-				if (pathinfo($path, PATHINFO_EXTENSION) === 'png')
+				$extension = pathinfo($path, PATHINFO_EXTENSION);
+				if ($extension !== 'gif')
+				{
+					self::assertCount(1, $link->filter('.pages-link-icon'));
+					self::assertCount(0, $link->filter('.icon, .fa-fw, [class^="fa-"], [class*=" fa-"]'));
+				}
+
+				if ($extension === 'png')
 				{
 					$url = $link->filter('img')->attr('src');
 				}
 				else
 				{
-					$css = pathinfo($path, PATHINFO_EXTENSION) === 'svg'
+					$css = $extension === 'svg'
 						? $link->filter('.pages-link-icon-mask')->attr('style')
 						: $link->attr('style');
-					self::assertSame(1, preg_match("/url\('([^']+)'\)/", $css, $matches));
+					$property = $extension === 'svg' ? 'mask-image' : 'background-image';
+					self::assertSame(1, preg_match("/(?:^|;\s*){$property}: url\('([^']+)'\);/", $css, $matches));
+					if ($extension === 'svg')
+					{
+						self::assertStringContainsString("-webkit-mask-image: url('{$matches[1]}');", $css);
+					}
 					$url = preg_replace_callback('/\\\\([0-9a-f]{1,6})\s?/i', static function ($match) {
 						return chr(hexdec($match[1]));
 					}, $matches[1]);

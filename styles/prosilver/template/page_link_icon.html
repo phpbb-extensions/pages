@@ -1,9 +1,10 @@
 {%- if link.ICON_FONT -%}
 	<i class="icon fa-{{ link.ICON_FONT }} fa-fw" aria-hidden="true"></i>
 {%- elseif not (link.ICON_PATH ends with '.gif') -%}
-	<span class="icon fa-fw pages-link-icon" aria-hidden="true">
+	<span class="pages-link-icon" aria-hidden="true">
 		{%- if link.ICON_PATH ends with '.svg' -%}
-			<span class="pages-link-icon-image pages-link-icon-mask" style="--pages-link-icon: url('{{ (ROOT_PATH ~ link.ICON_PATH)|e('css') }}');"></span>
+			{%- set mask_url = (ROOT_PATH ~ link.ICON_PATH)|e('css')|e('html') -%}
+			<span class="pages-link-icon-image pages-link-icon-mask" style="-webkit-mask-image: url('{{ mask_url }}'); mask-image: url('{{ mask_url }}');"></span>
 		{%- elseif link.ICON_PATH ends with '.png' -%}
 			<img class="pages-link-icon-image" src="{{ ROOT_PATH }}{{ link.ICON_PATH }}" alt="">
 		{%- else -%}
