@@ -192,7 +192,7 @@ class page implements page_interface
 
 		foreach ($validate_unsigned as $field)
 		{
-			// If the data is less than 0, it's not unsigned and we'll throw an exception
+			// If the data is less than 0, it's not unsigned, and we'll throw an exception
 			if ($this->data[$field] < 0)
 			{
 				throw new \InvalidArgumentException('PAGE_FIELD_NOT_UNSIGNED:' . $field);
@@ -233,7 +233,7 @@ class page implements page_interface
 	* Save the current settings to the database
 	*
 	* This must be called before closing or any changes will not be saved!
-	* If adding a page (saving for the first time), you must call insert() or an exeception will be thrown
+	* If adding a page (saving for the first time), you must call insert() or an exception will be thrown
 	*
 	* @return page_interface $this object for chaining calls; load()->set()->save()
 	* @access public
@@ -577,6 +577,7 @@ class page implements page_interface
 		$options = isset($this->data['page_content_bbcode_options']) ? (int) $this->data['page_content_bbcode_options'] : 0;
 
 		$content_html_enabled = $this->content_html_enabled();
+		/** @noinspection PhpUnusedLocalVariableInspection */
 		$route = $this->get_route();
 
 		// Generate for display
@@ -603,8 +604,10 @@ class page implements page_interface
 		* @var int    options               Page content bbcode options
 		* @var bool   content_html_enabled  Is HTML allowed in page content
 		* @since 1.0.0-RC1
+		* @noinspection PhpVarTagWithoutVariableNameInspection
 		*/
 		$vars = array('content', 'route', 'uid', 'bitfield', 'options', 'content_html_enabled');
+		/** @noinspection PassingByReferenceCorrectnessInspection */
 		extract($this->dispatcher->trigger_event('phpbb.pages.modify_content_for_display', compact($vars)));
 
 		return $content;
