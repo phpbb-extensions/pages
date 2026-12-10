@@ -91,7 +91,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Обрабатывать Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Шаблон страницы',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Свои шаблоны страниц называйте <samp>pages_*.html</samp> и располагайте по пути <samp>styles/*/template</samp> ',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Выбрать шаблон',
 	'ACP_PAGES_FORM_LINKS'				=> 'Размещение ссылки на страницу',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Выберите место для размещения ссылки на данную страницу. Используйте CTRL+CLICK (или CMD+CLICK в Mac) для выделения нескольких пунктов',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Значок ссылки страницы',

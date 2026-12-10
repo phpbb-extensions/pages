@@ -91,7 +91,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Przetwarzaj Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Szablon strony',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Niestandardowe szablony stron, których nazwy mają postać <samp>pages_*.html</samp>, można dodawać do folderów <samp>styles/*/template</samp> w phpBB.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Wybierz szablon',
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokalizacja linku do strony',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Wybierz jedno lub wiele miejsc, w których ma wyświetlać się link do tej strony. Aby zaznaczyć wiele miejsc, kliknij i przytrzymaj przycisk "Ctrl".',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odnośnika do strony',

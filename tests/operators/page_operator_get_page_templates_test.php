@@ -50,4 +50,12 @@ class page_operator_get_page_templates_test extends page_operator_base
 
 		self::assertEquals($expected, $templates);
 	}
+
+	public function test_template_styles_include_inheritance()
+	{
+		$supported = $this->get_page_operator()->get_page_template_styles();
+		self::assertContains('prosilver', $supported['pages_default.html']);
+		self::assertContains('Pages & child style', $supported['pages_default.html']);
+		self::assertNotContains('Pages independent style', $supported['pages_default.html']);
+	}
 }

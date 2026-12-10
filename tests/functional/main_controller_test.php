@@ -15,6 +15,85 @@ namespace phpbb\pages\tests\functional;
 */
 class main_controller_test extends pages_functional_base
 {
+	public function test_template_fallback_is_per_style_and_loader_errors_are_private()
+	{
+		global $phpbb_root_path;
+
+		$this->login();
+		$this->admin_login();
+		$style_path = uniqid('pages_template_style_');
+		$style_name = $style_path . ' & template';
+		$style_dir = $phpbb_root_path . 'styles/' . $style_path;
+		$template_dir = $style_dir . '/template';
+		$template = 'pages_visitor_style.html';
+		$broken_template = 'pages_visitor_broken.html';
+		$error_template = 'message_body.html';
+		self::assertTrue(mkdir($template_dir, 0777, true));
+
+		try
+		{
+			file_put_contents($template_dir . '/' . $template, "{% include 'overall_header.html' %}<p class=\"visitor-template\">{{ PAGE_CONTENT }}</p>{% include 'overall_footer.html' %}");
+			file_put_contents($template_dir . '/' . $broken_template, "{% include 'pages_fixture_missing_partial.html' %}");
+
+			$result = $this->db->sql_query("SELECT style_id FROM " . STYLES_TABLE . " WHERE style_path = 'prosilver'");
+			$parent_id = (int) $this->db->sql_fetchfield('style_id', false, $result);
+			$this->db->sql_freeresult($result);
+			$this->db->sql_query('INSERT INTO ' . STYLES_TABLE . ' ' . $this->db->sql_build_array('INSERT', array(
+				'style_name' => htmlspecialchars($style_name, ENT_COMPAT),
+				'style_path' => $style_path,
+				'style_active' => 1,
+				'style_parent_id' => $parent_id,
+				'style_parent_tree' => 'prosilver',
+			)));
+			$style_id = (int) $this->db->sql_nextid();
+
+			$content = 'Same page on both styles';
+			$route = $this->create_page('Visitor style fallback', $content, array('page_template' => $template));
+			$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
+			self::assertSame($content, trim($crawler->filter('.pages-content')->text()));
+
+			$crawler = self::request('GET', "app.php/{$route}?style={$style_id}&sid={$this->sid}");
+			self::assertSame($content, trim($crawler->filter('.visitor-template')->text()));
+
+			$route = $this->create_page('Visitor with missing partial', $content, array('page_template' => $broken_template));
+			$error_url = "app.php/{$route}?style={$style_id}&sid={$this->sid}";
+			$crawler = self::request('GET', $error_url, array(), false);
+			self::assert_response_html(500);
+			self::assertSame($this->lang('PAGE_RENDER_UNAVAILABLE'), trim($crawler->filter('#message p')->text()));
+			self::assertStringNotContainsString('pages_fixture_missing_partial.html', self::get_content());
+			self::assertStringNotContainsString(realpath($style_dir), self::get_content());
+
+			file_put_contents($template_dir . '/' . $error_template, "{% include 'pages_fixture_missing_error_partial.html' %}");
+			self::request('GET', $error_url, array(), false);
+			self::assertSame(500, self::$client->getResponse()->getStatus());
+			self::assertSame($this->lang('PAGE_RENDER_UNAVAILABLE'), self::get_content());
+
+			$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=critical&sid={$this->sid}");
+			$log = $crawler->filter('#main')->text();
+			self::assertStringContainsString('Page template error', $log);
+			self::assertStringContainsString($route, $log);
+			self::assertStringContainsString($broken_template, $log);
+			self::assertStringContainsString($style_name, $log);
+			self::assertStringContainsString('pages_fixture_missing_partial.html', $log);
+		}
+		finally
+		{
+			if (isset($style_id))
+			{
+				$this->db->sql_query('DELETE FROM ' . STYLES_TABLE . ' WHERE style_id = ' . $style_id);
+			}
+			foreach (array($template, $broken_template, $error_template) as $filename)
+			{
+				if (is_file($template_dir . '/' . $filename))
+				{
+					unlink($template_dir . '/' . $filename);
+				}
+			}
+			rmdir($template_dir);
+			rmdir($style_dir);
+		}
+	}
+
 	public function test_custom_icon_and_style_template_assets()
 	{
 		global $phpbb_root_path;

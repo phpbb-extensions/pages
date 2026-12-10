@@ -17,6 +17,8 @@ namespace phpbb\pages\entity;
 */
 interface page_interface
 {
+	public const DEFAULT_TEMPLATE = 'pages_default.html';
+
 	/**
 	* Load the data from the database for a page
 	*

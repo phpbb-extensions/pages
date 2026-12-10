@@ -91,7 +91,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Markdown verarbeiten',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Seiten Vorlage',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Selbsterstellte Seiten-Vorlagen mit dem Namensschema <samp>pages_*.html</samp> können in phpBBs Verzeichnisstruktur unter <samp>styles/*/template</samp> abgelegt werden.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Vorlage auswählen',
 	'ACP_PAGES_FORM_LINKS'				=> 'Seiten Link Orte',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Wähle einen oder mehre Orte an dem der Link zu der Seite erscheinen soll. Benutze Strg+CLICK (bzw. CMD+CLICK auf Mac) um Einträge anzuwählen/abzuwählen.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Symbol für Seitenlink',

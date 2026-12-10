@@ -92,7 +92,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Analizza Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Template pagina',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Template pagina personalizzata denominato <samp>pages_*.html</samp> può essere aggiunto alla cartella phpBB’s <samp>styles/*/template</samp>.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Seleziona il template',
 	'ACP_PAGES_FORM_LINKS'				=> 'Posizione link alla pagina',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Selezionare uno o più luoghi in cui il link a questa pagina putrà apparire. Utilizzare Ctrl + clic (o CMD + clic su Mac) per selezionare/deselezionare più di una voce.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Icona del link della pagina',

@@ -92,7 +92,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> '解析 Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> '单页模板',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> '定制单页模板 <samp>pages_*.html</samp> 可以加入到 phpBB 的 <samp>styles/*/template</samp> 文件夹。',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> '选择一个模板',
 	'ACP_PAGES_FORM_LINKS'				=> '单页链接位置',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> '选择一个或者多个位置，用于显示页面链接，使用 CTRL+CLICK （或者 Mac 的 CMD+CLICK ） 来选择多个项目。 ',
 	'ACP_PAGES_FORM_ICON_FONT'			=> '单页链接图标',

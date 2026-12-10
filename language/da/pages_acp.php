@@ -91,7 +91,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Fortolk Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidens skabelon',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Tilpassede sideskabeloner ved navn <samp>pages_*.html</samp> kan tilføjes til phpBB’s <samp>styles/*/template</samp>-mapper.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Vælg en skabelon',
 	'ACP_PAGES_FORM_LINKS'				=> 'Placeringer af sidens link',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Vælg en eller flere placeringer hvor linket til siden kan vises. Brug CTRL+KLIK (eller CMD+KLIK på Mac) for at vælge/fravælge flere end ét element.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon til sidens link',

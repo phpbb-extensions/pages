@@ -289,6 +289,53 @@ class page implements page_interface
 	}
 
 	/**
+	* Get installed style names keyed by the Pages template they can load.
+	*
+	* @return array
+	*/
+	public function get_page_template_styles()
+	{
+		$templates = array();
+		$templates_by_style = array();
+		foreach (array_keys($this->get_page_templates()) as $path)
+		{
+			// The controller resolver searches the extension and board style roots.
+			if (preg_match('#^(?:ext/phpbb/pages/)?styles/([^/]+)/(?:template|theme)/(pages_[A-Za-z\d_-]+\.html)$#D', $path, $matches) && strlen($matches[2]) <= 255)
+			{
+				$templates_by_style[$matches[1]][$matches[2]] = true;
+				$templates[$matches[2]] = array();
+			}
+		}
+
+		$sql = 'SELECT style_name, style_path, style_parent_id, style_parent_tree
+			FROM ' . STYLES_TABLE . '
+			ORDER BY style_name, style_id';
+		$result = $this->db->sql_query($sql);
+		while ($style = $this->db->sql_fetchrow($result))
+		{
+			$paths = array($style['style_path'], 'all');
+			if ($style['style_parent_id'])
+			{
+				$paths = array_merge($paths, explode('/', $style['style_parent_tree']));
+			}
+
+			$available = array();
+			foreach ($paths as $path)
+			{
+				$available += $templates_by_style[$path] ?? array();
+			}
+			foreach (array_keys($available) as $template)
+			{
+				$templates[$template][] = htmlspecialchars_decode($style['style_name'], ENT_QUOTES);
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		ksort($templates);
+		return $templates;
+	}
+
+	/**
 	* Find files
 	*
 	* @param string $path The path to search in
@@ -307,8 +354,8 @@ class page implements page_interface
 			->suffix($suffix)
 			->core_path("$path/")
 			->extension_directory("/$path")
-			// The icon scan has its own cache so the ACP purge can refresh it.
-			->find($suffix !== '')
+			// Icons have a separate cache. The template picker reflects current files.
+			->find(false)
 		;
 	}
 

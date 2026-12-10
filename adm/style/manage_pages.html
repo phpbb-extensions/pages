@@ -99,13 +99,17 @@
 		<fieldset>
 			<legend>{{ lang('ACP_PAGES_OPTIONS') }}</legend>
 			<dl>
-				<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }}</span></dt>
-				<dd><select name="page_template" id="page_template">
-					<option value="">{{ lang('ACP_PAGES_FORM_TEMPLATE_SELECT') }}</option>
-					{% for option in page_template_options %}
-						<option value="{{ option.VALUE }}"{% if option.S_SELECTED %} selected="selected"{% endif %}>{{ option.VALUE }}</option>
-					{% endfor %}
-				</select></dd>
+				<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') ~ lang('COLON') }}</label><br /><span id="page-template-help">{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }} {{ lang('ACP_PAGES_TEMPLATE_STYLES_HELP') }}</span></dt>
+				<dd>
+					<select name="page_template" id="page_template" aria-describedby="page-template-help{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
+						{% for option in page_template_options %}
+							<option value="{{ option.VALUE|e('html') }}"{% if option.S_SELECTED %} selected{% endif %}{% if option.S_DISABLED %} disabled{% endif %}>{{ option.VALUE|e('html') }} — {{ option.STYLES|e('html') }}</option>
+						{% endfor %}
+					</select>
+					{% if S_SAVED_TEMPLATE_UNAVAILABLE %}
+						<p id="page-template-warning">{{ lang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE') }}</p>
+					{% endif %}
+				</dd>
 			</dl>
 			<dl>
 				<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') ~ lang('COLON') }}</span><br /><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>

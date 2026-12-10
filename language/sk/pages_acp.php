@@ -88,7 +88,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Spracovať Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Šablóna stránky',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Šablóny pre vlastnú stránku s názvom <samp>pages_*.html</samp> umiesnite do zložky phpBB motivov: <samp>styles/*/template</samp>.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Výber šablóny',
 	'ACP_PAGES_FORM_LINKS'				=> 'Umiestnenie odkazov na stránku',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Vyberte jednu alebo viac umiestnení, kde bude zobrazený odkaz na túto stránku. Pre označenie/odznačenie viac položiek použite CTRL+CLICK (alebo CMD+CLICK na Macu).',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odkazu stránky',

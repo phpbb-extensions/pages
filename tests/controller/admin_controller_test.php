@@ -278,6 +278,18 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 	}
 
+	public function test_add_page_rejects_unavailable_template()
+	{
+		$this->post['submit'] = true;
+		$this->variables = $this->valid_page_data('new-page', 'New page');
+		$this->variables['page_template'] = 'pages_missing_fixture.html';
+
+		$this->controller->add_page();
+
+		self::assertTrue($this->assigned_vars['S_ERROR']);
+		self::assertStringContainsString('Choose a page template supported by an installed style.', $this->assigned_vars['ERROR_MSG']);
+	}
+
 	public function test_add_page_submission_persists_and_purges_routes()
 	{
 		$this->post['submit'] = true;

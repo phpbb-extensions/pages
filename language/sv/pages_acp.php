@@ -92,7 +92,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Tolka Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidmall',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Egna sidmallar med benämningen <samp>pages_*.html</samp> kan läggas till i phpBBs katalog <samp>styles/*/template</samp>.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Väj en mall',
 	'ACP_PAGES_FORM_LINKS'				=> 'Sidlänkens placering',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Välj en eller flera placeringar för länken till sidan. Använd CTRL+CLICK (eller CMD+CLICK på en Mac) för att välja/välja bort fler än en instans.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon för sidlänk',

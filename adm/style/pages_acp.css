@@ -18,6 +18,10 @@ fieldset .pages-editor-bbcode > dd {
 	display: block;
 }
 
+#page_template {
+	max-width: 100%;
+}
+
 .pages-order-move {
 	background: none;
 	border: 0;

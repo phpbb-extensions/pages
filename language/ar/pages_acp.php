@@ -92,7 +92,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'تحليل Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'قالب الصفحة ',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'اختار شكل القالب الذي سيحتوي على محتوى صفجتك. تستطيع إضافة القالب الخاص بك إلى المجلد <samp>styles/*/template</samp> على أن يكون بإسم <samp>pages_*.html</samp> ( استبدل ال* بالإسم الذي تريده ).',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'تحديد القالب',
 	'ACP_PAGES_FORM_LINKS'				=> 'أماكن ظهور الصفحة ',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'تستطيع تحديد مكان واحد أو أكثر لعرض روابط الصفحات. استخدم النقر على زر الكنترول مع النقر بالماوس CTRL+CLICK ( أو CMD+CLICK في نظام الماك Mac ) لتحديد أو الغاء التحديد لأكثر من مكان.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'أيقونة رابط الصفحة',

@@ -92,6 +92,13 @@ interface page_interface
 	public function get_page_templates();
 
 	/**
+	* Get installed style names keyed by the Pages template they can load.
+	*
+	* @return array
+	*/
+	public function get_page_template_styles();
+
+	/**
 	* Get all page link location data for generating page links
 	*
 	* @param array $page_ids Optional array of page ids

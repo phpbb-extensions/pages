@@ -203,6 +203,55 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
 	}
 
+	public function test_acp_edit_keeps_missing_template_until_a_replacement_is_selected()
+	{
+		global $phpbb_root_path;
+
+		$template = uniqid('pages_picker_') . '.html';
+		$path = $phpbb_root_path . 'styles/prosilver/template/' . $template;
+		self::assertFileNotExists($path);
+		file_put_contents($path, '<p>{{ PAGE_CONTENT }}</p>');
+
+		try
+		{
+			$title = 'Template picker fixture';
+			$this->create_page($title, 'Page content', array('page_template' => $template));
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			$edit_link = $crawler->filterXPath('//tr[td/strong = "Template picker fixture"]')->filter('a[href*="action=edit"]')->link();
+			$crawler = self::$client->click($edit_link);
+			self::assertStringContainsString('prosilver', $crawler->filter('#page_template option[selected]')->text());
+			self::assertSame(0, $crawler->filter('#page-template-warning')->count());
+
+			unlink($path);
+			$crawler = self::$client->click($edit_link);
+			$selected = $crawler->filter('#page_template option[selected]');
+			self::assertSame($template, $selected->attr('value'));
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_MISSING', $selected->text());
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE', $crawler->filter('#page-template-warning')->text());
+
+			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+			$crawler = self::submit($form, array('page_title' => 'Updated template picker fixture'));
+			$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+			$crawler = self::$client->click($edit_link);
+			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+			self::assertSame($template, $form['page_template']->getValue());
+			self::assertSame('Updated template picker fixture', $form['page_title']->getValue());
+
+			$crawler = self::submit($form, array('page_template' => 'pages_default.html'));
+			$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+			$crawler = self::$client->click($edit_link);
+			self::assertSame('pages_default.html', $crawler->filter('#page_template option[selected]')->attr('value'));
+			self::assertSame(0, $crawler->filter('#page-template-warning')->count());
+		}
+		finally
+		{
+			if (is_file($path))
+			{
+				unlink($path);
+			}
+		}
+	}
+
 	/**
 	* Test managing a stored route that now conflicts with phpBB
 	*/

@@ -92,7 +92,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PARSE_MARKDOWN'			=> 'Obradite Markdown',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Predložak stranice',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Predlošci prilagođenih stranica nazvani <samp>pages_*.html</samp> mogu biti dodani u <samp>styles/*/template</samp> mape phpBBa.',
-	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Izaberite predložak',
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokacije linkova stranice',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Izaberite jednu odnosno odaberite više lokacija na kojima će link na stranicu biti prikazan.<br />Za o(do)značavanje više od jedne stavke, koristite CTRL+KLIK (CMD+KLIK na Macu).',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona poveznice stranice',

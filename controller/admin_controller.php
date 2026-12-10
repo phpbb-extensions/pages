@@ -337,6 +337,8 @@ class admin_controller implements admin_interface
 
 		// Is the form submitted
 		$submit = $this->request->is_set_post('submit');
+		$saved_template = $entity->get_template();
+		$template_styles = $this->page_operator->get_page_template_styles();
 
 		// Load posting language file for the BBCode editor
 		$this->lang->add_lang('posting');
@@ -356,13 +358,17 @@ class admin_controller implements admin_interface
 			'smilies'					=> $this->request->variable('parse_smilies', false),
 			'markdown'					=> $this->request->variable('parse_markdown', false),
 			'html'						=> $this->request->variable('parse_html', false),
-			'page_template'				=> $this->request->variable('page_template', ''),
+			'page_template'				=> $this->request->variable('page_template', $saved_template, false, \phpbb\request\request_interface::POST),
 			'page_links'				=> $this->request->variable('page_links', array(0), false, \phpbb\request\request_interface::POST),
 			'page_icon_font'			=> $this->request->variable('page_icon_font', ''),
 			'page_display'				=> $this->request->variable('page_display', 0),
 			'page_display_to_guests'	=> $this->request->variable('page_guest_display', 0),
 			'page_title_switch'			=> $this->request->variable('page_title_switch', 0),
 		);
+		if ($data['page_template'] === '')
+		{
+			$data['page_template'] = $saved_template;
+		}
 
 		// Grab the form data's message parsing options (possible values: 1 or 0)
 		// If submit use the data from the form
@@ -424,6 +430,11 @@ class admin_controller implements admin_interface
 				{
 					// Calling the $entity_function on the entity and passing it $page_data
 					$entity->$entity_function($page_data);
+					if ($entity_function === 'set_template' && empty($template_styles[$entity->get_template()])
+						&& (!$entity->get_id() || $entity->get_template() !== $saved_template))
+					{
+						$errors[] = $this->lang->lang('ACP_PAGES_TEMPLATE_UNAVAILABLE');
+					}
 				}
 				catch (\InvalidArgumentException $e)
 				{
@@ -484,7 +495,7 @@ class admin_controller implements admin_interface
 		$this->dispatcher->trigger_event('phpbb.pages.acp_add_edit_page');
 
 		// Set template vars for Page Template select menu
-		$this->create_page_template_options($entity->get_template());
+		$this->create_page_template_options($template_styles, $entity->get_template());
 
 		// Set template vars for Page Link Locations select menu
 		$this->create_page_link_options($entity->get_id(), $submit ? $data['page_links'] : null);
@@ -501,6 +512,7 @@ class admin_controller implements admin_interface
 		$this->template->assign_vars(array(
 			'S_ERROR'			=> (bool) count($errors),
 			'ERROR_MSG'			=> count($errors) ? implode('<br />', $errors) : '',
+			'S_SAVED_TEMPLATE_UNAVAILABLE' => $entity->get_id() && empty($template_styles[$saved_template]),
 
 			'PAGES_TITLE'		=> $submit ? $data['page_title'] : $entity->get_title(),
 			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $entity->get_route(),
@@ -616,29 +628,29 @@ class admin_controller implements admin_interface
 	/**
 	* Set template var options for page template select menus
 	*
-	* @param string	$current Name of the template currently stored in the database
+	* @param array $template_styles Installed style names keyed by template
+	* @param string $current Selected template name
 	* @return void
 	* @access protected
 	*/
-	protected function create_page_template_options($current)
+	protected function create_page_template_options(array $template_styles, $current)
 	{
-		// Grab all available pages_*.html files
-		$page_templates = $this->page_operator->get_page_templates();
-
-		// Clean up template names and simplify the array
-		$page_templates = array_map(static function ($value) {
-			return basename($value);
-		}, array_keys($page_templates));
-
-		// Remove duplicates array items
-		$page_templates = array_unique($page_templates);
-
-		// Set the options list template vars
-		foreach ($page_templates as $page_template)
+		if (!isset($template_styles[$current]))
 		{
 			$this->template->assign_block_vars('page_template_options', array(
-				'VALUE'			=> $page_template,
-				'S_SELECTED'	=> (string) $page_template === (string) $current,
+				'VALUE' => $current,
+				'STYLES' => $this->lang->lang('ACP_PAGES_TEMPLATE_MISSING'),
+				'S_SELECTED' => true,
+			));
+		}
+
+		foreach ($template_styles as $name => $styles)
+		{
+			$this->template->assign_block_vars('page_template_options', array(
+				'VALUE' => $name,
+				'STYLES' => $styles ? implode(', ', $styles) : $this->lang->lang('ACP_PAGES_TEMPLATE_NO_STYLES'),
+				'S_SELECTED' => $name === $current,
+				'S_DISABLED' => !$styles && $name !== $current,
 			));
 		}
 	}
