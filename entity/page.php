@@ -567,6 +567,9 @@ class page implements page_interface
 	* @param bool $censor_text True to censor the text (Default: true)
 	* @return string
 	* @access public
+	*
+	* @noinspection PhpVarTagWithoutVariableNameInspection
+	* @noinspection PassingByReferenceCorrectnessInspection
 	*/
 	public function get_content_for_display($censor_text = true)
 	{
@@ -604,10 +607,8 @@ class page implements page_interface
 		* @var int    options               Page content bbcode options
 		* @var bool   content_html_enabled  Is HTML allowed in page content
 		* @since 1.0.0-RC1
-		* @noinspection PhpVarTagWithoutVariableNameInspection
 		*/
 		$vars = array('content', 'route', 'uid', 'bitfield', 'options', 'content_html_enabled');
-		/** @noinspection PassingByReferenceCorrectnessInspection */
 		extract($this->dispatcher->trigger_event('phpbb.pages.modify_content_for_display', compact($vars)));
 
 		return $content;
