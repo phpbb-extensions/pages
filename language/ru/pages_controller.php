@@ -39,4 +39,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'Запрошенной страницы “%s” не существует.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Данная страница временно недоступна.',
 ));

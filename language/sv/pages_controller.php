@@ -40,4 +40,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'Sidan “%s” är ej tillgänglig.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Den här sidan är inte tillgänglig för tillfället.',
 ));
