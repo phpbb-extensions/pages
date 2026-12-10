@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'خاص',
 	'ACP_PAGES_EMPTY'					=> 'لم يتم العثور على الصفحات',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'حذف',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'حذف الملفات المؤقتة للأيقونات ',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'قد تحتاج لحذف الملفات المؤقتة للأيقونات لكي تستطيع رؤية الايقونات الجديدة التي أضفتها للصفحة. تستطيع إضافة الأيقونات التي تريدها إلى المجلد <samp>styles/*/theme/images/</samp> على أن يكون بإسم <samp>pages_route.gif</samp> ( الـ <samp>route</samp> هو إسم مسار الصفحة )',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'ذاكرة التخزين المؤقت لأيقونات روابط الصفحات',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'امسح ذاكرة التخزين المؤقت للأيقونات بعد إضافة ملفات صور مخصصة لروابط الصفحات أو إعادة تسميتها أو نقلها أو إزالتها.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'مسح ذاكرة التخزين المؤقت للأيقونات',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'متأكد أنك تريد حذف هذه الصفحة ؟',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'أماكن ظهور الصفحة ',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'تستطيع تحديد مكان واحد أو أكثر لعرض روابط الصفحات. استخدم النقر على زر الكنترول مع النقر بالماوس CTRL+CLICK ( أو CMD+CLICK في نظام الماك Mac ) لتحديد أو الغاء التحديد لأكثر من مكان.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'أيقونة رابط الصفحة',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'أدخل اسم أيقونة من <strong><a href="%s" target="_blank">Font Awesome</a></strong> لاستخدامها مع رابط الصفحة. اترك هذا الحقل فارغًا لاستخدام أيقونات الصور التقليدية CSS/GIF لإضافة الصفحات.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'أدخل اسم أيقونة من <a href="%s" target="_blank">Font Awesome</a> لاستخدامها في روابط هذه الصفحة. اترك الحقل فارغًا لاستخدام صورة مخصصة مطابقة إن وُجدت، أو أيقونة إضافة الصفحات المدمجة إن لم توجد.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'استخدام صورة مخصصة',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'اترك حقل Font Awesome فارغًا. اجعل اسم الملف يبدأ بـ <samp>pages_</samp> متبوعًا بمسار URL للصفحة ثم بأحد الامتدادات المدعومة (<samp>.svg</samp> أو <samp>.png</samp> أو <samp>.gif</samp>). على سبيل المثال، استخدم <samp>pages_about.svg</samp> للمسار <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'ضع الملف في <samp>images/pages/all/</samp> ضمن تثبيت phpBB لاستخدامه مع جميع الاستايلات. لاستخدام صورة خاصة باستايل معين، ضع الملف في <samp>images/pages/&lt;style&gt;/</samp> واستبدل <samp>&lt;style&gt;</samp> باسم مجلد الاستايل.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'بعد إضافة ملف أيقونة أو إعادة تسميته أو نقله أو إزالته، اختر <strong>%1$s</strong> في <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'عرض الصفحة ',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'اختيارك " لا " يعني عدم عرض هذه الصفحة للأعضاء. ( ملاحظة : يستطيع الإداريين فقط مشاهدة هذه الصفحة )',
 	'ACP_PAGES_FORM_GUESTS'				=> 'عرض الصفحة للزائرين ',

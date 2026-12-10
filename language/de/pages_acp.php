@@ -60,10 +60,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privat',
 	'ACP_PAGES_EMPTY'					=> 'Keine Seite gefunden',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Lösche Icons',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Löscht den Icon Cache',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Wenn du selbstdefinierte Link-Icons hinzufügst musst du unter Umständen den Icon Cache löschen um neue Icons zu sehen. Lade benutzerdefinierte Icons mit dem Namen <samp>pages_route.gif</samp> nach <samp>styles/*/theme/images/</samp> hoch, wobei <samp>route</samp> der Name der URL route ist.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache für Symbole von Seitenlinks',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Leere den Symbolcache, nachdem du benutzerdefinierte Bilddateien für Seitenlinks hinzugefügt, umbenannt, verschoben oder entfernt hast.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Symbolcache leeren',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Bist du sicher, dass du diese Seite löschen willst?',
@@ -97,7 +97,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Seiten Link Orte',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Wähle einen oder mehre Orte an dem der Link zu der Seite erscheinen soll. Benutze Strg+CLICK (bzw. CMD+CLICK auf Mac) um Einträge anzuwählen/abzuwählen.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Symbol für Seitenlink',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Gib den Namen eines <strong><a href="%s" target="_blank">Font-Awesome</a></strong>-Symbols ein, das für den Seitenlink verwendet werden soll. Lass dieses Feld leer, um die herkömmlichen CSS-/GIF-Bildsymbole von Pages zu verwenden.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Gib den Namen eines Symbols aus <a href="%s" target="_blank">Font Awesome</a> ein, um es für Links zu dieser Seite zu verwenden. Lass das Feld leer, um ein passendes benutzerdefiniertes Bild zu verwenden, falls es vorhanden ist. Andernfalls wird das mitgelieferte Pages-Symbol angezeigt.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Benutzerdefiniertes Bild verwenden',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Lass das Feld Font Awesome leer. Beginne den Dateinamen mit <samp>pages_</samp>, gefolgt von der URL-Route der Seite und einer unterstützten Dateiendung (<samp>.svg</samp>, <samp>.png</samp> oder <samp>.gif</samp>). Verwende zum Beispiel <samp>pages_about.svg</samp> für die Route <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Lege die Datei in deiner phpBB-Installation unter <samp>images/pages/all/</samp> ab, um sie für alle Styles zu verwenden. Für ein abweichendes Bild in einem bestimmten Style verwende <samp>images/pages/&lt;style&gt;/</samp> und ersetze <samp>&lt;style&gt;</samp> durch den Verzeichnisnamen des Styles.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Wenn du eine Symboldatei hinzugefügt, umbenannt, verschoben oder entfernt hast, wähle <strong>%1$s</strong> unter <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Seite anzeigen',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Wenn auf nein gesetzt wird die Seite nicht aufrufbar sein. (Hinweis: Admins werden dennoch in der Lage sein die Seite zu sehen, was die Erstellung erleichtern soll.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Seite sichtbar für Gäste',

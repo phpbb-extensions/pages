@@ -122,11 +122,15 @@ class page_operator_base extends \phpbb_database_test_case
 	*/
 	protected function get_page_operator()
 	{
+		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
+		$icon_storage->method('get_icons')->willReturn(array());
+
 		return new \phpbb\pages\operators\page(
 			$this->cache,
 			$this->container,
 			$this->db,
 			$this->extension_manager,
+			$icon_storage,
 			$this->user,
 			'phpbb_pages',
 			'phpbb_pages_links',

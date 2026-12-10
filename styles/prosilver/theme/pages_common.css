@@ -1,3 +1,37 @@
+.pages-link-icon {
+	display: inline-block;
+	position: relative;
+	width: 18px;
+	height: 14px;
+	vertical-align: -2px;
+}
+
+.pages-link-icon-image {
+	position: absolute;
+	inset: 0;
+	width: 14px;
+	height: 14px;
+	margin: auto;
+	object-fit: contain;
+}
+
+.pages-link-icon-mask {
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+}
+
+@media (forced-colors: active) {
+	.pages-link-icon-mask {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
+}
+
 .icon-pages {
 	background: url("./images/icon_pages.gif") no-repeat 0 50%;
 }
@@ -14,4 +48,13 @@ li.breadcrumbs.icon-pages span:first-child > a {
 .rtl li.breadcrumbs.icon-pages span:first-child > a {
 	padding-right: 19px;
 	padding-left: 0;
+}
+
+.icon-pages.pages-link-has-inline-icon {
+	background-image: none;
+}
+
+li.breadcrumbs.icon-pages.pages-link-has-inline-icon span:first-child > a {
+	padding-left: 0;
+	padding-right: 0;
 }

@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Soukromá',
 	'ACP_PAGES_EMPTY'					=> 'Nenalezeny žádné stránky',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Vymazat ikony',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Vymazat mezipaměť ikon stránek',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Při přidávání vlastních ikon pro odkazy stránek může být potřeba pročištění cache, aby byly nové ikony vidět. Ikony s názvem <samp>pages_route.gif</samp>, kde <samp>route</samp> je název cesty stránky, umístěte do složky phpBB motivů <samp>styles/*/theme/images/</samp>.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Mezipaměť ikon odkazů stránek',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Po přidání, přejmenování, přesunutí nebo odstranění vlastních obrázků pro odkazy stránek vymažte mezipaměť ikon.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Vymazat mezipaměť ikon',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Opravdu chcete tuto stránku smazat?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Umístění odkazů na stránku',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Vyberte jednu či více umístění, kde bude zobrazen odkaz na tuto stránkue. Pro označení/odznačení více položek použijte CTRL+CLICK (nebo CMD+CLICK na Macu).',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odkazu stránky',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Zadejte název ikony <strong><a href="%s" target="_blank">Font Awesome</a></strong>, která se použije u odkazu stránky. Chcete-li použít tradiční obrázkové ikony CSS/GIF rozšíření Pages, ponechte pole prázdné.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Zadejte název ikony z knihovny <a href="%s" target="_blank">Font Awesome</a>, která se použije u odkazů na tuto stránku. Pokud pole necháte prázdné, použije se odpovídající vlastní obrázek, pokud existuje, jinak výchozí ikona rozšíření Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Použít vlastní obrázek',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Pole Font Awesome ponechte prázdné. Název souboru musí začínat předponou <samp>pages_</samp>, po níž následuje cesta URL stránky a podporovaná přípona (<samp>.svg</samp>, <samp>.png</samp> nebo <samp>.gif</samp>). Například pro cestu <samp>about</samp> použijte <samp>pages_about.svg</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Soubor uložte do složky <samp>images/pages/all/</samp> ve své instalaci phpBB, pokud jej chcete použít ve všech stylech. Chcete-li obrázek přepsat pro konkrétní styl, použijte <samp>images/pages/&lt;style&gt;/</samp> a nahraďte <samp>&lt;style&gt;</samp> názvem složky daného stylu.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Po přidání, přejmenování, přesunutí nebo odstranění souboru ikony zvolte <strong>%1$s</strong> v části <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Zobrazit stránku',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Pokud je hodnota nastavena na Ne, stránka nebude dostupná. (Poznámka: Administrátoři budou mít ke stránce přístup i nadále, což umožňuje zobrazit soukromý náhled stránky během jejího vývoje.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Zobrazovat stránku návštěvníkům',

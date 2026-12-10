@@ -1,8 +1,9 @@
 {% if S_OVERALL_HEADER_NAVIGATION_APPEND %}
 	{% for link in overall_header_navigation_append_links %}
-		<li {% if not link.ICON_FONT %}class="small-icon icon-pages icon-page-{{ link.LINK_ROUTE }}"{% if link.ICON_LINK %} style="background-image:url('{{ T_THEME_PATH }}/images/{{ link.ICON_LINK }}');"{% endif %}{% endif %}>
+		{% set gif_icon = not link.ICON_FONT and link.ICON_PATH ends with '.gif' %}
+		<li {% if not link.ICON_FONT %}class="icon-pages {% if gif_icon %}small-icon{% else %}pages-link-has-inline-icon{% endif %} icon-page-{{ link.LINK_ROUTE }}"{% if gif_icon %} style="background-image: url('{{ (ROOT_PATH ~ link.ICON_PATH)|e('css') }}');"{% endif %}{% endif %}>
 			<a href="{{ link.U_LINK_URL }}" title="{{ link.LINK_DESC }}" role="menuitem">
-				{% if link.ICON_FONT %}<i class="icon fa-{{ link.ICON_FONT }} fa-fw" aria-hidden="true"></i>{% endif %}<span>{{ link.LINK_TITLE }}</span>
+				{% include '@phpbb_pages/page_link_icon.html' %}<span>{{ link.LINK_TITLE }}</span>
 			</a>
 		</li>
 	{% endfor %}

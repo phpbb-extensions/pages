@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> '私有',
 	'ACP_PAGES_EMPTY'					=> '没有单页',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> '清除图标缓存',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> '清除单页图标缓存',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> '当增加定制页面的链接图标，您也许需要清除图标缓存才能看到新的图标。如果 <samp>route</samp> 是页面的路径名称，放置定制图标 <samp>pages_route.gif</samp>， 到 phpBB 的 <samp>styles/*/theme/images/</samp> 文件夹。',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> '单页链接图标缓存',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> '添加、重命名、移动或删除单页链接的自定义图片文件后，请清除图标缓存。',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> '清除图标缓存',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> '您确认想要删除此单页？',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> '单页链接位置',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> '选择一个或者多个位置，用于显示页面链接，使用 CTRL+CLICK （或者 Mac 的 CMD+CLICK ） 来选择多个项目。 ',
 	'ACP_PAGES_FORM_ICON_FONT'			=> '单页链接图标',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> '输入一个 <strong><a href="%s" target="_blank">Font Awesome</a></strong> 图标的名字，用于单页链接。留空则使用单页传统的 CSS/GIF 图标。',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> '输入要用于此单页链接的 <a href="%s" target="_blank">Font Awesome</a> 图标名称。留空时，若有匹配的自定义图片，则使用该图片；否则使用单页扩展内置的图标。',
+	'ACP_PAGES_CUSTOM_ICON'				=> '使用自定义图片',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> '将 Font Awesome 字段留空。文件名以 <samp>pages_</samp> 开头，后接单页的 URL 路径和受支持的扩展名（<samp>.svg</samp>、<samp>.png</samp> 或 <samp>.gif</samp>）。例如，路径为 <samp>about</samp> 时，使用文件名 <samp>pages_about.svg</samp>。',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> '将文件放入 phpBB 安装目录下的 <samp>images/pages/all/</samp>，即可供所有风格共用。若要为特定风格使用不同的图片，请放入 <samp>images/pages/&lt;style&gt;/</samp>，并将 <samp>&lt;style&gt;</samp> 替换为该风格的目录名。',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> '添加、重命名、移动或删除图标文件后，请在<strong>%2$s</strong>中选择<strong>%1$s</strong>。',
 	'ACP_PAGES_FORM_DISPLAY'			=> '显示单页',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> '若设置为否，单页将无法访问。 （注：管理员总是能够访问单页，可以预览页面内容。）',
 	'ACP_PAGES_FORM_GUESTS'				=> '游客可访问单页。',

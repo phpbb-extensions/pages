@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privé',
 	'ACP_PAGES_EMPTY'					=> 'Geen pagina‘s gevonden',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Leeg iconen',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Leeg pagina‘s iconencache',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Wanneer je een eigen pagina link icoon toevoegd, kan het zijn dat je de iconencache moet legen om de nieuwe iconen te kunnen zien. Plaats eigen iconen genaamd <samp>pages_route.gif</samp>, waar <samp>route</samp> de Pagina‘s routenaam is, in phpBB’s <samp>styles/*/theme/images/</samp> folders.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache voor pictogrammen van paginalinks',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Leeg de pictogramcache nadat je aangepaste afbeeldingsbestanden voor paginalinks hebt toegevoegd, hernoemd, verplaatst of verwijderd.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Pictogramcache legen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Weet je zeker dat je deze pagina wilt verwijderen?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Paginalink-locaties',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Selecteer één of meerdere locaties waar de link naar deze pagina kan voorkomen. Gebruik CTRL+KLIK (of CMD+KLIK bij Mac) om meer dan één item te selecteren/deselecteren.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Pictogram voor paginalink',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Voer de naam in van een <strong><a href="%s" target="_blank">Font Awesome</a></strong>-pictogram dat bij de paginalink moet worden gebruikt. Laat dit veld leeg om de traditionele CSS/GIF-afbeeldingspictogrammen van Pages te gebruiken.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Voer de naam van een <a href="%s" target="_blank">Font Awesome</a>-pictogram in voor links naar deze pagina. Laat het veld leeg om een passende aangepaste afbeelding te gebruiken als die bestaat, of anders het ingebouwde pictogram van Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Een aangepaste afbeelding gebruiken',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Laat het veld Font Awesome leeg. Geef het bestand een naam die begint met <samp>pages_</samp>, gevolgd door de URL-route van de pagina en een ondersteunde extensie (<samp>.svg</samp>, <samp>.png</samp> of <samp>.gif</samp>). Gebruik bijvoorbeeld <samp>pages_about.svg</samp> voor de route <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Plaats het bestand in <samp>images/pages/all/</samp> in je phpBB-installatie om het in alle stijlen te gebruiken. Gebruik <samp>images/pages/&lt;style&gt;/</samp> voor een afwijkende afbeelding in een bepaalde stijl en vervang <samp>&lt;style&gt;</samp> door de mapnaam van die stijl.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Kies na het toevoegen, hernoemen, verplaatsen of verwijderen van een pictogrambestand <strong>%1$s</strong> onder <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Pagina weergeven',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Wanneer dit ingesteld is op nee, dan zal de pagina niet toegankelijk zijn. (Notitie: Admins hebben nog steeds toegang tot de pagina, zodat ze de pagina kunnen bekijken tijdens de ontwikkeling ervan.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Pagina weergeven aan gasten',

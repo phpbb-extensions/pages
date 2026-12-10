@@ -60,10 +60,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Приватная',
 	'ACP_PAGES_EMPTY'					=> 'Страницы не найдены',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Очистить иконки',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Очистить кеш иконок',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'При добавлении иконки к ссылке вам нужно очистить кеш иконок. Иконки должны иметь имя  <samp>pages_route.gif</samp>, где <samp>route</samp> - это путь, заданный в настройках конкретной страницы, иконки загружать в папку  <samp>styles/*/theme/images/</samp>.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Кеш значков ссылок на страницы',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Очистите кеш значков после добавления, переименования, перемещения или удаления файлов пользовательских изображений для ссылок на страницы.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Очистить кеш значков',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Вы действительно хотите удалить страницу?',
@@ -97,7 +97,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Размещение ссылки на страницу',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Выберите место для размещения ссылки на данную страницу. Используйте CTRL+CLICK (или CMD+CLICK в Mac) для выделения нескольких пунктов',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Значок ссылки страницы',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Введите имя значка <strong><a href="%s" target="_blank">Font Awesome</a></strong> для отображения рядом со ссылкой на данную страницу. Оставьте поле пустым для использования в качестве значка обычных изображений CSS/GIF.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Введите имя значка из набора <a href="%s" target="_blank">Font Awesome</a>, чтобы использовать его в ссылках на эту страницу. Оставьте поле пустым, чтобы использовать подходящее пользовательское изображение, если оно есть, или встроенный значок расширения «Страницы».',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Использовать пользовательское изображение',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Оставьте поле Font Awesome пустым. Имя файла должно начинаться с <samp>pages_</samp>, далее укажите путь страницы в URL и поддерживаемое расширение (<samp>.svg</samp>, <samp>.png</samp> или <samp>.gif</samp>). Например, для пути <samp>about</samp> используйте файл <samp>pages_about.svg</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Поместите файл в каталог <samp>images/pages/all/</samp> вашей установки phpBB, чтобы использовать его во всех стилях. Для отдельного изображения в конкретном стиле используйте <samp>images/pages/&lt;style&gt;/</samp>, заменив <samp>&lt;style&gt;</samp> именем каталога стиля.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'После добавления, переименования, перемещения или удаления файла значка выберите <strong>%1$s</strong> в разделе <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Показывать страницу',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Если выберите Нет, то страница не будет показываться (Администраторы будут иметь доступ к этой странице.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Показывать страницу гостям',

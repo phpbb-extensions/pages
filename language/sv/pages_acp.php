@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privat',
 	'ACP_PAGES_EMPTY'					=> 'Ingen sida',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Töm ikoncache',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Töm sidornas ikoncache',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'När du lägger till länkikoner för dina egna sidor kan det vara erforderligt att tömma ikoncachen för att kunna se nya ikoner. Placera egna ikoner med benämningen <samp>pages_nod.gif</samp>, där <samp>nod</samp> är sidans nod-benämning i phpBBs katalog <samp>styles/*/theme/images/</samp>.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache för sidlänkarnas ikoner',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Töm ikoncachen när du har lagt till, bytt namn på, flyttat eller tagit bort anpassade bildfiler för sidlänkar.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Töm ikoncachen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Är du säker på att du vill radera denna sida?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Sidlänkens placering',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Välj en eller flera placeringar för länken till sidan. Använd CTRL+CLICK (eller CMD+CLICK på en Mac) för att välja/välja bort fler än en instans.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon för sidlänk',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Ange namnet på en <strong><a href="%s" target="_blank">Font Awesome</a></strong>-ikon som ska användas med sidlänken. Lämna fältet tomt för att använda Pages traditionella CSS/GIF-bildikoner.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Ange namnet på en ikon från <a href="%s" target="_blank">Font Awesome</a> för länkar till den här sidan. Lämna fältet tomt för att använda en matchande anpassad bild om den finns, annars används den inbyggda ikonen i Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Använd en anpassad bild',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Lämna fältet Font Awesome tomt. Börja filnamnet med <samp>pages_</samp> följt av sidans URL-sökväg och ett filnamnstillägg som stöds (<samp>.svg</samp>, <samp>.png</samp> eller <samp>.gif</samp>). Använd till exempel <samp>pages_about.svg</samp> för sökvägen <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Lägg filen i <samp>images/pages/all/</samp> i din phpBB-installation för att använda den i alla stilar. Om du vill använda en annan bild för en viss stil, använd <samp>images/pages/&lt;style&gt;/</samp> och ersätt <samp>&lt;style&gt;</samp> med stilens mappnamn.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'När du har lagt till, bytt namn på, flyttat eller tagit bort en ikonfil väljer du <strong>%1$s</strong> under <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Visa sidan',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Om inställningen är Nej så kommer sidan ej att vara tillgänglig. (Notera: administratörer kan fortfarande komma åt sidan, så de kan förhandsgranska sidorna medan de skapas.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Visa sidan för gäster',

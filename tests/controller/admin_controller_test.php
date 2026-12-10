@@ -123,11 +123,14 @@ class admin_controller_test extends \phpbb_database_test_case
 		$operator_container->method('get')
 			->with('phpbb.pages.entity')
 			->willReturnCallback($entity_factory);
+		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
+		$icon_storage->method('get_icons')->willReturn(array());
 		$this->page_operator = new \phpbb\pages\operators\page(
 			$cache,
 			$operator_container,
 			$this->db,
 			$extension_manager,
+			$icon_storage,
 			$user,
 			'phpbb_pages',
 			'phpbb_pages_links',
@@ -374,7 +377,7 @@ class admin_controller_test extends \phpbb_database_test_case
 	public function test_purge_icons_destroys_only_pages_icon_cache()
 	{
 		$cache = $this->createMock(\phpbb\cache\driver\driver_interface::class);
-		$cache->expects(self::once())->method('destroy')->with('_pages_icons');
+		$cache->expects(self::once())->method('destroy')->with(\phpbb\pages\operators\page::ICON_CACHE_KEY);
 		$this->replace_controller_service('cache', $cache);
 
 		$this->controller->purge_icons();

@@ -15,6 +15,125 @@ namespace phpbb\pages\tests\functional;
 */
 class main_controller_test extends pages_functional_base
 {
+	public function test_custom_icon_and_style_template_assets()
+	{
+		global $phpbb_root_path;
+
+		$this->login();
+		$this->admin_login();
+
+		$name = uniqid('pages_fixture_');
+		$style = $phpbb_root_path . 'styles/prosilver/';
+		$images = $phpbb_root_path . 'images/pages/';
+		$event = $phpbb_root_path . 'ext/phpbb/pages/styles/prosilver/template/event/phpbb_pages_after_page_content.html';
+		$icons = array(
+			"all/{$name}_png.png" => base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/XWQAAAAASUVORK5CYII='),
+			"prosilver/{$name}_svg.svg" => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M0 0h16v16H0z"/></svg>',
+			"prosilver/{$name}_gif.gif" => file_get_contents($phpbb_root_path . 'ext/phpbb/pages/styles/prosilver/theme/images/icon_pages.gif'),
+		);
+		$files = array(
+			"{$style}template/$name.html" => <<<TWIG
+{% INCLUDECSS '$name.css' %}
+{% INCLUDEJS '$name.js' %}
+{% INCLUDECSS '@phpbb_pages/pages_controller.css' %}
+{% include 'overall_header.html' %}
+{% include 'partial_$name.html' %}
+<p>{{ PAGE_CONTENT }}</p>
+{% EVENT phpbb_pages_after_page_content %}
+{% include 'overall_footer.html' %}
+TWIG
+			,
+			"{$style}template/partial_$name.html" => '<p>Custom style partial</p>',
+			"{$style}theme/$name.css" => '.pages-content {}',
+			"{$style}template/$name.js" => '/* Template script */',
+			$event => '<p>Custom page event</p>',
+		);
+		foreach ($icons as $path => $contents)
+		{
+			$files[$images . $path] = $contents;
+		}
+
+		self::assertDirectoryExists($images . 'all');
+		self::assertDirectoryExists($images . 'prosilver');
+		foreach ($files as $path => $contents)
+		{
+			self::assertFileNotExists($path);
+		}
+		try
+		{
+			foreach ($files as $path => $contents)
+			{
+				file_put_contents($path, $contents);
+			}
+
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			self::submit($crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form());
+			foreach (array_keys($icons) as $path)
+			{
+				$route = substr(pathinfo($path, PATHINFO_FILENAME), strlen('pages_'));
+				$this->create_page('Custom style asset', 'Custom page body', array(
+					'page_route' => $route,
+					'page_template' => "$name.html",
+				));
+			}
+
+			$route = substr($name, strlen('pages_')) . '_png';
+			$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
+			$body = $crawler->filter('#page-body')->text();
+			self::assertStringContainsString('Custom style partial', $body);
+			self::assertStringContainsString('Custom page body', $body);
+			self::assertStringContainsString('Custom page event', $body);
+			self::assertCount(1, $crawler->filter('link[href*="/theme/' . $name . '.css"]'));
+			self::assertCount(1, $crawler->filter('link[href*="/phpbb/pages/styles/prosilver/theme/pages_controller.css"]'));
+			self::assertCount(1, $crawler->filter('script[src*="/template/' . $name . '.js"]'));
+
+			foreach ($icons as $path => $contents)
+			{
+				$route = substr(pathinfo($path, PATHINFO_FILENAME), strlen('pages_'));
+				$link = $crawler->filter(".icon-page-{$route}");
+				$extension = pathinfo($path, PATHINFO_EXTENSION);
+				if ($extension !== 'gif')
+				{
+					self::assertCount(1, $link->filter('.pages-link-icon'));
+					self::assertCount(0, $link->filter('.icon, .fa-fw, [class^="fa-"], [class*=" fa-"]'));
+				}
+
+				if ($extension === 'png')
+				{
+					$url = $link->filter('img')->attr('src');
+				}
+				else
+				{
+					$css = $extension === 'svg'
+						? $link->filter('.pages-link-icon-mask')->attr('style')
+						: $link->attr('style');
+					$property = $extension === 'svg' ? 'mask-image' : 'background-image';
+					self::assertSame(1, preg_match("/(?:^|;\s*){$property}: url\('([^']+)'\);/", $css, $matches));
+					if ($extension === 'svg')
+					{
+						self::assertStringContainsString("-webkit-mask-image: url('{$matches[1]}');", $css);
+					}
+					$url = preg_replace_callback('/\\\\([0-9a-f]{1,6})\s?/i', static function ($match) {
+						return chr(hexdec($match[1]));
+					}, $matches[1]);
+				}
+
+				$absolute_url = \GuzzleHttp\Psr7\UriResolver::resolve(
+					new \GuzzleHttp\Psr7\Uri($crawler->getUri()),
+					new \GuzzleHttp\Psr7\Uri($url)
+				);
+				self::assertSame(self::$root_url . 'images/pages/' . $path, (string) $absolute_url);
+				self::request('GET', 'images/pages/' . $path, array(), false);
+				self::assertSame(200, self::$client->getResponse()->getStatus());
+				self::assertSame($contents, self::get_content());
+			}
+		}
+		finally
+		{
+			(new \phpbb\filesystem\filesystem())->remove(array_keys($files));
+		}
+	}
+
 	/**
 	 * Test Page appears in front end
 	 *

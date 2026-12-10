@@ -61,10 +61,10 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_PRIVATE'					=> 'Privée',
 	'ACP_PAGES_EMPTY'					=> 'Aucune page trouvée',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Purger les icônes',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Purger le cache des icônes des pages',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Lors de l’ajout d’icônes aux liens des pages personnalisées, il est nécessaire de purger le cache des icônes pour les voir apparaitre.<br /> Placer les icônes personnalisées nommées, par exemple : <samp>pages_route.gif</samp>, où <samp>route</samp> correspond au chemin de la page, dans les répertoires <samp>./styles/*/theme/images/</samp> de phpBB.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache des icônes de liens de pages',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Purgez le cache des icônes après avoir ajouté, renommé, déplacé ou supprimé des fichiers image personnalisés pour les liens de pages.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Purger le cache des icônes',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Êtes-vous sûr de vouloir supprimer cette page ?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_FORM_LINKS'				=> 'Emplacements du lien de la page',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Sélectionne un ou plusieurs emplacements où le lien de cette page apparaitra. Utilisez CTRL+CLICK (ou CMD + CLICK sur Mac) pour (dé)sélectionner plus d’un item.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Icône du lien de la page',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Permet de saisir le nom de l’icône provenant de la police de caractères <strong><a href="%s" target="_blank">Font Awesome</a></strong> qui sera utilisée pour le lien de cette page. Laisser ce champ vide pour utiliser l’icône par défaut CSS/GIF.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Saisissez le nom d’une icône <a href="%s" target="_blank">Font Awesome</a> à utiliser pour les liens vers cette page. Laissez ce champ vide pour utiliser l’image personnalisée correspondante, si elle existe, ou l’icône fournie avec l’extension Pages.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Utiliser une image personnalisée',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Laissez le champ Font Awesome vide. Nommez le fichier avec le préfixe <samp>pages_</samp>, suivi du chemin d’URL de la page et d’une extension prise en charge (<samp>.svg</samp>, <samp>.png</samp> ou <samp>.gif</samp>). Par exemple, utilisez <samp>pages_about.svg</samp> pour le chemin <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Dans votre installation phpBB, placez le fichier dans <samp>images/pages/all/</samp> pour l’utiliser dans tous les styles. Pour utiliser une autre image dans un style précis, utilisez <samp>images/pages/&lt;style&gt;/</samp> en remplaçant <samp>&lt;style&gt;</samp> par le nom du répertoire du style.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Après avoir ajouté, renommé, déplacé ou supprimé un fichier d’icône, sélectionnez <strong>%1$s</strong> dans <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Afficher la page',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Si défini sur non, la page ne sera pas accessible aux utilisateurs néanmoins les administrateurs y auront accès, leur permettant d’avoir un aperçu pendant la création.',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Afficher la page aux invités',

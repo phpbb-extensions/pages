@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Özel',
 	'ACP_PAGES_EMPTY'					=> 'Hiç bir sayfa bulunamadı',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Simgeleri temizle',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Sayfa simgeleri önbelleğini temizle',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Özel sayfa bağlantı simgeleri eklediğiniz zaman, yeni simgeleri görmek için simge önbelleğini temizlemeniz gerekebilir. phpBB’nin <samp>styles/*/theme/images/</samp> dizinine <samp>pages_route.gif</samp> adında özel simge yerleştirdiğinizde, <samp>route</samp> Sayfa’nın yolu olacaktır.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Sayfa bağlantısı simge önbelleği',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Sayfa bağlantıları için özel görsel dosyaları ekledikten, yeniden adlandırdıktan, taşıdıktan veya kaldırdıktan sonra simge önbelleğini temizleyin.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Simge önbelleğini temizle',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Bu sayfayı silmek istediğinize emin misiniz?',
@@ -98,7 +98,11 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_LINKS'				=> 'Sayfa bağlantı yerleri',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Bu sayfaya görünebilir bağlantı verilecek bir ya da daha fazla yer seçin. Birden fazla öge seçmek için CTRL+TIKLA (ya da Mac’te CMD+TIKLA) fare/klavye kombinasyonunu kullanın.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Sayfa link simgesi',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Sayfa linkinde gösterilmek üzere bir tane <a href="%s" target="_blank">Font Awesome</a> simge ismi girin. Sayfalar eklentisinin geleneksel CSS/GIF resim simgesini kullanmak için alanı boş bırakın.',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Bu sayfanın bağlantılarında kullanmak için bir <a href="%s" target="_blank">Font Awesome</a> simgesinin adını girin. Eşleşen bir özel görsel varsa onu, yoksa Sayfalar eklentisinin yerleşik simgesini kullanmak için alanı boş bırakın.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Özel görsel kullan',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Font Awesome alanını boş bırakın. Dosya adını <samp>pages_</samp> ile başlatın, ardından sayfanın URL yolunu ve desteklenen bir uzantıyı (<samp>.svg</samp>, <samp>.png</samp> veya <samp>.gif</samp>) ekleyin. Örneğin, <samp>about</samp> yolu için <samp>pages_about.svg</samp> dosya adını kullanın.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Dosyayı tüm stillerde kullanmak için phpBB kurulumunuzdaki <samp>images/pages/all/</samp> dizinine yerleştirin. Belirli bir stilde farklı bir görsel kullanmak için <samp>images/pages/&lt;style&gt;/</samp> dizinini kullanın ve <samp>&lt;style&gt;</samp> yerine stilin dizin adını yazın.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Bir simge dosyasını ekledikten, yeniden adlandırdıktan, taşıdıktan veya kaldırdıktan sonra <strong>%2$s</strong> bölümündeki <strong>%1$s</strong> düğmesini kullanın.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Sayfayı göster',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Eğer hayır olarak ayarlarsanız, sayfa erişilebiir olmayacaktır. (Not: Yöneticiler, sayfayı geliştirmeye devam ederken önizleme yapabilmeleri için özel olarak sayfaya erişebileceklerdir.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Sayfayı misafirlere göster',

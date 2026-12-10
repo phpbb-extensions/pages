@@ -61,10 +61,10 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Privada',
 	'ACP_PAGES_EMPTY'					=> 'Não há páginas',
 
-	// Purge icons
-	'ACP_PAGES_PURGE_ICONS'				=> 'Limpar cache',
-	'ACP_PAGES_PURGE_ICONS_LABEL'		=> 'Limpar cache dos icones das páginas',
-	'ACP_PAGES_PURGE_ICONS_EXPLAIN'		=> 'Ao adicionar ícones para as páginas personalizadas, limpe o cache de ícones para vê-los. Crie os ícones usando o padrão <samp>pages_route.gif</samp>, onde <samp>route</samp> é nome do caminho da página, na pasta <samp>phpbb/styles/*/theme/images/</samp>.',
+	// Page link icon cache
+	'ACP_PAGES_ICON_CACHE'				=> 'Cache de ícones dos links das páginas',
+	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Limpe o cache de ícones após adicionar, renomear, mover ou remover arquivos de imagem personalizados para os links das páginas.',
+	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Limpar cache de ícones',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Tem certeza que deseja excluir esta página?',
@@ -97,8 +97,12 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_ORDER_EXPLAIN'		=> 'As páginas serão ordenadas de acordo com esta ordem, que pode ajudar a organizar a ordem em que os links aparecem. Os números mais baixos tem precedência sobre os números mais altos.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Localizações do link da página',
 	'ACP_PAGES_FORM_LINKS_EXPLAIN'		=> 'Selecione um ou mais locais onde serão visíveis links para esta página. Use CTRL+CLICK (ou CMD+CLICK no Mac) para selecionar/desselecionar mais do que um item.',
-	'ACP_PAGES_FORM_ICON_FONT'			=> 'Link do ícone da página',
-	'ACP_PAGES_FORM_ICON_FONT_EXPLAIN'	=> 'Digite o nome de um ícone de <strong><a href="%s" target="_blank">Font Awesome</a></strong> para usar com o link da página. Deixe este campo em branco para usar ícones de imagem CSS/GIF tradicionais das páginas.',
+	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ícone do link da página',
+	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Digite o nome de um ícone do <a href="%s" target="_blank">Font Awesome</a> para usá-lo nos links para esta página. Deixe o campo em branco para usar uma imagem personalizada correspondente, se houver, ou o ícone incluído na extensão Páginas.',
+	'ACP_PAGES_CUSTOM_ICON'				=> 'Usar uma imagem personalizada',
+	'ACP_PAGES_CUSTOM_ICON_FILENAME'	=> 'Deixe o campo Font Awesome em branco. Comece o nome do arquivo com <samp>pages_</samp>, seguido da rota da URL da página e de uma extensão compatível (<samp>.svg</samp>, <samp>.png</samp> ou <samp>.gif</samp>). Por exemplo, use <samp>pages_about.svg</samp> para a rota <samp>about</samp>.',
+	'ACP_PAGES_CUSTOM_ICON_LOCATION'	=> 'Na sua instalação do phpBB, coloque o arquivo em <samp>images/pages/all/</samp> para usá-lo em todos os estilos. Para usar outra imagem em um estilo específico, use <samp>images/pages/&lt;style&gt;/</samp>, substituindo <samp>&lt;style&gt;</samp> pelo nome da pasta do estilo.',
+	'ACP_PAGES_CUSTOM_ICON_REFRESH'		=> 'Após adicionar, renomear, mover ou remover um arquivo de ícone, selecione <strong>%1$s</strong> em <strong>%2$s</strong>.',
 	'ACP_PAGES_FORM_DISPLAY'			=> 'Mostrar página',
 	'ACP_PAGES_FORM_DISPLAY_EXPLAIN'	=> 'Se definido como Não, a página não será visível. (Nota: Administradores podem acessar a página, o que lhes permite pré-visualizá-la enquanto estão desenvolvendo-a.)',
 	'ACP_PAGES_FORM_GUESTS'				=> 'Mostrar página aos visitantes',

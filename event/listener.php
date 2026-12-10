@@ -118,6 +118,8 @@ class listener implements EventSubscriberInterface
 				continue;
 			}
 
+			$icon_path = $row['page_icon_font'] ? '' : $this->page_operator->get_page_icon_path($row['page_route']);
+
 			// Assign template var data
 			$this->template->assign_block_vars($row['page_link_event_name'] . '_links', array(
 				'U_LINK_URL' => $this->helper->route('phpbb_pages_dynamic_route_' . $row['page_id']),
@@ -126,6 +128,7 @@ class listener implements EventSubscriberInterface
 				'LINK_DESC'  => $row['page_description'] && $row['page_description_display'] ? $row['page_description'] : '',
 				'ICON_FONT'  => $row['page_icon_font'],
 				'ICON_LINK'  => !$row['page_icon_font'] ? $this->page_operator->get_page_icon($row['page_route']) : '',
+				'ICON_PATH'  => implode('/', array_map('rawurlencode', explode('/', $icon_path))),
 			));
 
 			// Set a boolean switch to enable the chosen template event
