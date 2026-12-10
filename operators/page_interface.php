@@ -68,6 +68,14 @@ interface page_interface
 	public function get_page_icon($name);
 
 	/**
+	 * Get the board-relative path to a custom page link icon.
+	 *
+	 * @param string $name Page route name
+	 * @return string Icon path, or an empty string when no icon matches
+	 */
+	public function get_page_icon_path($name);
+
+	/**
 	 * Get custom icon paths keyed by route for previews in the current board style.
 	 *
 	 * @return array
@@ -87,10 +95,12 @@ interface page_interface
 	* Get all page link location data for generating page links
 	*
 	* @param array $page_ids Optional array of page ids
+	* @param int $location_id Optional link location identifier
+	* @param bool $use_cache Whether to allow cached results for the full board
 	* @return array Array of page link location data for the specified pages, or all pages
 	* @access public
 	*/
-	public function get_page_links($page_ids = array());
+	public function get_page_links($page_ids = array(), $location_id = 0, $use_cache = true);
 
 	/**
 	* Insert page link location data for a page
@@ -102,6 +112,16 @@ interface page_interface
 	* @access public
 	*/
 	public function insert_page_links($page_id, $link_ids);
+
+	/**
+	 * Save the order of all pages assigned to a single location.
+	 *
+	 * @param int $location_id
+	 * @param array $page_ids Ordered page identifiers
+	 * @param string $original_order Comma-separated identifiers from when the form opened
+	 * @return bool Whether the submitted order was accepted
+	 */
+	public function save_page_link_order($location_id, array $page_ids, $original_order);
 
 	/**
 	* Get page link location names and identifiers

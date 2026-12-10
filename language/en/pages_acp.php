@@ -61,6 +61,15 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_PRIVATE'					=> 'Private',
 	'ACP_PAGES_EMPTY'					=> 'No pages found',
 
+	// Link ordering
+	'ACP_PAGES_ORDER_LINKS'				=> 'Order page links',
+	'ACP_PAGES_ORDER_LINKS_HELP'			=> 'Choose a link location and move its pages into the desired order. Changes apply to this location when you save.',
+	'ACP_PAGES_ORDER_EMPTY'				=> 'Assign at least two pages to the same link location to set their order.',
+	'ACP_PAGES_ORDER_UNSAVED'			=> 'You have unsaved changes.',
+	'ACP_PAGES_ORDER_SAVE'				=> 'Save order',
+	'ACP_PAGES_ORDER_SAVED'				=> 'Page link order saved.',
+	'ACP_PAGES_ORDER_STALE'				=> 'Page links or their order changed. Review the current list and try again.',
+
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Page link icon cache',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Purge the icon cache after adding, renaming, moving or removing custom image files for page links.',
@@ -98,8 +107,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Page template',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Custom page templates named <samp>pages_*.html</samp> can be added to phpBB’s <samp>styles/*/template</samp> folders.',
 	'ACP_PAGES_FORM_TEMPLATE_SELECT'	=> 'Select a template',
-	'ACP_PAGES_FORM_ORDER'				=> 'Page order',
-	'ACP_PAGES_FORM_ORDER_EXPLAIN'		=> 'Pages will be sorted according to this field, which can help organize the order in which their links appear. Lower numbers take precedence over higher numbers.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Page link locations',
 	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Choose where links to this page appear. Clear every checkbox to remove all links to this page.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Page link icon',

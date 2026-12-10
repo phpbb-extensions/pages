@@ -26,7 +26,7 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\language\language */
 	protected $lang;
 
-	/** @var \phpbb\pages\operators\page */
+	/** @var \phpbb\pages\operators\page_interface */
 	protected $page_operator;
 
 	/** @var \phpbb\routing\router */
@@ -50,14 +50,14 @@ class listener implements EventSubscriberInterface
 	* @param \phpbb\auth\auth            $auth            Authentication object
 	* @param \phpbb\controller\helper    $helper          Controller helper object
 	* @param \phpbb\language\language    $lang            Language object
-	* @param \phpbb\pages\operators\page $page_operator   Pages operator object
+	* @param \phpbb\pages\operators\page_interface $page_operator Pages operator object
 	* @param \phpbb\routing\router        $router          Router object
 	* @param \phpbb\template\template    $template        Template object
 	* @param \phpbb\user                 $user            User object
 	* @param string                      $php_ext         phpEx
 	* @access public
 	*/
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\pages\operators\page $page_operator, \phpbb\routing\router $router, \phpbb\template\template $template, \phpbb\user $user, $php_ext)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\pages\operators\page_interface $page_operator, \phpbb\routing\router $router, \phpbb\template\template $template, \phpbb\user $user, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->helper = $helper;

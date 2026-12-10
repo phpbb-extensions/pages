@@ -108,10 +108,6 @@
 				</select></dd>
 			</dl>
 			<dl>
-				<dt><label for="page_order">{{ lang('ACP_PAGES_FORM_ORDER') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_FORM_ORDER_EXPLAIN') }}</span></dt>
-				<dd><input type="number" id="page_order" min="0" max="16777215" name="page_order" value="{{ PAGES_ORDER }}" /></dd>
-			</dl>
-			<dl>
 				<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') ~ lang('COLON') }}</span><br /><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
 				<dd id="page_links" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
 					{% for option in page_link_options %}
@@ -170,11 +166,81 @@
 		</fieldset>
 	</form>
 
+{% elseif S_ORDER_LINKS %}
+
+	{% INCLUDECSS '@phpbb_pages/pages_acp.css' %}
+	{% INCLUDEJS '@phpbb_pages/order_links.js' %}
+
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('ACP_PAGES_MANAGE') }}</a>
+	<h1>{{ lang('ACP_PAGES_ORDER_LINKS') }}</h1>
+
+	{% if ORDER_ERROR %}
+		<div class="errorbox" role="alert">
+			<h3>{{ lang('WARNING') }}</h3>
+			<p>{{ ORDER_ERROR }}</p>
+		</div>
+	{% endif %}
+
+	{% if order_locations %}
+		<p>{{ lang('ACP_PAGES_ORDER_LINKS_HELP') }}</p>
+		<nav aria-label="{{ lang('ACP_PAGES_FORM_LINKS')|e('html') }}">
+			<ul>
+				{% for location in order_locations %}
+					<li>
+						{% if location.S_SELECTED %}
+							<strong aria-current="page">{{ location.LABEL }}</strong>
+						{% else %}
+							<a href="{{ location.U_ORDER }}">{{ location.LABEL }}</a>
+						{% endif %}
+					</li>
+				{% endfor %}
+			</ul>
+		</nav>
+
+		<form id="pages_order_links" method="post" action="{{ U_ACTION }}">
+			<table class="table1 zebra-table">
+				<thead>
+					<tr>
+						<th scope="col">{{ lang('ACP_PAGES_ORDER') }}</th>
+						<th scope="col">{{ lang('ACP_PAGES_TITLE') }}</th>
+						<th scope="col">{{ lang('ACP_PAGES_ROUTE') }}</th>
+						<th scope="col">{{ lang('ACTION') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for page in order_pages %}
+						<tr data-page-id="{{ page.ID }}">
+							<td class="pages-order-position">{{ loop.index }}</td>
+							<td id="order-page-{{ page.ID }}"><strong>{{ page.TITLE }}</strong></td>
+							<td>{{ page.ROUTE }}</td>
+							<td class="actions">
+								<span class="up-disabled" style="display:none;" aria-hidden="true">{{ ICON_MOVE_UP_DISABLED }}</span>
+								<span class="up"><button class="pages-order-move" type="submit" name="move_up" value="{{ page.ID }}" aria-label="{{ lang('MOVE_UP')|e('html') }}" aria-describedby="order-page-{{ page.ID }}"{% if loop.first %} disabled{% endif %}{% if page.S_FOCUS_UP %} autofocus{% endif %}>{{ ICON_MOVE_UP }}</button></span>
+								<span class="down-disabled" style="display:none;" aria-hidden="true">{{ ICON_MOVE_DOWN_DISABLED }}</span>
+								<span class="down"><button class="pages-order-move" type="submit" name="move_down" value="{{ page.ID }}" aria-label="{{ lang('MOVE_DOWN')|e('html') }}" aria-describedby="order-page-{{ page.ID }}"{% if loop.last %} disabled{% endif %}{% if page.S_FOCUS_DOWN %} autofocus{% endif %}>{{ ICON_MOVE_DOWN }}</button></span>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			<fieldset class="submit-buttons">
+				<div role="status"><p id="pages-order-unsaved"{% if not S_ORDER_CHANGED %} hidden{% endif %}>{{ lang('ACP_PAGES_ORDER_UNSAVED') }}</p></div>
+				<input class="button1" type="submit" name="save_order" value="{{ lang('ACP_PAGES_ORDER_SAVE')|e('html') }}"{% if not S_ORDER_CHANGED %} disabled{% endif %} />
+				<input type="hidden" name="ordered_pages" value="{{ ORDER_DRAFT }}" />
+				<input type="hidden" name="original_order" value="{{ ORDER_ORIGINAL }}" />
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		</form>
+	{% else %}
+		<p>{{ lang('ACP_PAGES_ORDER_EMPTY') }}</p>
+	{% endif %}
+
 {% else %}
 
 	<h1>{{ lang('ACP_PAGES_MANAGE') }}</h1>
 
 	<p>{{ lang('ACP_PAGES_MANAGE_EXPLAIN') }}</p>
+	<p><a class="button2" href="{{ U_ORDER_LINKS }}">{{ lang('ACP_PAGES_ORDER_LINKS') }}</a></p>
 
 	{% if pagination %}
 	<div class="pagination top-pagination">
@@ -189,9 +255,8 @@
 				<th style="width: 15%;">{{ lang('ACP_PAGES_DESCRIPTION') }}</th>
 				<th style="width: 10%;">{{ lang('ACP_PAGES_ROUTE') }}</th>
 				<th style="width: 15%;">{{ lang('ACP_PAGES_TEMPLATE') }}</th>
-				<th style="width: 10%;">{{ lang('ACP_PAGES_ORDER') }}</th>
-				<th style="width: 15%;">{{ lang('ACP_PAGES_STATUS') }}</th>
-				<th style="width: 10%;">{{ lang('ACP_PAGES_LINK') }}</th>
+				<th style="width: 20%;">{{ lang('ACP_PAGES_STATUS') }}</th>
+				<th style="width: 15%;">{{ lang('ACP_PAGES_LINK') }}</th>
 				<th style="width: 10%;">{{ lang('ACTION') }}</th>
 			</tr>
 		</thead>
@@ -202,7 +267,6 @@
 					<td>{{ page.PAGES_DESCRIPTION }}</td>
 					<td>{{ page.PAGES_ROUTE }}</td>
 					<td>{{ page.PAGES_TEMPLATE }}</td>
-					<td>{{ page.PAGES_ORDER }}</td>
 					<td>
 						{% if page.S_PAGES_DISPLAY and page.S_PAGES_GUEST_DISPLAY %}
 							{{ lang('ACP_PAGES_PUBLISHED') }}
@@ -217,7 +281,7 @@
 				</tr>
 			{% else %}
 				<tr>
-					<td colspan="8" style="text-align: center;">{{ lang('ACP_PAGES_EMPTY') }}</td>
+					<td colspan="7" style="text-align: center;">{{ lang('ACP_PAGES_EMPTY') }}</td>
 				</tr>
 			{% endfor %}
 		</tbody>

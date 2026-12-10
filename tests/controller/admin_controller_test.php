@@ -278,18 +278,6 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 	}
 
-	public function test_add_page_reports_out_of_range_order_with_friendly_label()
-	{
-		$this->post['submit'] = true;
-		$this->variables = $this->valid_page_data('new-page', 'Invalid order');
-		$this->variables['page_order'] = 16777216;
-
-		$this->controller->add_page();
-
-		self::assertTrue($this->assigned_vars['S_ERROR']);
-		self::assertStringContainsString('Page order: The value you entered is too large.', $this->assigned_vars['ERROR_MSG']);
-	}
-
 	public function test_add_page_submission_persists_and_purges_routes()
 	{
 		$this->post['submit'] = true;
@@ -408,7 +396,6 @@ class admin_controller_test extends \phpbb_database_test_case
 			'parse_html' => false,
 			'page_template' => 'pages_default.html',
 			'page_links' => array(1, 2),
-			'page_order' => 5,
 			'page_icon_font' => 'fa-file',
 			'page_display' => 1,
 			'page_guest_display' => 1,

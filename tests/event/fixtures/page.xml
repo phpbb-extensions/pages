@@ -2,7 +2,6 @@
 <dataset>
 	<table name="phpbb_pages">
 		<column>page_id</column>
-		<column>page_order</column>
 		<column>page_route</column>
 		<column>page_title</column>
 		<column>page_content</column>
@@ -12,7 +11,6 @@
 		<column>page_description</column>
 		<column>page_description_display</column>
 		<row>
-			<value>1</value>
 			<value>1</value>
 			<value>page_1</value>
 			<value>title_1</value>
@@ -25,7 +23,6 @@
 		</row>
 		<row>
 			<value>2</value>
-			<value>2</value>
 			<value>page_2</value>
 			<value>title_2</value>
 			<value>message_2</value>
@@ -37,7 +34,6 @@
 		</row>
 		<row>
 			<value>3</value>
-			<value>3</value>
 			<value>page_3</value>
 			<value>title_3</value>
 			<value>message_3</value>
@@ -48,7 +44,6 @@
 			<value>0</value>
 		</row>
 		<row>
-			<value>4</value>
 			<value>4</value>
 			<value>page_4</value>
 			<value>title_4</value>

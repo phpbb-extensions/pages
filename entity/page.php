@@ -24,7 +24,6 @@ class page implements page_interface
 	 *    page_description
 	 *    page_description_display
 	 *    page_route
-	 *    page_order
 	 *    page_content
 	 *    page_content_bbcode_uid
 	 *    page_content_bbcode_bitfield
@@ -140,7 +139,6 @@ class page implements page_interface
 		$fields = array(
 			// column						=> data type (see settype())
 			'page_id'						=> 'integer',
-			'page_order'					=> 'set_order', // call set_order()
 			'page_title'					=> 'set_title', // call set_title()
 			'page_description'				=> 'set_description', // call set_description()
 			'page_description_display'		=> 'set_description_display', // call set_description_display()
@@ -455,51 +453,6 @@ class page implements page_interface
 
 		// Set the route on our data array
 		$this->data['page_route'] = $route;
-
-		return $this;
-	}
-
-	/**
-	* Get order
-	*
-	* @return int order
-	* @access public
-	*/
-	public function get_order()
-	{
-		return isset($this->data['page_order']) ? (int) $this->data['page_order'] : 0;
-	}
-
-	/**
-	* Set order
-	*
-	* @param int $order Page sort order
-	* @return page_interface $this object for chaining calls; load()->set()->save()
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function set_order($order)
-	{
-		// Enforce an integer
-		$order = (int) $order;
-
-		/*
-		* If the data is out of range we'll throw an exception. We use 16777215 as a
-		* maximum because it matches the MySQL unsigned mediumint maximum value which
-		* is the lowest amongst the DBMS supported by phpBB.
-		*/
-		if ($order < 0)
-		{
-			throw new \InvalidArgumentException('TOO_SMALL');
-		}
-
-		if ($order > 16777215)
-		{
-			throw new \InvalidArgumentException('TOO_LARGE');
-		}
-
-		// Set the route on our data array
-		$this->data['page_order'] = $order;
 
 		return $this;
 	}

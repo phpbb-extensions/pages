@@ -212,19 +212,15 @@ TWIG
 
 		$this->create_page('First Breadcrumb Page', 'First breadcrumb page', array(
 			'page_links' => array(3),
-			'page_order' => 1,
 		));
 		$this->create_page('Second Breadcrumb Page', 'Second breadcrumb page', array(
 			'page_links' => array(3),
-			'page_order' => 2,
 		));
 		$this->create_page('Third Breadcrumb Page', 'Third breadcrumb page', array(
 			'page_links' => array(4),
-			'page_order' => 3,
 		));
 		$this->create_page('Fourth Breadcrumb Page', 'Fourth breadcrumb page', array(
 			'page_links' => array(4),
-			'page_order' => 4,
 		));
 
 		$crawler = self::request('GET', "index.php?sid={$this->sid}");

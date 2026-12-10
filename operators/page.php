@@ -92,7 +92,7 @@ class page implements page_interface
 		// Load all page data from the database
 		$sql = 'SELECT *
 			FROM ' . $this->pages_table . '
-			ORDER BY page_order ASC, page_id ASC';
+			ORDER BY page_id ASC';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
 		while ($row = $this->db->sql_fetchrow($result))
@@ -137,17 +137,27 @@ class page implements page_interface
 	*/
 	public function delete_page($page_id)
 	{
-		// Remove any existing page link data for this page
-		// An exception will be thrown if page identifier is invalid
-		$this->remove_page_links($page_id);
+		$this->begin_page_link_update();
+		try
+		{
+			$this->remove_page_links($page_id);
+		}
+		catch (\OutOfBoundsException $exception)
+		{
+			$this->db->sql_transaction('commit');
+			throw $exception;
+		}
 
 		// Delete the page from the database
 		$sql = 'DELETE FROM ' . $this->pages_table . '
 			WHERE page_id = ' . (int) $page_id;
 		$this->db->sql_query($sql);
 
-		// Return true/false if a page was deleted
-		return (bool) $this->db->sql_affectedrows();
+		$deleted = (bool) $this->db->sql_affectedrows();
+		$this->db->sql_transaction('commit');
+		$this->cache->destroy('sql', $this->pages_pages_links_table);
+
+		return $deleted;
 	}
 
 	/**
@@ -306,13 +316,24 @@ class page implements page_interface
 	* Get all page link location data for generating page links
 	*
 	* @param array $page_ids Optional array of page ids
+	* @param int $location_id Optional link location identifier
+	* @param bool $use_cache Whether to allow cached results for the full board
 	* @return array Array of page link location data for the specified pages, or all pages
 	* @access public
 	*/
-	public function get_page_links($page_ids = array())
+	public function get_page_links($page_ids = array(), $location_id = 0, $use_cache = true)
 	{
+		$where = array();
+		if (!empty($page_ids))
+		{
+			$where[] = $this->db->sql_in_set('ppl.page_id', $page_ids);
+		}
+		if ($location_id)
+		{
+			$where[] = 'ppl.page_link_id = ' . (int) $location_id;
+		}
 		$sql_array = array(
-			'SELECT'		=> 'ppl.*, pl.page_link_location, pl.page_link_event_name, p.page_route, p.page_title, p.page_icon_font, p.page_display, p.page_display_to_guests, p.page_description, p.page_description_display',
+			'SELECT'		=> 'ppl.page_id, ppl.page_link_id, pl.page_link_location, pl.page_link_event_name, p.page_route, p.page_title, p.page_icon_font, p.page_display, p.page_display_to_guests, p.page_description, p.page_description_display',
 			'FROM'			=> array($this->pages_pages_links_table => 'ppl'),
 			'LEFT_JOIN'		=> array(
 				array(
@@ -324,12 +345,12 @@ class page implements page_interface
 					'ON'	=> 'p.page_id = ppl.page_id',
 				),
 			),
-			'WHERE'			=> (!empty($page_ids)) ? $this->db->sql_in_set('ppl.page_id', $page_ids) : '',
-			'ORDER_BY'		=> 'p.page_order ASC, ppl.page_link_id ASC',
+			'WHERE'			=> implode(' AND ', $where),
+			'ORDER_BY'		=> 'ppl.link_order ASC, ppl.page_id ASC, ppl.page_link_id ASC',
 		);
 
-		// Cache the SQL query for 1 hour if page_ids is empty
-		$cache_ttl = empty($page_ids) ? 3600 : 0;
+		// Cache the full board query for one hour.
+		$cache_ttl = $use_cache && !$where ? 3600 : 0;
 
 		$sql = $this->db->sql_build_query('SELECT', $sql_array);
 		$result = $this->db->sql_query($sql, $cache_ttl);
@@ -358,15 +379,40 @@ class page implements page_interface
 	*/
 	public function insert_page_links($page_id, $link_ids)
 	{
-		// First remove any existing page link data for this page
-		$this->remove_page_links($page_id);
+		$this->begin_page_link_update();
+		if (!$this->page_id_exists($page_id))
+		{
+			$this->db->sql_transaction('commit');
+			throw new \OutOfBoundsException('PAGE_NOT_FOUND');
+		}
+
+		$link_ids = array_unique(array_map('intval', $link_ids));
+		$current = array_column($this->get_page_links(array($page_id)), 'page_link_id');
+		$removed = array_diff($current, $link_ids);
+		$added = array_diff($link_ids, $current);
+
+		if ($removed)
+		{
+			$sql = 'DELETE FROM ' . $this->pages_pages_links_table . '
+				WHERE page_id = ' . (int) $page_id . '
+					AND ' . $this->db->sql_in_set('page_link_id', $removed);
+			$this->db->sql_query($sql);
+		}
 
 		$sql_ary = array();
-		foreach ($link_ids as $link_id)
+		foreach ($added as $link_id)
 		{
+			$sql = 'SELECT MAX(link_order) AS last_position
+				FROM ' . $this->pages_pages_links_table . '
+				WHERE page_link_id = ' . $link_id;
+			$result = $this->db->sql_query($sql);
+			$last_position = (int) $this->db->sql_fetchfield('last_position', false, $result);
+			$this->db->sql_freeresult($result);
+
 			$sql_ary[] = array(
 				'page_id'		=> (int) $page_id,
-				'page_link_id'	=> (int) $link_id,
+				'page_link_id'	=> $link_id,
+				'link_order'	=> $last_position + 1,
 			);
 		}
 
@@ -375,8 +421,67 @@ class page implements page_interface
 			// Insert the new page link data for this page
 			$this->db->sql_multi_insert($this->pages_pages_links_table, $sql_ary);
 		}
+		$this->db->sql_transaction('commit');
+		$this->cache->destroy('sql', $this->pages_pages_links_table);
 
 		return $this;
+	}
+
+	/**
+	* Save the order of all pages assigned to a single location.
+	*
+	* @param int $location_id
+	* @param array $page_ids Ordered page identifiers
+	* @param string $original_order Comma-separated identifiers from when the form opened
+	* @return bool Whether the submitted order was accepted
+	*/
+	public function save_page_link_order($location_id, array $page_ids, $original_order)
+	{
+		$location_id = (int) $location_id;
+		if ($location_id <= 0)
+		{
+			return false;
+		}
+
+		$page_ids = array_values(array_map('intval', $page_ids));
+		$sorted = $page_ids;
+		sort($sorted);
+
+		$this->begin_page_link_update();
+		$current = array_map('intval', array_column($this->get_page_links(array(), $location_id), 'page_id'));
+		$expected = $current;
+		sort($expected);
+		if (count($current) < 2 || $original_order !== implode(',', $current) || $sorted !== $expected)
+		{
+			$this->db->sql_transaction('commit');
+			return false;
+		}
+
+		// Update the whole location in one statement, without rewriting link assignments.
+		$positions = array();
+		foreach ($page_ids as $index => $page_id)
+		{
+			$positions[] = 'WHEN ' . $page_id . ' THEN ' . ($index + 1);
+		}
+		$sql = 'UPDATE ' . $this->pages_pages_links_table . '
+			SET link_order = CASE page_id ' . implode(' ', $positions) . ' END
+			WHERE page_link_id = ' . $location_id . '
+				AND ' . $this->db->sql_in_set('page_id', $page_ids);
+		$this->db->sql_query($sql);
+		$this->db->sql_transaction('commit');
+		$this->cache->destroy('sql', $this->pages_pages_links_table);
+
+		return true;
+	}
+
+	/**
+	* Serialize assignment changes and reordering before reading the current order.
+	*/
+	protected function begin_page_link_update()
+	{
+		$this->db->sql_transaction('begin');
+		// Lock the small location table using an update that works across supported databases.
+		$this->db->sql_query('UPDATE ' . $this->pages_links_table . ' SET page_link_location = page_link_location');
 	}
 
 	/**
@@ -400,9 +505,6 @@ class page implements page_interface
 		$sql = 'DELETE FROM ' . $this->pages_pages_links_table . '
 			WHERE page_id = ' . (int) $page_id;
 		$this->db->sql_query($sql);
-
-		// Destroy cached page links
-		$this->cache->destroy('sql', $this->pages_pages_links_table);
 
 		return $this;
 	}

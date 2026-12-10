@@ -88,6 +88,7 @@ class admin_controller_test extends pages_functional_base
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
 		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
 		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
+		self::assertSame(0, $crawler->filter('input[name="page_order"]')->count());
 
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
@@ -107,6 +108,62 @@ class admin_controller_test extends pages_functional_base
 		// Confirm the log entry has been added correctly
 		$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=admin&sid={$this->sid}");
 		self::assertStringContainsString(strip_tags($this->lang('ACP_PAGES_ADDED_LOG', $page_title)), $crawler->text());
+	}
+
+	public function test_acp_order_page_links_by_location()
+	{
+		$first = 'First ordered page';
+		$second = 'Second ordered page';
+		$this->create_page($first, 'First page content', array('page_links' => array(1, 2)));
+		$this->create_page($second, 'Second page content', array('page_links' => array(1, 2)));
+		$managed_titles = static function ($crawler) {
+			return $crawler->filter('#pages_order_links tbody td[id^="order-page-"]')->each(static function ($node) {
+				return $node->text();
+			});
+		};
+		$public_titles = static function ($crawler) use ($first, $second) {
+			$titles = $crawler->filter('#nav-main > li.icon-pages a > span:last-child')->each(static function ($node) {
+				return $node->text();
+			});
+			return array_values(array_intersect($titles, array($first, $second)));
+		};
+		$index = "index.php?sid={$this->sid}";
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
+		$crawler = self::request('GET', $manage_url);
+		$order_link = $crawler->selectLink($this->lang('ACP_PAGES_ORDER_LINKS'))->link();
+		$crawler = self::$client->click($order_link);
+		self::assertSame(array($first, $second), $managed_titles($crawler));
+		self::assertSame(1, $crawler->filter('input[type="submit"][name="save_order"][disabled]')->count());
+		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-up')->count());
+		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-down')->count());
+		self::assertSame(1, $crawler->filter('script[src*="order_links.js"]')->count());
+
+		$form = $crawler->filter('button[name="move_up"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		self::assertSame(array($second, $first), $managed_titles($crawler));
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$form = $crawler->filter('button[name="move_down"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		self::assertSame(array($first, $second), $managed_titles($crawler));
+
+		$form = $crawler->filter('button[name="move_down"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		$crawler = self::submit($crawler->filter('input[type="submit"][name="save_order"]')->form(), array('form_token' => 'expired'));
+		$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
+		self::assertSame(array($second, $first), $managed_titles($crawler));
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$crawler = self::submit($crawler->filter('input[type="submit"][name="save_order"]')->form());
+		$this->assertContainsLang('ACP_PAGES_ORDER_SAVED', $crawler->text());
+		self::assertSame(array($second, $first, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$crawler = self::$client->click($order_link);
+		$crawler = self::$client->click($crawler->selectLink($this->lang('NAV_BAR_LINKS_AFTER'))->link());
+		self::assertSame($this->lang('NAV_BAR_LINKS_AFTER'), $crawler->filter('[aria-current="page"]')->text());
+		self::assertSame(array($first, $second), array_values(array_intersect($managed_titles($crawler), array($first, $second))));
 	}
 
 	public function test_acp_edit_preserves_cleared_link_locations_after_validation_error()

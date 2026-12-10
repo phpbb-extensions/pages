@@ -46,4 +46,5 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>Page added</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>Page edited</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>Page deleted</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG' => '<strong>Page link order updated</strong><br />» %s',
 ));

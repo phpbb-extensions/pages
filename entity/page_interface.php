@@ -145,24 +145,6 @@ interface page_interface
 	public function set_route($route);
 
 	/**
-	* Get order
-	*
-	* @return int order
-	* @access public
-	*/
-	public function get_order();
-
-	/**
-	* Set order
-	*
-	* @param int $order Page sort order
-	* @return page_interface $this object for chaining calls; load()->set()->save()
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function set_order($order);
-
-	/**
 	* Get page template
 	*
 	* @return string page template

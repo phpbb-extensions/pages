@@ -18,6 +18,13 @@ fieldset .pages-editor-bbcode > dd {
 	display: block;
 }
 
+.pages-order-move {
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
 .pages-icon-image > * {
 	vertical-align: middle;
 }
