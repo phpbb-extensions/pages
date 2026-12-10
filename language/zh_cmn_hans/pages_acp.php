@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> '单页设置',
-	'ACP_PAGES_OPTIONS'					=> '单页选项',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> '页面访问权限',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> '页面外观',
+	'ACP_PAGES_LINK_SETTINGS'		=> '页面链接',
 	'ACP_PAGES_FORM_TITLE'				=> '单页标题',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> '必填项',
 	'ACP_PAGES_FORM_DESC'				=> '单页描述',

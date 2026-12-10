@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Sayfa ayarları',
-	'ACP_PAGES_OPTIONS'					=> 'Sayfa seçenekleri',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Sayfaya erişim',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Sayfa görünümü',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Sayfa bağlantıları',
 	'ACP_PAGES_FORM_TITLE'				=> 'Sayfa başlığı',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Bu gerekli bir alandır.',
 	'ACP_PAGES_FORM_DESC'				=> 'Sayfa açıklaması',

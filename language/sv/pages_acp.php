@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Sidinställningar',
-	'ACP_PAGES_OPTIONS'					=> 'Sidoptioner',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Åtkomst till sidan',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Sidans utseende',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Länkar till sidan',
 	'ACP_PAGES_FORM_TITLE'				=> 'Sidans rubrik',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Detta är ett obligatoriskt fält.',
 	'ACP_PAGES_FORM_DESC'				=> 'Sidans beskrivning',

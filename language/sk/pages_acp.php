@@ -85,7 +85,9 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_VALIDATION_INVALID_CHARACTERS' => 'Vstupné údaje obsahujú nepovolené znaky.',
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Nastavenie stránky',
-	'ACP_PAGES_OPTIONS'					=> 'Možnosti stránky',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Prístup k stránke',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Vzhľad stránky',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Odkazy na stránku',
 	'ACP_PAGES_FORM_TITLE'				=> 'Názov stránky',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Toto pole je povinné.',
 	'ACP_PAGES_FORM_DESC'				=> 'Popis stránky',

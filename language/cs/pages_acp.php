@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Nastavení stránky',
-	'ACP_PAGES_OPTIONS'					=> 'Možnosti stránky',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Přístup ke stránce',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Vzhled stránky',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Odkazy na stránku',
 	'ACP_PAGES_FORM_TITLE'				=> 'Název stránky',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Toto pole je povinné.',
 	'ACP_PAGES_FORM_DESC'				=> 'Popis stránky',

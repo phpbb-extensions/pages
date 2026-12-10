@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Postavke stranice',
-	'ACP_PAGES_OPTIONS'					=> 'Opcije stranice',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Pristup stranici',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Izgled stranice',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Poveznice na stranicu',
 	'ACP_PAGES_FORM_TITLE'				=> 'Naslov stranice',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Polje je obvezno.',
 	'ACP_PAGES_FORM_DESC'				=> 'Opis stranice',

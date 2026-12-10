@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'الإعدادات',
-	'ACP_PAGES_OPTIONS'					=> 'الخيارات',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'الوصول إلى الصفحة',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'مظهر الصفحة',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'روابط الصفحة',
 	'ACP_PAGES_FORM_TITLE'				=> 'عنوان الصفحة ',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'يجب تعبئة هذا الحقل.',
 	'ACP_PAGES_FORM_DESC'				=> 'وصف الصفحة ',

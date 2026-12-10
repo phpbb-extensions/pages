@@ -89,7 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Configurar página',
-	'ACP_PAGES_OPTIONS'					=> 'Opções da página',
+	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Acesso à página',
+	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Aparência da página',
+	'ACP_PAGES_LINK_SETTINGS'		=> 'Links para a página',
 	'ACP_PAGES_FORM_TITLE'				=> 'Título da página',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Este campo é obrigatório.',
 	'ACP_PAGES_FORM_DESC'				=> 'Descrição da página',
