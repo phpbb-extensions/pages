@@ -18,6 +18,16 @@ $(function() {
 	var $mask = $preview.find('.pages-icon-mask');
 	var $defaultIcon = $preview.find('.pages-icon-default');
 	var $unknownIcon = $('#pages-icon-unknown');
+	var $pageTemplate = $('#page_template');
+	var $templateStyles = $('#page-template-styles p');
+
+	function updateTemplateStyles() {
+		var styles = $pageTemplate.find(':selected').attr('data-styles') || '';
+		$templateStyles.find('span').text(styles);
+		$templateStyles.prop('hidden', !styles);
+	}
+
+	$pageTemplate.on('change', updateTemplateStyles);
 
 	function updateParseSettings() {
 		var html = $html.prop('checked');
@@ -85,10 +95,12 @@ $(function() {
 		window.setTimeout(function() {
 			updateParseSettings();
 			updateIconPreview();
+			updateTemplateStyles();
 		}, 0);
 	});
 
 	updateParseSettings();
+	updateTemplateStyles();
 	$preview.prop('hidden', false);
 	updateIconPreview();
 	$(window).one('load', updateIconPreview);

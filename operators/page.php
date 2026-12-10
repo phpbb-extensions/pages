@@ -289,11 +289,29 @@ class page implements page_interface
 	}
 
 	/**
-	* Get installed style names keyed by the Pages template they can load.
+	* Get the installed styles and their template inheritance data.
 	*
 	* @return array
 	*/
-	public function get_page_template_styles()
+	public function get_installed_styles()
+	{
+		$sql = 'SELECT style_name, style_path, style_parent_id, style_parent_tree
+			FROM ' . STYLES_TABLE . '
+			ORDER BY style_name, style_id';
+		$result = $this->db->sql_query($sql);
+		$styles = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return $styles;
+	}
+
+	/**
+	* Get installed style names keyed by the Pages template they can load.
+	*
+	* @param array|null $installed_styles Installed style data, if already loaded
+	* @return array
+	*/
+	public function get_page_template_styles(?array $installed_styles = null)
 	{
 		$templates = array();
 		$templates_by_style = array();
@@ -307,11 +325,7 @@ class page implements page_interface
 			}
 		}
 
-		$sql = 'SELECT style_name, style_path, style_parent_id, style_parent_tree
-			FROM ' . STYLES_TABLE . '
-			ORDER BY style_name, style_id';
-		$result = $this->db->sql_query($sql);
-		while ($style = $this->db->sql_fetchrow($result))
+		foreach ($installed_styles ?? $this->get_installed_styles() as $style)
 		{
 			$paths = array($style['style_path'], 'all');
 			if ($style['style_parent_id'])
@@ -329,8 +343,6 @@ class page implements page_interface
 				$templates[$template][] = htmlspecialchars_decode($style['style_name'], ENT_QUOTES);
 			}
 		}
-		$this->db->sql_freeresult($result);
-
 		ksort($templates);
 		return $templates;
 	}

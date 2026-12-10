@@ -338,7 +338,12 @@ class admin_controller implements admin_interface
 		// Is the form submitted
 		$submit = $this->request->is_set_post('submit');
 		$saved_template = $entity->get_template();
-		$template_styles = $this->page_operator->get_page_template_styles();
+		$installed_styles = $this->page_operator->get_installed_styles();
+		$style_count = count($installed_styles);
+		$all_styles = $this->lang->lang('ACP_PAGES_TEMPLATE_ALL_STYLES');
+		$template_styles = array_map(static function (array $styles) use ($style_count, $all_styles) {
+			return $styles && count($styles) === $style_count ? $all_styles : implode(', ', $styles);
+		}, $this->page_operator->get_page_template_styles($installed_styles));
 
 		// Load posting language file for the BBCode editor
 		$this->lang->add_lang('posting');
@@ -513,6 +518,7 @@ class admin_controller implements admin_interface
 			'S_ERROR'			=> (bool) count($errors),
 			'ERROR_MSG'			=> count($errors) ? implode('<br />', $errors) : '',
 			'S_SAVED_TEMPLATE_UNAVAILABLE' => $entity->get_id() && empty($template_styles[$saved_template]),
+			'PAGE_TEMPLATE_STYLES' => $template_styles[$entity->get_template()] ?? '',
 
 			'PAGES_TITLE'		=> $submit ? $data['page_title'] : $entity->get_title(),
 			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $entity->get_route(),
@@ -628,7 +634,7 @@ class admin_controller implements admin_interface
 	/**
 	* Set template var options for page template select menus
 	*
-	* @param array $template_styles Installed style names keyed by template
+	* @param array $template_styles Style coverage labels keyed by template
 	* @param string $current Selected template name
 	* @return void
 	* @access protected
@@ -639,7 +645,7 @@ class admin_controller implements admin_interface
 		{
 			$this->template->assign_block_vars('page_template_options', array(
 				'VALUE' => $current,
-				'STYLES' => $this->lang->lang('ACP_PAGES_TEMPLATE_MISSING'),
+				'STATUS' => $this->lang->lang('ACP_PAGES_TEMPLATE_MISSING'),
 				'S_SELECTED' => true,
 			));
 		}
@@ -648,7 +654,8 @@ class admin_controller implements admin_interface
 		{
 			$this->template->assign_block_vars('page_template_options', array(
 				'VALUE' => $name,
-				'STYLES' => $styles ? implode(', ', $styles) : $this->lang->lang('ACP_PAGES_TEMPLATE_NO_STYLES'),
+				'STYLES' => $styles,
+				'STATUS' => $styles ? '' : $this->lang->lang('ACP_PAGES_TEMPLATE_NO_STYLES'),
 				'S_SELECTED' => $name === $current,
 				'S_DISABLED' => !$styles && $name !== $current,
 			));

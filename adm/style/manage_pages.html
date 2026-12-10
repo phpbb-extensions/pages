@@ -101,11 +101,14 @@
 			<dl>
 				<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') ~ lang('COLON') }}</label><br /><span id="page-template-help">{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }} {{ lang('ACP_PAGES_TEMPLATE_STYLES_HELP') }}</span></dt>
 				<dd>
-					<select name="page_template" id="page_template" aria-describedby="page-template-help{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
+					<select name="page_template" id="page_template" aria-describedby="page-template-help page-template-styles{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
 						{% for option in page_template_options %}
-							<option value="{{ option.VALUE|e('html') }}"{% if option.S_SELECTED %} selected{% endif %}{% if option.S_DISABLED %} disabled{% endif %}>{{ option.VALUE|e('html') }} — {{ option.STYLES|e('html') }}</option>
+							<option value="{{ option.VALUE|e('html') }}" data-styles="{{ option.STYLES|e('html') }}"{% if option.S_SELECTED %} selected{% endif %}{% if option.S_DISABLED %} disabled{% endif %}>{{ option.VALUE|e('html') }}{% if option.STATUS %} — {{ option.STATUS|e('html') }}{% endif %}</option>
 						{% endfor %}
 					</select>
+					<div id="page-template-styles" aria-live="polite">
+						<p{% if not PAGE_TEMPLATE_STYLES %} hidden{% endif %}><strong>{{ lang('ACP_STYLES') ~ lang('COLON') }}</strong> <span>{{ PAGE_TEMPLATE_STYLES|e('html') }}</span></p>
+					</div>
 					{% if S_SAVED_TEMPLATE_UNAVAILABLE %}
 						<p id="page-template-warning">{{ lang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE') }}</p>
 					{% endif %}

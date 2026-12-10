@@ -92,11 +92,19 @@ interface page_interface
 	public function get_page_templates();
 
 	/**
-	* Get installed style names keyed by the Pages template they can load.
+	* Get the installed styles and their template inheritance data.
 	*
 	* @return array
 	*/
-	public function get_page_template_styles();
+	public function get_installed_styles();
+
+	/**
+	* Get installed style names keyed by the Pages template they can load.
+	*
+	* @param array|null $installed_styles Installed style data, if already loaded
+	* @return array
+	*/
+	public function get_page_template_styles(?array $installed_styles = null);
 
 	/**
 	* Get all page link location data for generating page links

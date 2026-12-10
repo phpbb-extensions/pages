@@ -219,7 +219,8 @@ class admin_controller_test extends pages_functional_base
 			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
 			$edit_link = $crawler->filterXPath('//tr[td/strong = "Template picker fixture"]')->filter('a[href*="action=edit"]')->link();
 			$crawler = self::$client->click($edit_link);
-			self::assertStringContainsString('prosilver', $crawler->filter('#page_template option[selected]')->text());
+			self::assertSame($template, trim($crawler->filter('#page_template option[selected]')->text()));
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_ALL_STYLES', $crawler->filter('#page-template-styles')->text());
 			self::assertSame(0, $crawler->filter('#page-template-warning')->count());
 
 			unlink($path);
@@ -227,6 +228,7 @@ class admin_controller_test extends pages_functional_base
 			$selected = $crawler->filter('#page_template option[selected]');
 			self::assertSame($template, $selected->attr('value'));
 			$this->assertContainsLang('ACP_PAGES_TEMPLATE_MISSING', $selected->text());
+			self::assertSame(1, $crawler->filter('#page-template-styles p[hidden]')->count());
 			$this->assertContainsLang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE', $crawler->filter('#page-template-warning')->text());
 
 			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();

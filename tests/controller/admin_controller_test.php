@@ -220,6 +220,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertFalse($this->assigned_vars['S_ERROR']);
 		self::assertSame('', $this->assigned_vars['PAGES_TITLE']);
 		self::assertCount(2, $this->blocks['page_template_options']);
+		self::assertSame('Pages & child style, prosilver', $this->assigned_vars['PAGE_TEMPLATE_STYLES']);
 		self::assertCount(2, $this->blocks['page_link_options']);
 		self::assertSame(1, admin_test_state::$custom_bbcodes_displayed);
 	}
