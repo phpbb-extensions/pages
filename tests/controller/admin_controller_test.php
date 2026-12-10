@@ -105,6 +105,7 @@ class admin_controller_test extends \phpbb_database_test_case
 			->disableOriginalConstructor()
 			->getMock();
 		$user->data['user_id'] = 2;
+		$user->style = array('style_path' => 'prosilver');
 		$user->ip = '127.0.0.1';
 
 		$entity_factory = function () use ($config, $phpbb_dispatcher, $text_formatter_utils, $litedown, $router) {
@@ -230,16 +231,16 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertTrue($this->assigned_vars['S_EDIT_PAGE']);
 		self::assertSame('title_1', $this->assigned_vars['PAGES_TITLE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->assigned_vars['U_VIEW_PAGE']);
-		self::assertFalse($this->blocks['page_link_options'][0]['S_SELECTED']);
-		self::assertFalse($this->blocks['page_link_options'][1]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
 		self::assertSame(0, $this->assigned_vars['S_PARSE_BBCODE_CHECKED']);
 	}
 
-	public function test_page_link_options_load_stored_links_when_current_is_empty()
+	public function test_page_link_options_load_stored_links_when_no_selection_was_submitted()
 	{
 		$method = new \ReflectionMethod(admin_controller::class, 'create_page_link_options');
 		$method->setAccessible(true);
-		$method->invoke($this->controller, 1, array());
+		$method->invoke($this->controller, 1);
 
 		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
 		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
@@ -274,6 +275,7 @@ class admin_controller_test extends \phpbb_database_test_case
 
 		self::assertTrue($this->assigned_vars['S_ERROR']);
 		self::assertStringContainsString('Page URL route: The input was not unique.', $this->assigned_vars['ERROR_MSG']);
+		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 	}
 
 	public function test_add_page_reports_out_of_range_order_with_friendly_label()

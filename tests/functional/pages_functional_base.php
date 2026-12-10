@@ -74,6 +74,10 @@ class pages_functional_base extends \phpbb_functional_test_case
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->text());
 
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler->filter('#page_links input')->each(static function ($checkbox, $index) use ($form, $form_data) {
+			$form['page_links[' . $index . ']']->setValue(in_array((int) $checkbox->attr('value'), $form_data['page_links']));
+		});
+		unset($form_data['page_links']);
 		$crawler = self::submit($form, $form_data);
 		$error = $crawler->filter('.errorbox')->count() ? $crawler->filter('.errorbox')->text() : '';
 		self::assertGreaterThan(0, $crawler->filter('.successbox')->count(), $error);

@@ -68,6 +68,13 @@ interface page_interface
 	public function get_page_icon($name);
 
 	/**
+	 * Get custom icon paths keyed by route for previews in the current board style.
+	 *
+	 * @return array
+	 */
+	public function get_page_icon_paths();
+
+	/**
 	* Get custom page templates (pages_*.html)
 	* Includes files from the board styles and the extension
 	*

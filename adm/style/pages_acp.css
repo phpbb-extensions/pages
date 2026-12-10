@@ -1,0 +1,48 @@
+.pages-editor:not(.pages-editor-bbcode) #color_palette_placeholder {
+	display: none;
+}
+
+fieldset .pages-editor > dd {
+	margin-inline-start: 0;
+}
+
+fieldset .pages-editor-bbcode > dd {
+	margin-inline-start: 90px;
+}
+
+.pages-field-label {
+	font-weight: bold;
+}
+
+#page_links label {
+	display: block;
+}
+
+.pages-icon-image > * {
+	vertical-align: middle;
+}
+
+.pages-icon-image > img,
+.pages-icon-mask {
+	width: 14px;
+	height: 14px;
+	object-fit: contain;
+}
+
+.pages-icon-mask:not([hidden]) {
+	display: inline-block;
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+}
+
+@media (forced-colors: active) {
+	.pages-icon-mask {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
+}

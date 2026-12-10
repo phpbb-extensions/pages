@@ -5,6 +5,7 @@
 {% if S_ADD_PAGE or S_EDIT_PAGE %}
 
 	{% INCLUDEJS '@phpbb_pages/scripts.js' %}
+	{% INCLUDECSS '@phpbb_pages/pages_acp.css' %}
 
 	<script>
 		var form_name = 'add_edit_page';
@@ -39,7 +40,7 @@
 			{% if S_EDIT_PAGE %}
 				<dl>
 					<dt><label>{{ lang('ACP_PAGES_FORM_VIEW_PAGE') ~ lang('COLON') }}</label></dt>
-					<dd><a href="{{ U_VIEW_PAGE }}">{{ lang('ACP_PAGES_VIEW') }} <i class="icon fa-external-link-square fa-fw" aria-hidden="true"></i></a></dd>
+					<dd><a href="{{ U_VIEW_PAGE }}" target="_blank" rel="noopener">{{ lang('ACP_PAGES_VIEW_SAVED') }} <i class="icon fa-external-link-square fa-fw" aria-hidden="true"></i></a></dd>
 				</dl>
 			{% endif %}
 			<dl>
@@ -62,20 +63,29 @@
 				{% EVENT phpbb_pages_acp_before_editor %}
 			{% else %}
 				<p>{{ lang('ACP_PAGES_FORM_CONTENT_EXPLAIN') }}</p>
-				{% include 'acp_posting_buttons.html' %}
-				<dl class="responsive-columns">
+				<div id="pages-bbcode-toolbar"{% if not S_PARSE_BBCODE_CHECKED or S_PARSE_HTML_CHECKED %} hidden{% endif %}>
+					{% include 'acp_posting_buttons.html' %}
+				</div>
+				<dl class="responsive-columns pages-editor{% if S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED %} pages-editor-bbcode{% endif %}">
 					<dt style="width: 90px;" id="color_palette_placeholder" data-orientation="v" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true"></dt>
-					<dd style="margin-{{ S_CONTENT_FLOW_BEGIN }}: 90px;">
+					<dd>
 						<textarea name="page_content" rows="25" cols="60" style="width: 95%;" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
 					</dd>
-					<dd style="margin-{{ S_CONTENT_FLOW_BEGIN }}: 90px; margin-top: 5px;">
+					<dd style="margin-top: 5px;">
 						<label><input type="checkbox" class="radio html-off" name="parse_bbcode"{% if S_PARSE_BBCODE_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_BBCODE') }}</label>
 						<label><input type="checkbox" class="radio html-off" name="parse_smilies"{% if S_PARSE_SMILIES_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_SMILIES') }}</label>
 						<label><input type="checkbox" class="radio html-off" name="parse_magic_url"{% if S_PARSE_MAGIC_URL_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_URLS') }}</label>
 						<label><input type="checkbox" class="radio html-off" name="parse_markdown"{% if S_PARSE_MARKDOWN_CHECKED %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_PARSE_MARKDOWN') }}</label>
 						<label><input type="checkbox" class="radio html-on" name="parse_html"{% if S_PARSE_HTML_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_HTML') }}</label>
 					</dd>
-					<dd style="margin-{{ S_CONTENT_FLOW_BEGIN }}: 90px; margin-top: 10px;"><strong>{{ lang('OPTIONS') ~ lang('COLON') }} </strong>{{ BBCODE_STATUS }} :: {{ IMG_STATUS }} :: {{ URL_STATUS }} :: {{ SMILIES_STATUS }}</dd>
+					<dd id="pages-parse-status" style="margin-top: 10px;" aria-live="polite" data-on="{{ lang('ON')|e('html') }}" data-off="{{ lang('OFF')|e('html') }}">
+						<strong>{{ lang('OPTIONS') ~ lang('COLON') }}</strong>
+						<a href="{{ U_BBCODE_HELP }}">{{ lang('ACP_PAGES_STATUS_BBCODE') }}</a> <span data-parse-status="parse_bbcode">{{ lang(S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span> &middot;
+						{{ lang('ACP_PAGES_STATUS_SMILIES') }} <span data-parse-status="parse_smilies">{{ lang(S_PARSE_SMILIES_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span> &middot;
+						{{ lang('ACP_PAGES_STATUS_LINKS') }} <span data-parse-status="parse_magic_url">{{ lang(S_PARSE_MAGIC_URL_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span> &middot;
+						{{ lang('ACP_PAGES_STATUS_MARKDOWN') }} <span data-parse-status="parse_markdown">{{ lang(S_PARSE_MARKDOWN_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span> &middot;
+						{{ lang('ACP_PAGES_STATUS_HTML') }} <span data-parse-status="parse_html">{{ lang(S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span>
+					</dd>
 				</dl>
 				<script>
 					const textarea = document.querySelector("textarea[name='page_content']");
@@ -102,17 +112,27 @@
 				<dd><input type="number" id="page_order" min="0" max="16777215" name="page_order" value="{{ PAGES_ORDER }}" /></dd>
 			</dl>
 			<dl>
-				<dt><label for="page_links">{{ lang('ACP_PAGES_FORM_LINKS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_FORM_LINKS_EXPLAIN') }}</span></dt>
-				<dd><select name="page_links[]" id="page_links" size="10" multiple="multiple">
+				<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') ~ lang('COLON') }}</span><br /><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
+				<dd id="page_links" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
 					{% for option in page_link_options %}
-						<option value="{{ option.VALUE }}"{% if option.S_SELECTED %} selected="selected"{% endif %}>{{ option.LABEL }}</option>
+						<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
 					{% endfor %}
-				</select></dd>
+				</dd>
 			</dl>
 			<dl>
 				<dt><label for="page_icon_font">{{ lang('ACP_PAGES_FORM_ICON_FONT') ~ lang('COLON') }}</label><br /><span id="page_icon_font_help">{{ lang('ACP_PAGES_FORM_LINK_ICON_EXPLAIN', 'https://fontawesome.com/v4.7.0/icons/') }}</span></dt>
 				<dd>
-					<input name="page_icon_font" id="page_icon_font" type="text" size="15" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="files-o" aria-describedby="page_icon_font_help" /> <i style="font-size:14px" class="icon fa-{{ PAGES_ICON_FONT }}" aria-hidden="true"></i>
+					<input name="page_icon_font" id="page_icon_font" type="text" size="15" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="files-o" aria-describedby="page_icon_font_help pages-icon-message" />
+					<span id="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PATHS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
+						<span class="pages-icon-image" aria-hidden="true">
+							<i class="icon" hidden></i>
+							<span class="pages-icon-mask" hidden></span>
+							<span class="pages-icon-default" hidden>{% include '@phpbb_pages/page_link_icon_default.html' %}</span>
+						</span>
+						<span id="pages-icon-message" aria-live="polite">
+							<span id="pages-icon-unknown" hidden>{{ lang('ACP_PAGES_ICON_PREVIEW_UNKNOWN') }}</span>
+						</span>
+					</span>
 					<details>
 						<summary>{{ lang('ACP_PAGES_CUSTOM_ICON') }}</summary>
 						<p>{{ lang('ACP_PAGES_CUSTOM_ICON_FILENAME') }}</p>
@@ -122,19 +142,25 @@
 				</dd>
 			</dl>
 			<dl>
-				<dt><label for="page_display">{{ lang('ACP_PAGES_FORM_DISPLAY') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_FORM_DISPLAY_EXPLAIN') }}</span></dt>
-				<dd><label><input type="radio" class="radio" id="page_display" name="page_display" value="1"{% if S_PAGES_DISPLAY %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-					<label><input type="radio" class="radio" name="page_display" value="0"{% if not S_PAGES_DISPLAY %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+				<dt><span id="page_visibility_label" class="pages-field-label">{{ lang('ACP_PAGES_VISIBILITY') ~ lang('COLON') }}</span><br /><span id="page_visibility_help">{{ lang('ACP_PAGES_VISIBILITY_HELP') }}</span></dt>
+				<dd role="group" aria-labelledby="page_visibility_label" aria-describedby="page_visibility_help">
+					<label><input type="radio" class="radio" id="page_display" name="page_display" value="1"{% if S_PAGES_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_PUBLISHED') }}</label>
+					<label><input type="radio" class="radio" name="page_display" value="0"{% if not S_PAGES_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_PRIVATE') }}</label>
+				</dd>
 			</dl>
 			<dl>
-				<dt><label for="page_guest_display">{{ lang('ACP_PAGES_FORM_GUESTS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_FORM_GUESTS_EXPLAIN') }}</span></dt>
-				<dd><label><input type="radio" class="radio" id="page_guest_display" name="page_guest_display" value="1"{% if S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-					<label><input type="radio" class="radio" name="page_guest_display" value="0"{% if not S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+				<dt><span id="page_audience_label" class="pages-field-label">{{ lang('ACP_PAGES_AUDIENCE') ~ lang('COLON') }}</span><br /><span id="page_audience_help">{{ lang('ACP_PAGES_AUDIENCE_HELP') }}</span></dt>
+				<dd role="group" aria-labelledby="page_audience_label" aria-describedby="page_audience_help">
+					<label><input type="radio" class="radio" id="page_guest_display" name="page_guest_display" value="1"{% if S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_AUDIENCE_EVERYONE') }}</label>
+					<label><input type="radio" class="radio" name="page_guest_display" value="0"{% if not S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_AUDIENCE_MEMBERS') }}</label>
+				</dd>
 			</dl>
 			<dl>
-				<dt><label for="page_title_switch">{{ lang('ACP_PAGES_TITLE_SWITCH') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_PAGES_TITLE_SWITCH_EXPLAIN') }}</span></dt>
-				<dd><label><input type="radio" class="radio" id="page_title_switch" name="page_title_switch" value="1"{% if S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-					<label><input type="radio" class="radio" name="page_title_switch" value="0"{% if not S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+				<dt><span id="page_title_order_label" class="pages-field-label">{{ lang('ACP_PAGES_BROWSER_TITLE') ~ lang('COLON') }}</span><br /><span id="page_title_order_help">{{ lang('ACP_PAGES_TITLE_ORDER_HELP') }}</span></dt>
+				<dd role="group" aria-labelledby="page_title_order_label" aria-describedby="page_title_order_help">
+					<label><input type="radio" class="radio" id="page_title_switch" name="page_title_switch" value="1"{% if S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_TITLE_ORDER_PAGE_FIRST') }}</label>
+					<label><input type="radio" class="radio" name="page_title_switch" value="0"{% if not S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_TITLE_ORDER_SITE_FIRST') }}</label>
+				</dd>
 			</dl>
 		</fieldset>
 		<fieldset class="submit-buttons">

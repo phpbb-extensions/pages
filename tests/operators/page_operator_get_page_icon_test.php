@@ -80,6 +80,10 @@ class page_operator_get_page_icon_test extends \phpbb_test_case
 			self::assertSame('images/pages/prosilver/pages_ancestor.svg', $operator->get_page_icon_path('ancestor'));
 			self::assertSame('', $operator->get_page_icon_path('unsupported'));
 			self::assertSame('', $operator->get_page_icon_path('missing'));
+			$preview_paths = $operator->get_page_icon_paths();
+			self::assertSame($operator->get_page_icon_path('override'), $preview_paths['override']);
+			self::assertSame($operator->get_page_icon_path('inherited'), $preview_paths['inherited']);
+			self::assertArrayNotHasKey('unsupported', $preview_paths);
 			self::assertSame('pages_override.gif', $operator->get_page_icon('override'));
 			self::assertSame('', $operator->get_page_icon('ancestor'));
 

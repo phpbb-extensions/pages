@@ -87,12 +87,14 @@ class admin_controller_test extends pages_functional_base
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
 		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
+		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
 
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
-		$crawler = self::submit($form);
+		$crawler = self::submit($form, array('page_route' => 'invalid "route"'));
 		self::assertGreaterThan(0, $crawler->filter('.errorbox')->count());
 		self::assertStringContainsString($this->lang('ACP_PAGES_FORM_TITLE') . $this->lang('COLON') . ' ' . $this->lang('ACP_PAGES_VALIDATION_REQUIRED'), $crawler->text());
+		self::assertSame('invalid "route"', $crawler->filter('#page_route')->attr('value'));
 
 		// Create page
 		$page_title = 'Functional 😀 中文 Кириллица Page';
@@ -105,6 +107,43 @@ class admin_controller_test extends pages_functional_base
 		// Confirm the log entry has been added correctly
 		$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=admin&sid={$this->sid}");
 		self::assertStringContainsString(strip_tags($this->lang('ACP_PAGES_ADDED_LOG', $page_title)), $crawler->text());
+	}
+
+	public function test_acp_edit_preserves_cleared_link_locations_after_validation_error()
+	{
+		$route = $this->create_page('Clear page links', '<p>HTML content</p>', array(
+			'parse_html' => true,
+			'parse_bbcode' => false,
+			'parse_magic_url' => false,
+			'parse_smilies' => false,
+		));
+		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
+		$crawler = self::request('GET', $manage_url);
+		$edit_link = $crawler->filterXPath('//tr[td/strong = "Clear page links"]')->filter('a[href*="action=edit"]')->link();
+		$crawler = self::$client->click($edit_link);
+
+		$saved_page_link = $crawler->filter('#add_edit_page a[rel="noopener"]');
+		self::assertSame('_blank', $saved_page_link->attr('target'));
+		$this->assertContainsLang('ACP_PAGES_VIEW_SAVED', $saved_page_link->text());
+		self::assertSame('2', $crawler->filter('#page_links input[checked]')->attr('value'));
+		self::assertSame(1, $crawler->filter('#pages-bbcode-toolbar[hidden]')->count());
+		self::assertSame($this->lang('ON'), $crawler->filter('[data-parse-status="parse_html"]')->text());
+		self::assertSame($this->lang('OFF'), $crawler->filter('[data-parse-status="parse_bbcode"]')->text());
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler->filter('#page_links input')->each(static function ($checkbox, $index) use ($form) {
+			$form['page_links[' . $index . ']']->untick();
+		});
+		$crawler = self::submit($form, array('page_route' => 'invalid route'));
+		self::assertSame(1, $crawler->filter('.errorbox')->count());
+		self::assertSame('invalid route', $crawler->filter('#page_route')->attr('value'));
+		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form, array('page_route' => $route));
+		$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+		$crawler = self::$client->click($edit_link);
+		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
 	}
 
 	/**

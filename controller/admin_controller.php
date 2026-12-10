@@ -234,7 +234,7 @@ class admin_controller implements admin_interface
 			'markdown'					=> $this->request->variable('parse_markdown', false),
 			'html'						=> $this->request->variable('parse_html', false),
 			'page_template'				=> $this->request->variable('page_template', ''),
-			'page_links'				=> $this->request->variable('page_links', array(0)),
+			'page_links'				=> $this->request->variable('page_links', array(0), false, \phpbb\request\request_interface::POST),
 			'page_order'				=> $this->request->variable('page_order', 0),
 			'page_icon_font'			=> $this->request->variable('page_icon_font', ''),
 			'page_display'				=> $this->request->variable('page_display', 0),
@@ -367,35 +367,45 @@ class admin_controller implements admin_interface
 		$this->create_page_template_options($entity->get_template());
 
 		// Set template vars for Page Link Locations select menu
-		$this->create_page_link_options($entity->get_id(), $data['page_links']);
+		$this->create_page_link_options($entity->get_id(), $submit ? $data['page_links'] : null);
+
+		$icon_paths = array_map(static function ($path) {
+			return implode('/', array_map('rawurlencode', explode('/', $path)));
+		}, $this->page_operator->get_page_icon_paths());
+
+		$bbcode_help = $this->helper->route('phpbb_help_bbcode_controller');
+		$bbcode_enabled = $entity->content_bbcode_enabled();
+		$smilies_enabled = $entity->content_smilies_enabled();
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'S_ERROR'			=> (bool) count($errors),
 			'ERROR_MSG'			=> count($errors) ? implode('<br />', $errors) : '',
 
-			'PAGES_TITLE'		=> $entity->get_title(),
-			'PAGES_ROUTE'		=> $entity->get_route(),
-			'PAGES_CONTENT'		=> $entity->get_content_for_edit(),
-			'PAGES_DESCRIPTION'	=> $entity->get_description(),
-			'PAGES_ORDER'		=> $entity->get_order(),
-			'PAGES_ICON_FONT'	=> $entity->get_icon_font(),
+			'PAGES_TITLE'		=> $submit ? $data['page_title'] : $entity->get_title(),
+			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $entity->get_route(),
+			'PAGES_CONTENT'		=> $submit ? $data['page_content'] : $entity->get_content_for_edit(),
+			'PAGES_DESCRIPTION'	=> $submit ? $data['page_description'] : $entity->get_description(),
+			'PAGES_ORDER'		=> $submit ? $data['page_order'] : $entity->get_order(),
+			'PAGES_ICON_FONT'	=> $submit ? $data['page_icon_font'] : $entity->get_icon_font(),
+			'PAGES_ICON_PATHS'	=> json_encode((object) $icon_paths),
 
 			'S_PAGES_DISPLAY'			=> $entity->get_page_display(),
 			'S_PAGES_GUEST_DISPLAY'		=> $entity->get_page_display_to_guests(),
 			'S_PAGES_TITLE_SWITCH'		=> $entity->get_page_title_switch(),
 			'S_PAGES_DESC_DISPLAY'		=> $entity->get_description_display(),
 
-			'S_PARSE_BBCODE_CHECKED'	=> $entity->content_bbcode_enabled(),
-			'S_PARSE_SMILIES_CHECKED'	=> $entity->content_smilies_enabled(),
+			'S_PARSE_BBCODE_CHECKED'	=> $bbcode_enabled,
+			'S_PARSE_SMILIES_CHECKED'	=> $smilies_enabled,
 			'S_PARSE_MAGIC_URL_CHECKED'	=> $entity->content_magic_url_enabled(),
 			'S_PARSE_MARKDOWN_CHECKED'	=> $entity->content_markdown_enabled(),
 			'S_PARSE_HTML_CHECKED'		=> $entity->content_html_enabled(),
 
-			'BBCODE_STATUS'		=> $this->lang->lang('BBCODE_IS_ON', '<a href="' . $this->helper->route('phpbb_help_bbcode_controller') . '">', '</a>'),
-			'SMILIES_STATUS'	=> $this->lang->lang('SMILIES_ARE_ON'),
-			'IMG_STATUS'		=> $this->lang->lang('IMAGES_ARE_ON'),
-			'URL_STATUS'		=> $this->lang->lang('URL_IS_ON'),
+			'U_BBCODE_HELP'	=> $bbcode_help,
+			'BBCODE_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'BBCODE_IS_ON' : 'BBCODE_IS_OFF', '<a href="' . $bbcode_help . '">', '</a>'),
+			'IMG_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'IMAGES_ARE_ON' : 'IMAGES_ARE_OFF'),
+			'URL_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'URL_IS_ON' : 'URL_IS_OFF'),
+			'SMILIES_STATUS'	=> $this->lang->lang($smilies_enabled ? 'SMILIES_ARE_ON' : 'SMILIES_ARE_OFF'),
 
 			'S_BBCODE_ALLOWED'	=> true,
 			'S_SMILIES_ALLOWED'	=> true,
@@ -518,21 +528,16 @@ class admin_controller implements admin_interface
 	* Set template var options for page link location menus
 	*
 	* @param int $page_id Page identifier
-	* @param array $current Currently selected link locations (from the form data)
+	* @param array|null $current Submitted link locations, or null to load saved selections
 	* @return void
 	* @access protected
 	*/
-	protected function create_page_link_options($page_id = 0, $current = array())
+	protected function create_page_link_options($page_id = 0, $current = null)
 	{
 		// Get all page links assigned to the page (if it's being edited)
-		if ($page_id && empty($current))
+		if ($current === null)
 		{
-			$page_links = $this->page_operator->get_page_links(array($page_id));
-
-			foreach ($page_links as $page_link)
-			{
-				$current[] = $page_link['page_link_id'];
-			}
+			$current = $page_id ? array_column($this->page_operator->get_page_links(array($page_id)), 'page_link_id') : array();
 		}
 
 		// Get all link location names and identifiers

@@ -238,6 +238,35 @@ class page implements page_interface
 	}
 
 	/**
+	* Get custom icon paths keyed by route for previews in the current board style.
+	*
+	* @return array
+	*/
+	public function get_page_icon_paths()
+	{
+		$routes = array();
+		foreach (array_keys($this->get_page_icons()) as $path)
+		{
+			if (preg_match('/^pages_(.+)\.[^.]+$/uD', basename($path), $matches))
+			{
+				$routes[$matches[1]] = true;
+			}
+		}
+
+		$paths = array();
+		foreach (array_keys($routes) as $route)
+		{
+			$path = $this->get_page_icon_path($route);
+			if ($path !== '')
+			{
+				$paths[$route] = $path;
+			}
+		}
+
+		return $paths;
+	}
+
+	/**
 	* Get custom page templates (pages_*.html)
 	* Includes files from the board styles and the extension
 	*
