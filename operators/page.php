@@ -463,7 +463,7 @@ class page implements page_interface
 		{
 			$sql = 'SELECT MAX(link_order) AS last_position
 				FROM ' . $this->pages_pages_links_table . '
-				WHERE page_link_id = ' . $link_id;
+				WHERE page_link_id = ' . (int) $link_id;
 			$result = $this->db->sql_query($sql);
 			$last_position = (int) $this->db->sql_fetchfield('last_position', false, $result);
 			$this->db->sql_freeresult($result);

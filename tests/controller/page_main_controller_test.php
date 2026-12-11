@@ -163,6 +163,20 @@ class page_main_controller_test extends \phpbb_database_test_case
 		self::assertEquals($page_content, $response->getContent());
 	}
 
+	public function test_display_uses_available_custom_template()
+	{
+		$db = $this->new_dbal();
+		$db->sql_query("UPDATE phpbb_pages SET page_template = 'pages_custom.html' WHERE page_route = 'page_1'");
+		$this->user->data['is_registered'] = true;
+		$this->template->expects(self::once())->method('get_source_file_for_handle')->with('pages_custom.html')->willReturn('pages_custom.html');
+		$this->log->expects(self::never())->method('add');
+
+		$response = $this->get_controller()->display('page_1');
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('pages_custom.html', $response->getContent());
+	}
+
 	public static function missing_template_lookup_data()
 	{
 		return array(

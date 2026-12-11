@@ -73,6 +73,14 @@ class page_operator_insert_page_links_test extends page_operator_base
 		self::assertEquals(array(2, 3, 1), array_column($operator->get_page_links(array(), 2), 'page_id'));
 	}
 
+	public function test_save_link_order_rejects_invalid_location()
+	{
+		$operator = $this->get_page_operator();
+
+		self::assertFalse($operator->save_page_link_order(0, array(2, 1), '1,2'));
+		self::assertEquals(array(1, 2), array_column($operator->get_page_links(array(), 1), 'page_id'));
+	}
+
 	public function test_upgrade_preserves_link_order_and_removes_legacy_column()
 	{
 		global $phpbb_root_path, $phpEx;
