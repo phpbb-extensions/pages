@@ -105,6 +105,7 @@ class admin_controller_test extends \phpbb_database_test_case
 			->disableOriginalConstructor()
 			->getMock();
 		$user->data['user_id'] = 2;
+		$user->style = array('style_path' => 'prosilver');
 		$user->ip = '127.0.0.1';
 
 		$entity_factory = function () use ($config, $phpbb_dispatcher, $text_formatter_utils, $litedown, $router) {
@@ -219,8 +220,132 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertFalse($this->assigned_vars['S_ERROR']);
 		self::assertSame('', $this->assigned_vars['PAGES_TITLE']);
 		self::assertCount(2, $this->blocks['page_template_options']);
+		self::assertSame('Pages & child style, prosilver', $this->assigned_vars['PAGE_TEMPLATE_STYLES']);
 		self::assertCount(2, $this->blocks['page_link_options']);
 		self::assertSame(1, admin_test_state::$custom_bbcodes_displayed);
+	}
+
+	public static function order_draft_data()
+	{
+		return array(
+			'open first eligible location' => array(array(), array(), true, '1,2', null, ''),
+			'move up' => array(array('ordered_pages' => '1,2', 'move_up' => 2), array('move_up' => true), true, '2,1', 2, ''),
+			'move down' => array(array('ordered_pages' => '1,2', 'move_down' => 1), array('move_down' => true), true, '2,1', 1, ''),
+			'first row cannot move up' => array(array('ordered_pages' => '1,2', 'move_up' => 1), array('move_up' => true), true, '1,2', null, ''),
+			'unknown row cannot move' => array(array('ordered_pages' => '1,2', 'move_up' => 3), array('move_up' => true), true, '1,2', null, ''),
+			'expired form keeps the draft' => array(array('ordered_pages' => '2,1'), array('save_order' => true), false, '2,1', null, 'The submitted form was invalid. Try submitting again.'),
+			'membership changed' => array(array('ordered_pages' => '2,3'), array('save_order' => true), true, '1,2', null, 'Page links or their order changed. Review the current list and try again.'),
+			'malformed draft' => array(array('ordered_pages' => '2,,1'), array('save_order' => true), true, '1,2', null, 'Page links or their order changed. Review the current list and try again.'),
+		);
+	}
+
+	/**
+	* @dataProvider order_draft_data
+	*/
+	public function test_order_draft($variables, $post, $valid_form, $draft, $focused_page, $error)
+	{
+		$this->variables = $variables + array('location_id' => $post ? 1 : 0, 'original_order' => '1,2');
+		$this->post = $post;
+		admin_test_state::$valid_form = $valid_form;
+		$this->log->expects(self::never())->method('add');
+
+		$this->controller->order_links();
+
+		self::assertSame(array('phpbb_pages_order_links'), admin_test_state::$form_keys);
+		self::assertSame('1,2', $this->assigned_vars['ORDER_ORIGINAL']);
+		self::assertSame($draft, $this->assigned_vars['ORDER_DRAFT']);
+		self::assertSame($draft !== '1,2', $this->assigned_vars['S_ORDER_CHANGED']);
+		self::assertSame($error, $this->assigned_vars['ORDER_ERROR']);
+		self::assertSame(array_map('intval', explode(',', $draft)), array_column($this->blocks['order_pages'], 'ID'));
+		self::assertCount(1, $this->blocks['order_locations']);
+		self::assertTrue($this->blocks['order_locations'][0]['S_SELECTED']);
+		foreach ($this->blocks['order_pages'] as $page)
+		{
+			self::assertSame($page['ID'] === $focused_page, $page['S_FOCUS_UP'] || $page['S_FOCUS_DOWN']);
+		}
+		self::assertEquals(array(1, 2), array_column($this->page_operator->get_page_links(array(), 1), 'page_id'));
+	}
+
+	public function test_order_save_persists_and_logs_the_selected_location()
+	{
+		$this->variables = array('location_id' => 1, 'ordered_pages' => '2,1', 'original_order' => '1,2');
+		$this->post['save_order'] = true;
+		$this->log->expects(self::once())->method('add')->with(
+			'admin', 2, '127.0.0.1', 'ACP_PAGES_LINK_ORDER_LOG', self::isType('int'), array('Nav Bar Before Links')
+		);
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page link order saved.|back:adm.php?i=pages&amp;action=order_links&amp;location_id=1');
+
+		try
+		{
+			$this->controller->order_links();
+		}
+		finally
+		{
+			self::assertEquals(array(2, 1), array_column($this->page_operator->get_page_links(array(), 1), 'page_id'));
+		}
+	}
+
+	public function test_order_save_reports_a_change_after_validation()
+	{
+		$this->variables = array('location_id' => 1, 'ordered_pages' => '2,1', 'original_order' => '1,2');
+		$this->post['save_order'] = true;
+		$operator = $this->createMock(\phpbb\pages\operators\page_interface::class);
+		$operator->method('get_page_links')->willReturn($this->page_operator->get_page_links());
+		$operator->expects(self::once())->method('save_page_link_order')->with(1, array(2, 1), '1,2')->willReturn(false);
+		$this->replace_controller_service('page_operator', $operator);
+		$this->log->expects(self::never())->method('add');
+		$this->setExpectedTriggerError(E_USER_WARNING, 'Page links or their order changed. Review the current list and try again.|back:adm.php?i=pages&amp;action=order_links&amp;location_id=1');
+
+		$this->controller->order_links();
+	}
+
+	public function test_edit_preserves_missing_template_when_submitted_value_is_empty()
+	{
+		$this->db->sql_query("UPDATE phpbb_pages SET page_template = 'pages_missing_fixture.html' WHERE page_id = 1");
+		$this->post['submit'] = true;
+		$this->variables = $this->valid_page_data('page_1', 'Updated page');
+		$this->variables['page_template'] = '';
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully updated.|back:adm.php?i=pages');
+
+		try
+		{
+			$this->controller->edit_page(1);
+		}
+		finally
+		{
+			$result = $this->db->sql_query('SELECT page_title, page_template FROM phpbb_pages WHERE page_id = 1');
+			$page = $this->db->sql_fetchrow($result);
+			$this->db->sql_freeresult($result);
+			self::assertSame('Updated page', $page['page_title']);
+			self::assertSame('pages_missing_fixture.html', $page['page_template']);
+		}
+	}
+
+	public function test_add_page_previews_board_relative_icon_paths()
+	{
+		$operator = $this->createMock(\phpbb\pages\operators\page_interface::class);
+		$styles = array(array('style_name' => 'Custom'), array('style_name' => 'prosilver'));
+		$operator->method('get_installed_styles')->willReturn($styles);
+		$operator->method('get_page_template_styles')->willReturn(array());
+		$operator->method('get_link_locations')->willReturn(array());
+		$operator->expects(self::once())->method('get_page_icon_styles')->with($styles)->willReturn(array(
+			'about' => array(
+				'images/pages/custom style/pages_about.svg' => array('Custom'),
+				'' => array('prosilver'),
+			),
+			'rules' => array('images/pages/all/pages_rules.svg' => array('Custom', 'prosilver')),
+		));
+		$this->replace_controller_service('page_operator', $operator);
+
+		$this->controller->add_page();
+
+		self::assertSame(array(
+			'about' => array(
+				array('path' => 'images/pages/custom%20style/pages_about.svg', 'styles' => 'Custom'),
+				array('path' => '', 'styles' => 'prosilver'),
+			),
+			'rules' => array(array('path' => 'images/pages/all/pages_rules.svg', 'styles' => 'All installed styles')),
+		), json_decode($this->assigned_vars['PAGES_ICON_PREVIEWS'], true));
 	}
 
 	public function test_edit_page_initial_form_loads_links_and_parse_options()
@@ -230,16 +355,16 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertTrue($this->assigned_vars['S_EDIT_PAGE']);
 		self::assertSame('title_1', $this->assigned_vars['PAGES_TITLE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->assigned_vars['U_VIEW_PAGE']);
-		self::assertFalse($this->blocks['page_link_options'][0]['S_SELECTED']);
-		self::assertFalse($this->blocks['page_link_options'][1]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
 		self::assertSame(0, $this->assigned_vars['S_PARSE_BBCODE_CHECKED']);
 	}
 
-	public function test_page_link_options_load_stored_links_when_current_is_empty()
+	public function test_page_link_options_load_stored_links_when_no_selection_was_submitted()
 	{
 		$method = new \ReflectionMethod(admin_controller::class, 'create_page_link_options');
 		$method->setAccessible(true);
-		$method->invoke($this->controller, 1, array());
+		$method->invoke($this->controller, 1);
 
 		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
 		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
@@ -274,18 +399,19 @@ class admin_controller_test extends \phpbb_database_test_case
 
 		self::assertTrue($this->assigned_vars['S_ERROR']);
 		self::assertStringContainsString('Page URL route: The input was not unique.', $this->assigned_vars['ERROR_MSG']);
+		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 	}
 
-	public function test_add_page_reports_out_of_range_order_with_friendly_label()
+	public function test_add_page_rejects_unavailable_template()
 	{
 		$this->post['submit'] = true;
-		$this->variables = $this->valid_page_data('new-page', 'Invalid order');
-		$this->variables['page_order'] = 16777216;
+		$this->variables = $this->valid_page_data('new-page', 'New page');
+		$this->variables['page_template'] = 'pages_missing_fixture.html';
 
 		$this->controller->add_page();
 
 		self::assertTrue($this->assigned_vars['S_ERROR']);
-		self::assertStringContainsString('Page order: The value you entered is too large.', $this->assigned_vars['ERROR_MSG']);
+		self::assertStringContainsString('Choose a page template supported by an installed style.', $this->assigned_vars['ERROR_MSG']);
 	}
 
 	public function test_add_page_submission_persists_and_purges_routes()
@@ -406,7 +532,6 @@ class admin_controller_test extends \phpbb_database_test_case
 			'parse_html' => false,
 			'page_template' => 'pages_default.html',
 			'page_links' => array(1, 2),
-			'page_order' => 5,
 			'page_icon_font' => 'fa-file',
 			'page_display' => 1,
 			'page_guest_display' => 1,

@@ -26,7 +26,6 @@ class page_entity_insert_test extends page_entity_base
 
 		$data = array(
 			'page_id'							=> 5,
-			'page_order'						=> 0,
 			'page_route'						=> 'inserted-route',
 			'page_title'						=> 'inserted-title',
 			'page_description'					=> 'inserted-description',
@@ -50,7 +49,6 @@ class page_entity_insert_test extends page_entity_base
 			->set_description($data['page_description'])
 			->set_description_display($data['page_description_display'])
 			->set_content($data['page_content'])
-			->set_order($data['page_order'])
 			->set_page_display($data['page_display'])
 			->set_page_display_to_guests($data['page_display_to_guests'])
 			->set_page_title_switch($data['page_title_switch'])
@@ -73,7 +71,6 @@ class page_entity_insert_test extends page_entity_base
 		// Map the fields to the getters
 		$map = array(
 			'page_id'					=> 'get_id',
-			'page_order' 				=> 'get_order',
 			'page_route'				=> 'get_route',
 			'page_title'				=> 'get_title',
 			'page_description'			=> 'get_description',

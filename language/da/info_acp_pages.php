@@ -46,4 +46,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>Side tilføjet</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>Side redigeret</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>Side slettet</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG'	=> '<strong>Sidelinkrækkefølgen er opdateret</strong><br />» %s',
+	'ACP_PAGES_TEMPLATE_ERROR_LOG'	=> '<strong>Fejl i sideskabelon</strong><br />Side: %1$s<br />Skabelon: %2$s<br />Stil: %3$s<br />%4$s',
 ));

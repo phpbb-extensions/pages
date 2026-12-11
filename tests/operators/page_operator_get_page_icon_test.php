@@ -80,6 +80,32 @@ class page_operator_get_page_icon_test extends \phpbb_test_case
 			self::assertSame('images/pages/prosilver/pages_ancestor.svg', $operator->get_page_icon_path('ancestor'));
 			self::assertSame('', $operator->get_page_icon_path('unsupported'));
 			self::assertSame('', $operator->get_page_icon_path('missing'));
+			$styles = array(
+				array('style_name' => 'Child &amp; Co') + $user->style,
+				array('style_name' => 'Parent', 'style_path' => 'parent', 'style_parent_id' => 1, 'style_parent_tree' => 'prosilver'),
+				array('style_name' => 'prosilver', 'style_path' => 'prosilver', 'style_parent_id' => 0),
+				array('style_name' => 'Unrelated', 'style_path' => 'unrelated', 'style_parent_id' => 0),
+			);
+			$previews = $operator->get_page_icon_styles($styles);
+			self::assertSame(array(
+				'images/pages/all/pages_override.svg' => array('Child & Co', 'Parent', 'prosilver', 'Unrelated'),
+			), $previews['override']);
+			self::assertSame(array(
+				'images/pages/child/pages_inherited.png' => array('Child & Co'),
+				'images/pages/parent/pages_inherited.gif' => array('Parent'),
+				'styles/prosilver/theme/images/pages_inherited.svg' => array('prosilver'),
+				'' => array('Unrelated'),
+			), $previews['inherited']);
+			self::assertSame(array(
+				'images/pages/prosilver/pages_ancestor.svg' => array('Child & Co', 'Parent', 'prosilver'),
+				'' => array('Unrelated'),
+			), $previews['ancestor']);
+			self::assertSame(array(
+				'' => array('Child & Co', 'Parent', 'prosilver'),
+				'styles/unrelated/theme/images/pages_missing.svg' => array('Unrelated'),
+			), $previews['missing']);
+			self::assertArrayNotHasKey('missing', $operator->get_page_icon_styles(array_slice($styles, 0, 3)));
+			self::assertArrayNotHasKey('unsupported', $previews);
 			self::assertSame('pages_override.gif', $operator->get_page_icon('override'));
 			self::assertSame('', $operator->get_page_icon('ancestor'));
 

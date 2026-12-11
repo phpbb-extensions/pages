@@ -1,0 +1,121 @@
+.pages-editor:not(.pages-editor-bbcode) #color_palette_placeholder {
+	display: none;
+}
+
+fieldset .pages-editor > dd {
+	margin-inline-start: 0;
+}
+
+fieldset .pages-editor-bbcode > dd {
+	margin-inline-start: 90px;
+}
+
+.pages-field-label {
+	font-weight: bold;
+}
+
+#page_links label {
+	display: block;
+}
+
+#page_template {
+	max-width: 100%;
+}
+
+.pages-order-move {
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+fieldset .pages-icon-field {
+	display: flow-root;
+	overflow: visible;
+}
+
+.pages-icon-picker {
+	display: inline-block;
+	position: relative;
+	max-width: 100%;
+}
+
+.pages-icon-picker input {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.pages-icon-options {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	max-height: var(--pages-icon-options-height, 16em);
+	overflow: auto;
+	background: Field;
+	color: FieldText;
+	border: 1px solid GrayText;
+}
+
+.pages-icon-options-above {
+	inset-block-start: auto;
+	inset-block-end: 100%;
+}
+
+.pages-icon-option {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.35em 0.5em;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.pages-icon-option:hover,
+.pages-icon-option[aria-selected="true"] {
+	background: Highlight;
+	color: HighlightText;
+}
+
+.pages-icon-option > .icon {
+	color: inherit;
+	flex-shrink: 0;
+}
+
+.pages-icon-image > * {
+	vertical-align: middle;
+}
+
+.pages-icon-variant {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-inline-end: 10px;
+	vertical-align: middle;
+}
+
+.pages-icon-variant > img,
+.pages-icon-mask {
+	width: 14px;
+	height: 14px;
+	object-fit: contain;
+	flex-shrink: 0;
+}
+
+.pages-icon-mask {
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+}
+
+@media (forced-colors: active) {
+	.pages-icon-mask {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
+}

@@ -99,6 +99,11 @@ class pages_module
 				// Purge icon cache
 				$admin_controller->purge_icons();
 			break;
+
+			case 'order_links':
+				$this->page_title = 'ACP_PAGES_ORDER_LINKS';
+				$admin_controller->order_links();
+				return;
 		}
 
 		// Display pages

@@ -8,9 +8,7 @@
 		{%- elseif link.ICON_PATH ends with '.png' -%}
 			<img class="pages-link-icon-image" src="{{ ROOT_PATH }}{{ link.ICON_PATH }}" alt="">
 		{%- else -%}
-			<svg class="pages-link-icon-image" viewBox="1 1 14 14" fill="currentColor" focusable="false">
-				<path d="M4 1h5l4 4v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm0 1v12h8V6H8V2zm5 .5V5h2.5zM5 8h6v1H5zm0 3h6v1H5z"/>
-			</svg>
+			{% include '@phpbb_pages/page_link_icon_default.html' %}
 		{%- endif -%}
 	</span>
 {%- endif -%}

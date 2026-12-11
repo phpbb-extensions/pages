@@ -32,7 +32,7 @@ class admin_controller implements admin_interface
 	/** @var \phpbb\log\log */
 	protected $log;
 
-	/** @var \phpbb\pages\operators\page */
+	/** @var \phpbb\pages\operators\page_interface */
 	protected $page_operator;
 
 	/** @var \phpbb\request\request */
@@ -67,7 +67,7 @@ class admin_controller implements admin_interface
 	* @param \phpbb\controller\helper             $helper           Controller helper object
 	* @param \phpbb\language\language             $lang             Language object
 	* @param \phpbb\log\log                       $log              The phpBB log system
-	* @param \phpbb\pages\operators\page          $page_operator    Pages operator object
+	* @param \phpbb\pages\operators\page_interface $page_operator  Pages operator object
 	* @param \phpbb\request\request               $request          Request object
 	* @param \phpbb\template\template             $template         Template object
 	* @param \phpbb\user                          $user             User object
@@ -77,7 +77,7 @@ class admin_controller implements admin_interface
 	* @param string                               $php_ext          phpEx
 	* @access public
 	*/
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page_interface $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
 	{
 		$this->cache = $cache;
 		$this->route_cache = $route_cache;
@@ -123,7 +123,6 @@ class admin_controller implements admin_interface
 				'PAGES_DESCRIPTION'	=> $entity->get_description(),
 				'PAGES_ROUTE'		=> $entity->get_route(),
 				'PAGES_TEMPLATE'	=> $entity->get_template(),
-				'PAGES_ORDER'		=> $entity->get_order(),
 
 				'S_PAGES_DISPLAY'		=> $entity->get_page_display(),
 				'S_PAGES_GUEST_DISPLAY'	=> $entity->get_page_display_to_guests(),
@@ -140,6 +139,130 @@ class admin_controller implements admin_interface
 		$this->template->assign_vars(array(
 			'U_ACTION'		=> $this->u_action,
 			'U_ADD_PAGE'	=> "{$this->u_action}&amp;action=add",
+			'U_ORDER_LINKS'	=> "{$this->u_action}&amp;action=order_links",
+		));
+	}
+
+	/**
+	* Stage moves and save the link order for one location at a time.
+	*/
+	public function order_links()
+	{
+		$form_key = 'phpbb_pages_order_links';
+		add_form_key($form_key);
+
+		$order_url = "{$this->u_action}&amp;action=order_links";
+		$location = $this->request->variable('location_id', 0);
+		$groups = array();
+		foreach ($this->page_operator->get_page_links(array(), 0, false) as $link)
+		{
+			if ($link['page_link_location'] !== null)
+			{
+				$groups[$link['page_link_id']][$link['page_id']] = $link;
+			}
+		}
+		$groups = array_filter($groups, static function ($links) {
+			return count($links) > 1;
+		});
+		ksort($groups);
+
+		$error = '';
+		$save = $this->request->is_set_post('save_order');
+		$move_up = $this->request->is_set_post('move_up');
+		$move_down = $this->request->is_set_post('move_down');
+		$links = $groups[$location] ?? array();
+		$order = array_keys($links);
+		$current_order = implode(',', $order);
+		$focus_page = 0;
+		$focus_up = false;
+		if ($save || $move_up || $move_down)
+		{
+			$post = \phpbb\request\request_interface::POST;
+			$draft = $this->request->variable('ordered_pages', '', false, $post);
+			$submitted = preg_match('/^[1-9]\d*(?:,[1-9]\d*)*$/D', $draft) ? array_map('intval', explode(',', $draft)) : array();
+			$sorted = $submitted;
+			$expected = $order;
+			sort($sorted);
+			sort($expected);
+			$matches_current = $links && $sorted === $expected && $this->request->variable('original_order', '', false, $post) === $current_order;
+			if (!check_form_key($form_key))
+			{
+				$error = $this->lang->lang('FORM_INVALID');
+				if ($matches_current)
+				{
+					$order = $submitted;
+				}
+			}
+			else if (!$matches_current)
+			{
+				$error = $this->lang->lang('ACP_PAGES_ORDER_STALE');
+			}
+			else if ($save)
+			{
+				if ($this->page_operator->save_page_link_order($location, $submitted, $current_order))
+				{
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_LINK_ORDER_LOG', time(), array(
+						$this->lang->lang(reset($links)['page_link_location']),
+					));
+					trigger_error($this->lang->lang('ACP_PAGES_ORDER_SAVED') . adm_back_link($order_url . '&amp;location_id=' . $location));
+					return;
+				}
+				trigger_error($this->lang->lang('ACP_PAGES_ORDER_STALE') . adm_back_link($order_url . '&amp;location_id=' . $location), E_USER_WARNING);
+				return;
+			}
+			else
+			{
+				$order = $submitted;
+				$page_id = $this->request->variable($move_up ? 'move_up' : 'move_down', 0, false, $post);
+				$index = array_search($page_id, $order, true);
+				if ($index !== false)
+				{
+					$target = $index + ($move_up ? -1 : 1);
+					if (isset($order[$target]))
+					{
+						$order[$index] = $order[$target];
+						$order[$target] = $page_id;
+						$focus_page = $page_id;
+						$focus_up = $target > 0 && ($move_up || $target === count($order) - 1);
+					}
+				}
+			}
+		}
+
+		if (!$links && $groups)
+		{
+			$location = key($groups);
+			$links = $groups[$location];
+			$order = array_keys($links);
+			$current_order = implode(',', $order);
+		}
+
+		foreach ($groups as $id => $group)
+		{
+			$this->template->assign_block_vars('order_locations', array(
+				'LABEL' => $this->lang->lang(reset($group)['page_link_location']),
+				'U_ORDER' => $order_url . '&amp;location_id=' . $id,
+				'S_SELECTED' => $id === $location,
+			));
+		}
+		foreach ($order as $page_id)
+		{
+			$this->template->assign_block_vars('order_pages', array(
+				'ID' => $page_id,
+				'TITLE' => $links[$page_id]['page_title'],
+				'ROUTE' => $links[$page_id]['page_route'],
+				'S_FOCUS_UP' => $page_id === $focus_page && $focus_up,
+				'S_FOCUS_DOWN' => $page_id === $focus_page && !$focus_up,
+			));
+		}
+		$this->template->assign_vars(array(
+			'S_ORDER_LINKS' => true,
+			'S_ORDER_CHANGED' => implode(',', $order) !== $current_order,
+			'ORDER_ERROR' => $error,
+			'ORDER_ORIGINAL' => $current_order,
+			'ORDER_DRAFT' => implode(',', $order),
+			'U_ACTION' => $order_url . '&amp;location_id=' . $location,
+			'U_BACK' => $this->u_action,
 		));
 	}
 
@@ -214,6 +337,14 @@ class admin_controller implements admin_interface
 
 		// Is the form submitted
 		$submit = $this->request->is_set_post('submit');
+		$saved_template = $entity->get_template();
+		$installed_styles = $this->page_operator->get_installed_styles();
+		$style_count = count($installed_styles);
+		$all_styles = $this->lang->lang('ACP_PAGES_TEMPLATE_ALL_STYLES');
+		$format_styles = static function (array $styles) use ($style_count, $all_styles) {
+			return $styles && count($styles) === $style_count ? $all_styles : implode(', ', $styles);
+		};
+		$template_styles = array_map($format_styles, $this->page_operator->get_page_template_styles($installed_styles));
 
 		// Load posting language file for the BBCode editor
 		$this->lang->add_lang('posting');
@@ -233,14 +364,17 @@ class admin_controller implements admin_interface
 			'smilies'					=> $this->request->variable('parse_smilies', false),
 			'markdown'					=> $this->request->variable('parse_markdown', false),
 			'html'						=> $this->request->variable('parse_html', false),
-			'page_template'				=> $this->request->variable('page_template', ''),
-			'page_links'				=> $this->request->variable('page_links', array(0)),
-			'page_order'				=> $this->request->variable('page_order', 0),
+			'page_template'				=> $this->request->variable('page_template', $saved_template, false, \phpbb\request\request_interface::POST),
+			'page_links'				=> $this->request->variable('page_links', array(0), false, \phpbb\request\request_interface::POST),
 			'page_icon_font'			=> $this->request->variable('page_icon_font', ''),
 			'page_display'				=> $this->request->variable('page_display', 0),
 			'page_display_to_guests'	=> $this->request->variable('page_guest_display', 0),
 			'page_title_switch'			=> $this->request->variable('page_title_switch', 0),
 		);
+		if ($data['page_template'] === '')
+		{
+			$data['page_template'] = $saved_template;
+		}
 
 		// Grab the form data's message parsing options (possible values: 1 or 0)
 		// If submit use the data from the form
@@ -281,7 +415,6 @@ class admin_controller implements admin_interface
 				'set_description_display'		=> $data['page_description_display'],
 				'set_content'					=> $data['page_content'],
 				'set_template'					=> $data['page_template'],
-				'set_order'						=> $data['page_order'],
 				'set_icon_font'					=> $data['page_icon_font'],
 				'set_page_display'				=> $data['page_display'],
 				'set_page_display_to_guests'	=> $data['page_display_to_guests'],
@@ -293,7 +426,6 @@ class admin_controller implements admin_interface
 				'set_route' => 'ACP_PAGES_FORM_ROUTE',
 				'set_description' => 'ACP_PAGES_FORM_DESC',
 				'set_template' => 'ACP_PAGES_FORM_TEMPLATE',
-				'set_order' => 'ACP_PAGES_FORM_ORDER',
 				'set_icon_font' => 'ACP_PAGES_FORM_ICON_FONT',
 			);
 
@@ -304,6 +436,11 @@ class admin_controller implements admin_interface
 				{
 					// Calling the $entity_function on the entity and passing it $page_data
 					$entity->$entity_function($page_data);
+					if ($entity_function === 'set_template' && empty($template_styles[$entity->get_template()])
+						&& (!$entity->get_id() || $entity->get_template() !== $saved_template))
+					{
+						$errors[] = $this->lang->lang('ACP_PAGES_TEMPLATE_UNAVAILABLE');
+					}
 				}
 				catch (\InvalidArgumentException $e)
 				{
@@ -364,38 +501,57 @@ class admin_controller implements admin_interface
 		$this->dispatcher->trigger_event('phpbb.pages.acp_add_edit_page');
 
 		// Set template vars for Page Template select menu
-		$this->create_page_template_options($entity->get_template());
+		$this->create_page_template_options($template_styles, $entity->get_template());
 
 		// Set template vars for Page Link Locations select menu
-		$this->create_page_link_options($entity->get_id(), $data['page_links']);
+		$this->create_page_link_options($entity->get_id(), $submit ? $data['page_links'] : null);
+
+		$icon_previews = array();
+		foreach ($this->page_operator->get_page_icon_styles($installed_styles) as $route => $paths)
+		{
+			foreach ($paths as $path => $styles)
+			{
+				$icon_previews[$route][] = array(
+					'path' => implode('/', array_map('rawurlencode', explode('/', $path))),
+					'styles' => $format_styles($styles),
+				);
+			}
+		}
+
+		$bbcode_help = $this->helper->route('phpbb_help_bbcode_controller');
+		$bbcode_enabled = $entity->content_bbcode_enabled();
+		$smilies_enabled = $entity->content_smilies_enabled();
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'S_ERROR'			=> (bool) count($errors),
 			'ERROR_MSG'			=> count($errors) ? implode('<br />', $errors) : '',
+			'S_SAVED_TEMPLATE_UNAVAILABLE' => $entity->get_id() && empty($template_styles[$saved_template]),
+			'PAGE_TEMPLATE_STYLES' => $template_styles[$entity->get_template()] ?? '',
 
-			'PAGES_TITLE'		=> $entity->get_title(),
-			'PAGES_ROUTE'		=> $entity->get_route(),
-			'PAGES_CONTENT'		=> $entity->get_content_for_edit(),
-			'PAGES_DESCRIPTION'	=> $entity->get_description(),
-			'PAGES_ORDER'		=> $entity->get_order(),
-			'PAGES_ICON_FONT'	=> $entity->get_icon_font(),
+			'PAGES_TITLE'		=> $submit ? $data['page_title'] : $entity->get_title(),
+			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $entity->get_route(),
+			'PAGES_CONTENT'		=> $submit ? $data['page_content'] : $entity->get_content_for_edit(),
+			'PAGES_DESCRIPTION'	=> $submit ? $data['page_description'] : $entity->get_description(),
+			'PAGES_ICON_FONT'	=> $submit ? $data['page_icon_font'] : $entity->get_icon_font(),
+			'PAGES_ICON_PREVIEWS'	=> json_encode((object) $icon_previews),
 
 			'S_PAGES_DISPLAY'			=> $entity->get_page_display(),
 			'S_PAGES_GUEST_DISPLAY'		=> $entity->get_page_display_to_guests(),
 			'S_PAGES_TITLE_SWITCH'		=> $entity->get_page_title_switch(),
 			'S_PAGES_DESC_DISPLAY'		=> $entity->get_description_display(),
 
-			'S_PARSE_BBCODE_CHECKED'	=> $entity->content_bbcode_enabled(),
-			'S_PARSE_SMILIES_CHECKED'	=> $entity->content_smilies_enabled(),
+			'S_PARSE_BBCODE_CHECKED'	=> $bbcode_enabled,
+			'S_PARSE_SMILIES_CHECKED'	=> $smilies_enabled,
 			'S_PARSE_MAGIC_URL_CHECKED'	=> $entity->content_magic_url_enabled(),
 			'S_PARSE_MARKDOWN_CHECKED'	=> $entity->content_markdown_enabled(),
 			'S_PARSE_HTML_CHECKED'		=> $entity->content_html_enabled(),
 
-			'BBCODE_STATUS'		=> $this->lang->lang('BBCODE_IS_ON', '<a href="' . $this->helper->route('phpbb_help_bbcode_controller') . '">', '</a>'),
-			'SMILIES_STATUS'	=> $this->lang->lang('SMILIES_ARE_ON'),
-			'IMG_STATUS'		=> $this->lang->lang('IMAGES_ARE_ON'),
-			'URL_STATUS'		=> $this->lang->lang('URL_IS_ON'),
+			'U_BBCODE_HELP'	=> $bbcode_help,
+			'BBCODE_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'BBCODE_IS_ON' : 'BBCODE_IS_OFF', '<a href="' . $bbcode_help . '">', '</a>'),
+			'IMG_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'IMAGES_ARE_ON' : 'IMAGES_ARE_OFF'),
+			'URL_STATUS'	=> $this->lang->lang($bbcode_enabled ? 'URL_IS_ON' : 'URL_IS_OFF'),
+			'SMILIES_STATUS'	=> $this->lang->lang($smilies_enabled ? 'SMILIES_ARE_ON' : 'SMILIES_ARE_OFF'),
 
 			'S_BBCODE_ALLOWED'	=> true,
 			'S_SMILIES_ALLOWED'	=> true,
@@ -487,29 +643,30 @@ class admin_controller implements admin_interface
 	/**
 	* Set template var options for page template select menus
 	*
-	* @param string	$current Name of the template currently stored in the database
+	* @param array $template_styles Style coverage labels keyed by template
+	* @param string $current Selected template name
 	* @return void
 	* @access protected
 	*/
-	protected function create_page_template_options($current)
+	protected function create_page_template_options(array $template_styles, $current)
 	{
-		// Grab all available pages_*.html files
-		$page_templates = $this->page_operator->get_page_templates();
-
-		// Clean up template names and simplify the array
-		$page_templates = array_map(static function ($value) {
-			return basename($value);
-		}, array_keys($page_templates));
-
-		// Remove duplicates array items
-		$page_templates = array_unique($page_templates);
-
-		// Set the options list template vars
-		foreach ($page_templates as $page_template)
+		if (!isset($template_styles[$current]))
 		{
 			$this->template->assign_block_vars('page_template_options', array(
-				'VALUE'			=> $page_template,
-				'S_SELECTED'	=> (string) $page_template === (string) $current,
+				'VALUE' => $current,
+				'STATUS' => $this->lang->lang('ACP_PAGES_TEMPLATE_MISSING'),
+				'S_SELECTED' => true,
+			));
+		}
+
+		foreach ($template_styles as $name => $styles)
+		{
+			$this->template->assign_block_vars('page_template_options', array(
+				'VALUE' => $name,
+				'STYLES' => $styles,
+				'STATUS' => $styles ? '' : $this->lang->lang('ACP_PAGES_TEMPLATE_NO_STYLES'),
+				'S_SELECTED' => $name === $current,
+				'S_DISABLED' => !$styles && $name !== $current,
 			));
 		}
 	}
@@ -518,21 +675,16 @@ class admin_controller implements admin_interface
 	* Set template var options for page link location menus
 	*
 	* @param int $page_id Page identifier
-	* @param array $current Currently selected link locations (from the form data)
+	* @param array|null $current Submitted link locations, or null to load saved selections
 	* @return void
 	* @access protected
 	*/
-	protected function create_page_link_options($page_id = 0, $current = array())
+	protected function create_page_link_options($page_id = 0, $current = null)
 	{
 		// Get all page links assigned to the page (if it's being edited)
-		if ($page_id && empty($current))
+		if ($current === null)
 		{
-			$page_links = $this->page_operator->get_page_links(array($page_id));
-
-			foreach ($page_links as $page_link)
-			{
-				$current[] = $page_link['page_link_id'];
-			}
+			$current = $page_id ? array_column($this->page_operator->get_page_links(array($page_id)), 'page_link_id') : array();
 		}
 
 		// Get all link location names and identifiers

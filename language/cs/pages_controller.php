@@ -40,4 +40,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'Požadovaná stránka „%s“ není dostupná.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Tato stránka je dočasně nedostupná.',
 ));

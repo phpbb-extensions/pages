@@ -86,13 +86,22 @@ class admin_controller_test extends pages_functional_base
 		$form = $crawler->selectButton($this->lang('ACP_PAGES_CREATE_PAGE'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
-		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
+		$icon_field = $crawler->filter('#page_icon_font[role="combobox"]');
+		$suggestions = $crawler->filter('[role="listbox"]#' . $icon_field->attr('aria-controls'));
+		self::assertSame(1, $suggestions->count());
+		self::assertSame('false', $icon_field->attr('aria-expanded'));
+		$stylesheets = $crawler->filter('head link[rel="stylesheet"]')->extract(array('href'));
+		self::assertContains($suggestions->attr('data-stylesheet'), $stylesheets);
+		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
+		self::assertSame(0, $crawler->filter('input[name="page_order"]')->count());
 
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
-		$crawler = self::submit($form);
+		$crawler = self::submit($form, array('page_route' => 'invalid "route"'));
 		self::assertGreaterThan(0, $crawler->filter('.errorbox')->count());
 		self::assertStringContainsString($this->lang('ACP_PAGES_FORM_TITLE') . $this->lang('COLON') . ' ' . $this->lang('ACP_PAGES_VALIDATION_REQUIRED'), $crawler->text());
+		self::assertSame('invalid "route"', $crawler->filter('#page_route')->attr('value'));
 
 		// Create page
 		$page_title = 'Functional 😀 中文 Кириллица Page';
@@ -105,6 +114,150 @@ class admin_controller_test extends pages_functional_base
 		// Confirm the log entry has been added correctly
 		$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=admin&sid={$this->sid}");
 		self::assertStringContainsString(strip_tags($this->lang('ACP_PAGES_ADDED_LOG', $page_title)), $crawler->text());
+	}
+
+	public function test_acp_order_page_links_by_location()
+	{
+		$first = 'First ordered page';
+		$second = 'Second ordered page';
+		$this->create_page($first, 'First page content', array('page_links' => array(1, 2)));
+		$this->create_page($second, 'Second page content', array('page_links' => array(1, 2)));
+		$managed_titles = static function ($crawler) {
+			return $crawler->filter('#pages_order_links tbody td[id^="order-page-"]')->each(static function ($node) {
+				return $node->text();
+			});
+		};
+		$public_titles = static function ($crawler) use ($first, $second) {
+			$titles = $crawler->filter('#nav-main > li.icon-pages a > span:last-child')->each(static function ($node) {
+				return $node->text();
+			});
+			return array_values(array_intersect($titles, array($first, $second)));
+		};
+		$index = "index.php?sid={$this->sid}";
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
+		$crawler = self::request('GET', $manage_url);
+		$order_link = $crawler->selectLink($this->lang('ACP_PAGES_ORDER_LINKS'))->link();
+		$crawler = self::$client->click($order_link);
+		self::assertSame(array($first, $second), $managed_titles($crawler));
+		self::assertSame(1, $crawler->filter('input[type="submit"][name="save_order"][disabled]')->count());
+		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-up')->count());
+		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-down')->count());
+		self::assertSame(1, $crawler->filter('script[src*="order_links.js"]')->count());
+
+		$form = $crawler->filter('button[name="move_up"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		self::assertSame(array($second, $first), $managed_titles($crawler));
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$form = $crawler->filter('button[name="move_down"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		self::assertSame(array($first, $second), $managed_titles($crawler));
+
+		$form = $crawler->filter('button[name="move_down"]:not([disabled])')->form();
+		$crawler = self::submit($form);
+		$crawler = self::submit($crawler->filter('input[type="submit"][name="save_order"]')->form(), array('form_token' => 'expired'));
+		$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
+		self::assertSame(array($second, $first), $managed_titles($crawler));
+		self::assertSame(array($first, $second, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$crawler = self::submit($crawler->filter('input[type="submit"][name="save_order"]')->form());
+		$this->assertContainsLang('ACP_PAGES_ORDER_SAVED', $crawler->text());
+		self::assertSame(array($second, $first, $first, $second), $public_titles(self::request('GET', $index)));
+
+		$crawler = self::$client->click($order_link);
+		$crawler = self::$client->click($crawler->selectLink($this->lang('NAV_BAR_LINKS_AFTER'))->link());
+		self::assertSame($this->lang('NAV_BAR_LINKS_AFTER'), $crawler->filter('[aria-current="page"]')->text());
+		self::assertSame(array($first, $second), array_values(array_intersect($managed_titles($crawler), array($first, $second))));
+	}
+
+	public function test_acp_edit_preserves_cleared_link_locations_after_validation_error()
+	{
+		$route = $this->create_page('Clear page links', '<p>HTML content</p>', array(
+			'parse_html' => true,
+			'parse_bbcode' => false,
+			'parse_magic_url' => false,
+			'parse_smilies' => false,
+		));
+		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
+		$crawler = self::request('GET', $manage_url);
+		$edit_link = $crawler->filterXPath('//tr[td/strong = "Clear page links"]')->filter('a[href*="action=edit"]')->link();
+		$crawler = self::$client->click($edit_link);
+
+		$saved_page_link = $crawler->filter('#add_edit_page a[rel="noopener"]');
+		self::assertSame('_blank', $saved_page_link->attr('target'));
+		$this->assertContainsLang('ACP_PAGES_VIEW_SAVED', $saved_page_link->text());
+		self::assertSame('2', $crawler->filter('#page_links input[checked]')->attr('value'));
+		self::assertSame(1, $crawler->filter('#pages-bbcode-toolbar[hidden]')->count());
+		self::assertSame($this->lang('ON'), $crawler->filter('[data-parse-status="parse_html"]')->text());
+		self::assertSame($this->lang('OFF'), $crawler->filter('[data-parse-status="parse_bbcode"]')->text());
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler->filter('#page_links input')->each(static function ($checkbox, $index) use ($form) {
+			$form['page_links[' . $index . ']']->untick();
+		});
+		$crawler = self::submit($form, array('page_route' => 'invalid route'));
+		self::assertSame(1, $crawler->filter('.errorbox')->count());
+		self::assertSame('invalid route', $crawler->filter('#page_route')->attr('value'));
+		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form, array('page_route' => $route));
+		$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+		$crawler = self::$client->click($edit_link);
+		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
+	}
+
+	public function test_acp_edit_keeps_missing_template_until_a_replacement_is_selected()
+	{
+		global $phpbb_root_path;
+
+		$template = uniqid('pages_picker_') . '.html';
+		$path = $phpbb_root_path . 'styles/prosilver/template/' . $template;
+		self::assertFileNotExists($path);
+		file_put_contents($path, '<p>{{ PAGE_CONTENT }}</p>');
+
+		try
+		{
+			$title = 'Template picker fixture';
+			$this->create_page($title, 'Page content', array('page_template' => $template));
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			$edit_link = $crawler->filterXPath('//tr[td/strong = "Template picker fixture"]')->filter('a[href*="action=edit"]')->link();
+			$crawler = self::$client->click($edit_link);
+			self::assertSame($template, trim($crawler->filter('#page_template option[selected]')->text()));
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_ALL_STYLES', $crawler->filter('#page-template-styles')->text());
+			self::assertSame(0, $crawler->filter('#page-template-warning')->count());
+
+			unlink($path);
+			$crawler = self::$client->click($edit_link);
+			$selected = $crawler->filter('#page_template option[selected]');
+			self::assertSame($template, $selected->attr('value'));
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_MISSING', $selected->text());
+			self::assertSame(1, $crawler->filter('#page-template-styles p[hidden]')->count());
+			$this->assertContainsLang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE', $crawler->filter('#page-template-warning')->text());
+
+			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+			$crawler = self::submit($form, array('page_title' => 'Updated template picker fixture'));
+			$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+			$crawler = self::$client->click($edit_link);
+			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+			self::assertSame($template, $form['page_template']->getValue());
+			self::assertSame('Updated template picker fixture', $form['page_title']->getValue());
+
+			$crawler = self::submit($form, array('page_template' => 'pages_default.html'));
+			$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->text());
+			$crawler = self::$client->click($edit_link);
+			self::assertSame('pages_default.html', $crawler->filter('#page_template option[selected]')->attr('value'));
+			self::assertSame(0, $crawler->filter('#page-template-warning')->count());
+		}
+		finally
+		{
+			if (is_file($path))
+			{
+				unlink($path);
+			}
+		}
 	}
 
 	/**
@@ -130,7 +283,7 @@ class admin_controller_test extends pages_functional_base
 		$edit_link = $row->filter('a[href*="action=edit"]')->link();
 
 		$crawler = self::$client->click($edit_link);
-		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		self::assertSame('feed', $form['page_route']->getValue());
 		$updated_title = 'Edited legacy feed page';

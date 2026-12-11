@@ -26,6 +26,13 @@ interface admin_interface
 	public function display_pages();
 
 	/**
+	* Display or update the order of links within a location.
+	*
+	* @return void
+	*/
+	public function order_links();
+
+	/**
 	* Add a page
 	*
 	* @return void
