@@ -33,15 +33,23 @@ fieldset .pages-editor-bbcode > dd {
 	vertical-align: middle;
 }
 
-.pages-icon-image > img,
+.pages-icon-variant {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-inline-end: 10px;
+	vertical-align: middle;
+}
+
+.pages-icon-variant > img,
 .pages-icon-mask {
 	width: 14px;
 	height: 14px;
 	object-fit: contain;
+	flex-shrink: 0;
 }
 
-.pages-icon-mask:not([hidden]) {
-	display: inline-block;
+.pages-icon-mask {
 	background-color: currentColor;
 	-webkit-mask-position: center;
 	-webkit-mask-repeat: no-repeat;

@@ -215,11 +215,15 @@ class page implements page_interface
 	*/
 	public function get_page_icon_path($name)
 	{
-		$icons = $this->get_page_icons();
-		$styles = array($this->user->style['style_path']);
-		if (!empty($this->user->style['style_parent_id']))
+		return $this->find_page_icon($name, $this->get_page_icon_directories($this->user->style));
+	}
+
+	private function get_page_icon_directories(array $style)
+	{
+		$styles = array($style['style_path']);
+		if (!empty($style['style_parent_id']))
 		{
-			$styles = array_merge($styles, array_reverse(explode('/', $this->user->style['style_parent_tree'])));
+			$styles = array_merge($styles, array_reverse(explode('/', $style['style_parent_tree'])));
 		}
 
 		$directories = array();
@@ -232,6 +236,12 @@ class page implements page_interface
 			$directories[] = 'styles/' . $style . '/theme/images';
 		}
 
+		return $directories;
+	}
+
+	private function find_page_icon($name, array $directories)
+	{
+		$icons = $this->get_page_icons();
 		foreach ($directories as $directory)
 		{
 			foreach (icon_storage::EXTENSIONS as $extension)
@@ -248,11 +258,13 @@ class page implements page_interface
 	}
 
 	/**
-	* Get custom icon paths keyed by route for previews in the current board style.
+	* Get installed style names grouped by page route and resolved icon path.
+	* An empty path represents the built-in icon on routes with a custom icon.
 	*
+	* @param array $installed_styles Installed style and inheritance data
 	* @return array
 	*/
-	public function get_page_icon_paths()
+	public function get_page_icon_styles(array $installed_styles)
 	{
 		$routes = array();
 		foreach (array_keys($this->get_page_icons()) as $path)
@@ -264,16 +276,20 @@ class page implements page_interface
 		}
 
 		$paths = array();
-		foreach (array_keys($routes) as $route)
+		foreach ($installed_styles as $style)
 		{
-			$path = $this->get_page_icon_path($route);
-			if ($path !== '')
+			$directories = $this->get_page_icon_directories($style);
+			$name = htmlspecialchars_decode($style['style_name'], ENT_QUOTES);
+			foreach (array_keys($routes) as $route)
 			{
-				$paths[$route] = $path;
+				$path = $this->find_page_icon($route, $directories);
+				$paths[$route][$path][] = $name;
 			}
 		}
 
-		return $paths;
+		return array_filter($paths, static function (array $icons) {
+			return count($icons) > 1 || !isset($icons['']);
+		});
 	}
 
 	/**

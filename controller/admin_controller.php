@@ -341,9 +341,10 @@ class admin_controller implements admin_interface
 		$installed_styles = $this->page_operator->get_installed_styles();
 		$style_count = count($installed_styles);
 		$all_styles = $this->lang->lang('ACP_PAGES_TEMPLATE_ALL_STYLES');
-		$template_styles = array_map(static function (array $styles) use ($style_count, $all_styles) {
+		$format_styles = static function (array $styles) use ($style_count, $all_styles) {
 			return $styles && count($styles) === $style_count ? $all_styles : implode(', ', $styles);
-		}, $this->page_operator->get_page_template_styles($installed_styles));
+		};
+		$template_styles = array_map($format_styles, $this->page_operator->get_page_template_styles($installed_styles));
 
 		// Load posting language file for the BBCode editor
 		$this->lang->add_lang('posting');
@@ -505,9 +506,17 @@ class admin_controller implements admin_interface
 		// Set template vars for Page Link Locations select menu
 		$this->create_page_link_options($entity->get_id(), $submit ? $data['page_links'] : null);
 
-		$icon_paths = array_map(static function ($path) {
-			return implode('/', array_map('rawurlencode', explode('/', $path)));
-		}, $this->page_operator->get_page_icon_paths());
+		$icon_previews = array();
+		foreach ($this->page_operator->get_page_icon_styles($installed_styles) as $route => $paths)
+		{
+			foreach ($paths as $path => $styles)
+			{
+				$icon_previews[$route][] = array(
+					'path' => implode('/', array_map('rawurlencode', explode('/', $path))),
+					'styles' => $format_styles($styles),
+				);
+			}
+		}
 
 		$bbcode_help = $this->helper->route('phpbb_help_bbcode_controller');
 		$bbcode_enabled = $entity->content_bbcode_enabled();
@@ -525,7 +534,7 @@ class admin_controller implements admin_interface
 			'PAGES_CONTENT'		=> $submit ? $data['page_content'] : $entity->get_content_for_edit(),
 			'PAGES_DESCRIPTION'	=> $submit ? $data['page_description'] : $entity->get_description(),
 			'PAGES_ICON_FONT'	=> $submit ? $data['page_icon_font'] : $entity->get_icon_font(),
-			'PAGES_ICON_PATHS'	=> json_encode((object) $icon_paths),
+			'PAGES_ICON_PREVIEWS'	=> json_encode((object) $icon_previews),
 
 			'S_PAGES_DISPLAY'			=> $entity->get_page_display(),
 			'S_PAGES_GUEST_DISPLAY'		=> $entity->get_page_display_to_guests(),

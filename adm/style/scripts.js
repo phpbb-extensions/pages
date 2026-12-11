@@ -10,19 +10,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	const otherParsers = form.querySelectorAll('.html-off');
 	const toolbar = document.getElementById('pages-bbcode-toolbar');
 	const editor = form.querySelector('.pages-editor');
-	const iconPaths = JSON.parse(preview.dataset.icons || '{}');
+	const iconPreviews = JSON.parse(preview.dataset.icons || '{}');
 	const rootPath = preview.dataset.root;
 	const fontIcon = preview.querySelector('i');
-	const image = document.createElement('img');
-	const mask = preview.querySelector('.pages-icon-mask');
+	const variants = preview.querySelector('.pages-icon-variants');
 	const defaultIcon = preview.querySelector('.pages-icon-default');
 	const unknownIcon = document.getElementById('pages-icon-unknown');
 	const pageTemplate = document.getElementById('page_template');
 	const templateStyles = document.querySelector('#page-template-styles p');
-
-	image.alt = '';
-	image.hidden = true;
-	preview.querySelector('.pages-icon-image').appendChild(image);
 
 	function updateTemplateStyles() {
 		const option = pageTemplate.options[pageTemplate.selectedIndex];
@@ -55,12 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	function updateIconPreview() {
 		const name = iconField.value.trim();
 		const pageRoute = route.value.trim();
-		const path = Object.prototype.hasOwnProperty.call(iconPaths, pageRoute) ? iconPaths[pageRoute] : '';
+		const icons = Object.prototype.hasOwnProperty.call(iconPreviews, pageRoute) ? iconPreviews[pageRoute] : [];
 		let unknown = false;
 
-		[fontIcon, image, mask, defaultIcon].forEach(icon => {
-			icon.hidden = true;
-		});
+		fontIcon.hidden = true;
+		defaultIcon.hidden = true;
+		variants.textContent = '';
 		if (name) {
 			unknown = true;
 			if (/^[a-z]+[a-z\d-]+$/.test(name)) {
@@ -70,17 +65,32 @@ document.addEventListener('DOMContentLoaded', () => {
 				unknown = !glyph || glyph === 'none' || glyph === 'normal' || glyph === '""' || glyph === "''";
 				fontIcon.hidden = unknown;
 			}
-		} else if (path) {
-			const url = rootPath + path;
-			if (/\.svg$/.test(path)) {
-				const maskImage = `url("${url}")`;
-				mask.style.setProperty('-webkit-mask-image', maskImage);
-				mask.style.setProperty('mask-image', maskImage);
-				mask.hidden = false;
-			} else {
-				image.src = url;
-				image.hidden = false;
-			}
+		} else if (icons.length) {
+			icons.forEach(({path, styles}) => {
+				const variant = document.createElement('span');
+				variant.className = 'pages-icon-variant';
+				const url = rootPath + path;
+				if (!path) {
+					variant.appendChild(defaultIcon.firstElementChild.cloneNode(true));
+				} else if (/\.svg$/.test(path)) {
+					const mask = document.createElement('span');
+					const maskImage = `url("${url}")`;
+					mask.className = 'pages-icon-mask';
+					mask.setAttribute('aria-hidden', 'true');
+					mask.style.setProperty('-webkit-mask-image', maskImage);
+					mask.style.setProperty('mask-image', maskImage);
+					variant.appendChild(mask);
+				} else {
+					const image = document.createElement('img');
+					image.alt = '';
+					image.src = url;
+					variant.appendChild(image);
+				}
+				const label = document.createElement('span');
+				label.textContent = styles;
+				variant.appendChild(label);
+				variants.appendChild(variant);
+			});
 		} else {
 			defaultIcon.hidden = false;
 		}

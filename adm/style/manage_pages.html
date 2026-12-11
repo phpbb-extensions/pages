@@ -154,12 +154,12 @@
 				<dt><label for="page_icon_font">{{ lang('ACP_PAGES_FORM_ICON_FONT') ~ lang('COLON') }}</label><br /><span id="page_icon_font_help">{{ lang('ACP_PAGES_FORM_LINK_ICON_EXPLAIN', 'https://fontawesome.com/v4.7.0/icons/') }}</span></dt>
 				<dd>
 					<input name="page_icon_font" id="page_icon_font" type="text" size="15" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="files-o" aria-describedby="page_icon_font_help pages-icon-message" />
-					<span id="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PATHS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
+					<span id="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PREVIEWS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
 						<span class="pages-icon-image" aria-hidden="true">
 							<i class="icon" hidden></i>
-							<span class="pages-icon-mask" hidden></span>
 							<span class="pages-icon-default" hidden>{% include '@phpbb_pages/page_link_icon_default.html' %}</span>
 						</span>
+						<span class="pages-icon-variants"></span>
 						<span id="pages-icon-message" aria-live="polite">
 							<span id="pages-icon-unknown" hidden>{{ lang('ACP_PAGES_ICON_PREVIEW_UNKNOWN') }}</span>
 						</span>

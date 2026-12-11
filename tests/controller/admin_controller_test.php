@@ -324,15 +324,28 @@ class admin_controller_test extends \phpbb_database_test_case
 	public function test_add_page_previews_board_relative_icon_paths()
 	{
 		$operator = $this->createMock(\phpbb\pages\operators\page_interface::class);
-		$operator->method('get_installed_styles')->willReturn(array());
+		$styles = array(array('style_name' => 'Custom'), array('style_name' => 'prosilver'));
+		$operator->method('get_installed_styles')->willReturn($styles);
 		$operator->method('get_page_template_styles')->willReturn(array());
 		$operator->method('get_link_locations')->willReturn(array());
-		$operator->method('get_page_icon_paths')->willReturn(array('about' => 'images/pages/custom style/pages_about.svg'));
+		$operator->expects(self::once())->method('get_page_icon_styles')->with($styles)->willReturn(array(
+			'about' => array(
+				'images/pages/custom style/pages_about.svg' => array('Custom'),
+				'' => array('prosilver'),
+			),
+			'rules' => array('images/pages/all/pages_rules.svg' => array('Custom', 'prosilver')),
+		));
 		$this->replace_controller_service('page_operator', $operator);
 
 		$this->controller->add_page();
 
-		self::assertSame(array('about' => 'images/pages/custom%20style/pages_about.svg'), json_decode($this->assigned_vars['PAGES_ICON_PATHS'], true));
+		self::assertSame(array(
+			'about' => array(
+				array('path' => 'images/pages/custom%20style/pages_about.svg', 'styles' => 'Custom'),
+				array('path' => '', 'styles' => 'prosilver'),
+			),
+			'rules' => array(array('path' => 'images/pages/all/pages_rules.svg', 'styles' => 'All installed styles')),
+		), json_decode($this->assigned_vars['PAGES_ICON_PREVIEWS'], true));
 	}
 
 	public function test_edit_page_initial_form_loads_links_and_parse_options()

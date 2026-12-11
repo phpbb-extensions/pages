@@ -76,11 +76,13 @@ interface page_interface
 	public function get_page_icon_path($name);
 
 	/**
-	 * Get custom icon paths keyed by route for previews in the current board style.
+	 * Get installed style names grouped by page route and resolved icon path.
+	 * An empty path represents the built-in icon on routes with a custom icon.
 	 *
+	 * @param array $installed_styles Installed style and inheritance data
 	 * @return array
 	 */
-	public function get_page_icon_paths();
+	public function get_page_icon_styles(array $installed_styles);
 
 	/**
 	* Get custom page templates (pages_*.html)
