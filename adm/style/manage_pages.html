@@ -7,12 +7,13 @@
 	{% INCLUDEJS '@phpbb_pages/scripts.js' %}
 	{% INCLUDECSS '@phpbb_pages/pages_acp.css' %}
 
+	{# phpBB's BBCode editor reads its settings from globals. #}
 	<script>
-		var form_name = 'add_edit_page';
-		var text_name = 'page_content';
-		var load_draft = false;
-		var upload = false;
-		var imageTag = false;
+		window.form_name = 'add_edit_page';
+		window.text_name = 'page_content';
+		window.load_draft = false;
+		window.upload = false;
+		window.imageTag = false;
 	</script>
 
 	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>

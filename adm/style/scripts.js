@@ -1,98 +1,123 @@
-(function($) { // Avoid conflicts with other libraries
+document.addEventListener('DOMContentLoaded', () => {
+	'use strict';
 
-'use strict';
+	const form = document.getElementById('add_edit_page');
+	const route = document.getElementById('page_route');
+	const iconField = document.getElementById('page_icon_font');
+	const preview = document.getElementById('pages-icon-preview');
+	const status = document.getElementById('pages-parse-status');
+	const htmlParser = form.querySelector('.html-on');
+	const otherParsers = form.querySelectorAll('.html-off');
+	const toolbar = document.getElementById('pages-bbcode-toolbar');
+	const editor = form.querySelector('.pages-editor');
+	const iconPaths = JSON.parse(preview.dataset.icons || '{}');
+	const rootPath = preview.dataset.root;
+	const fontIcon = preview.querySelector('i');
+	const image = document.createElement('img');
+	const mask = preview.querySelector('.pages-icon-mask');
+	const defaultIcon = preview.querySelector('.pages-icon-default');
+	const unknownIcon = document.getElementById('pages-icon-unknown');
+	const pageTemplate = document.getElementById('page_template');
+	const templateStyles = document.querySelector('#page-template-styles p');
 
-$(function() {
-
-	var $form = $('#add_edit_page');
-	var $route = $('#page_route');
-	var $iconField = $('#page_icon_font');
-	var $preview = $('#pages-icon-preview');
-	var $status = $('#pages-parse-status');
-	var $html = $form.find('.html-on');
-	var $otherParsers = $form.find('.html-off');
-	var iconPaths = JSON.parse($preview.attr('data-icons') || '{}');
-	var rootPath = $preview.attr('data-root');
-	var $fontIcon = $preview.find('i');
-	var $image = $('<img>', {alt: '', hidden: true}).appendTo($preview.find('.pages-icon-image'));
-	var $mask = $preview.find('.pages-icon-mask');
-	var $defaultIcon = $preview.find('.pages-icon-default');
-	var $unknownIcon = $('#pages-icon-unknown');
-	var $pageTemplate = $('#page_template');
-	var $templateStyles = $('#page-template-styles p');
+	image.alt = '';
+	image.hidden = true;
+	preview.querySelector('.pages-icon-image').appendChild(image);
 
 	function updateTemplateStyles() {
-		var styles = $pageTemplate.find(':selected').attr('data-styles') || '';
-		$templateStyles.find('span').text(styles);
-		$templateStyles.prop('hidden', !styles);
+		const option = pageTemplate.options[pageTemplate.selectedIndex];
+		const styles = option && option.dataset.styles || '';
+		templateStyles.querySelector('span').textContent = styles;
+		templateStyles.hidden = !styles;
 	}
-
-	$pageTemplate.on('change', updateTemplateStyles);
 
 	function updateParseSettings() {
-		var html = $html.prop('checked');
-		var bbcode = !html && $form.find('[name="parse_bbcode"]').prop('checked');
+		const html = Boolean(htmlParser && htmlParser.checked);
+		const bbcodeParser = form.elements.namedItem('parse_bbcode');
+		const bbcode = !html && Boolean(bbcodeParser && bbcodeParser.checked);
 
-		$('#pages-bbcode-toolbar').prop('hidden', !bbcode);
-		$form.find('.pages-editor').toggleClass('pages-editor-bbcode', Boolean(bbcode));
-		$status.find('[data-parse-status]').each(function() {
-			var $indicator = $(this);
-			var name = $indicator.attr('data-parse-status');
-			var enabled = name === 'parse_html' ? html : !html && $form.find('[name="' + name + '"]').prop('checked');
-			$indicator.text($status.attr(enabled ? 'data-on' : 'data-off'));
-		});
+		if (toolbar) {
+			toolbar.hidden = !bbcode;
+		}
+		if (editor) {
+			editor.classList.toggle('pages-editor-bbcode', bbcode);
+		}
+		if (status) {
+			status.querySelectorAll('[data-parse-status]').forEach(indicator => {
+				const name = indicator.dataset.parseStatus;
+				const parser = form.elements.namedItem(name);
+				const enabled = name === 'parse_html' ? html : !html && parser && parser.checked;
+				indicator.textContent = enabled ? status.dataset.on : status.dataset.off;
+			});
+		}
 	}
 
-	$html.add($otherParsers).on('change', function() {
-		if (this.checked) {
-			(this === $html[0] ? $otherParsers : $html).prop('checked', false);
-		}
-		updateParseSettings();
-	});
-
-	$('#page_title').on('blur', function() {
-		var title = $(this).val();
-		$route.val(function(index, route) {
-			return (route) ? route : title.toLowerCase().replace(/[^a-z\d\-_\s]/gi, '').trim().replace(/\s+/g, '-');
-		});
-		updateIconPreview();
-	});
-
 	function updateIconPreview() {
-		var name = $iconField.val().trim();
-		var route = $route.val().trim();
-		var path = Object.prototype.hasOwnProperty.call(iconPaths, route) ? iconPaths[route] : '';
-		var unknown = false;
+		const name = iconField.value.trim();
+		const pageRoute = route.value.trim();
+		const path = Object.prototype.hasOwnProperty.call(iconPaths, pageRoute) ? iconPaths[pageRoute] : '';
+		let unknown = false;
 
-		$fontIcon.add($image).add($mask).add($defaultIcon).prop('hidden', true);
+		[fontIcon, image, mask, defaultIcon].forEach(icon => {
+			icon.hidden = true;
+		});
 		if (name) {
 			unknown = true;
 			if (/^[a-z]+[a-z\d-]+$/.test(name)) {
-				$fontIcon.attr('class', 'icon fa-' + name + ' fa-fw').prop('hidden', false);
-				var glyph = window.getComputedStyle($fontIcon[0], '::before').content;
-				if (glyph && glyph !== 'none' && glyph !== 'normal' && glyph !== '""' && glyph !== "''") {
-					unknown = false;
-				}
-				$fontIcon.prop('hidden', unknown);
+				fontIcon.className = `icon fa-${name} fa-fw`;
+				fontIcon.hidden = false;
+				const glyph = window.getComputedStyle(fontIcon, '::before').content;
+				unknown = !glyph || glyph === 'none' || glyph === 'normal' || glyph === '""' || glyph === "''";
+				fontIcon.hidden = unknown;
 			}
 		} else if (path) {
-			var url = rootPath + path;
+			const url = rootPath + path;
 			if (/\.svg$/.test(path)) {
-				var maskImage = 'url("' + url + '")';
-				$mask.css({'-webkit-mask-image': maskImage, 'mask-image': maskImage}).prop('hidden', false);
+				const maskImage = `url("${url}")`;
+				mask.style.setProperty('-webkit-mask-image', maskImage);
+				mask.style.setProperty('mask-image', maskImage);
+				mask.hidden = false;
 			} else {
-				$image.attr('src', url).prop('hidden', false);
+				image.src = url;
+				image.hidden = false;
 			}
 		} else {
-			$defaultIcon.prop('hidden', false);
+			defaultIcon.hidden = false;
 		}
 
-		$unknownIcon.prop('hidden', !unknown);
+		unknownIcon.hidden = !unknown;
 	}
 
-	$route.add($iconField).on('input', updateIconPreview);
-	$form.on('reset', function() {
-		window.setTimeout(function() {
+	if (htmlParser) {
+		htmlParser.addEventListener('change', () => {
+			if (htmlParser.checked) {
+				otherParsers.forEach(parser => {
+					parser.checked = false;
+				});
+			}
+			updateParseSettings();
+		});
+	}
+	otherParsers.forEach(parser => {
+		parser.addEventListener('change', () => {
+			if (parser.checked && htmlParser) {
+				htmlParser.checked = false;
+			}
+			updateParseSettings();
+		});
+	});
+
+	document.getElementById('page_title').addEventListener('blur', event => {
+		if (!route.value) {
+			route.value = event.currentTarget.value.toLowerCase().replace(/[^a-z\d_\s-]/gi, '').trim().replace(/\s+/g, '-');
+		}
+		updateIconPreview();
+	});
+	route.addEventListener('input', updateIconPreview);
+	iconField.addEventListener('input', updateIconPreview);
+	pageTemplate.addEventListener('change', updateTemplateStyles);
+	form.addEventListener('reset', () => {
+		window.setTimeout(() => {
 			updateParseSettings();
 			updateIconPreview();
 			updateTemplateStyles();
@@ -101,10 +126,7 @@ $(function() {
 
 	updateParseSettings();
 	updateTemplateStyles();
-	$preview.prop('hidden', false);
+	preview.hidden = false;
 	updateIconPreview();
-	$(window).one('load', updateIconPreview);
-
+	window.addEventListener('load', updateIconPreview, {once: true});
 });
-
-})(jQuery); // Avoid conflicts with other libraries

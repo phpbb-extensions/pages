@@ -1,13 +1,15 @@
-(function($) {
+document.addEventListener('DOMContentLoaded', () => {
+	'use strict';
 
-'use strict';
+	const form = document.getElementById('pages_order_links');
+	if (!form) {
+		return;
+	}
 
-$(function() {
-	var $form = $('#pages_order_links');
-	var $draft = $form.find('[name="ordered_pages"]');
-	var originalOrder = $form.find('[name="original_order"]').val();
-	var $save = $form.find('[name="save_order"]');
-	var $unsaved = $('#pages-order-unsaved');
+	const draft = form.elements.namedItem('ordered_pages');
+	const originalOrder = form.elements.namedItem('original_order').value;
+	const save = form.elements.namedItem('save_order');
+	const unsaved = document.getElementById('pages-order-unsaved');
 
 	function warnBeforeLeaving(event) {
 		event.preventDefault();
@@ -15,9 +17,9 @@ $(function() {
 	}
 
 	function updateSaveControls() {
-		var dirty = $draft.val() !== originalOrder;
-		$save.prop('disabled', !dirty);
-		$unsaved.prop('hidden', !dirty);
+		const dirty = draft.value !== originalOrder;
+		save.disabled = !dirty;
+		unsaved.hidden = !dirty;
 		if (dirty) {
 			window.addEventListener('beforeunload', warnBeforeLeaving);
 		} else {
@@ -25,39 +27,51 @@ $(function() {
 		}
 	}
 
-	$form.on('click', '.pages-order-move', function(event) {
-		var moveUp = this.name === 'move_up';
-		var callbacks = typeof phpbb !== 'undefined' && phpbb.ajaxCallbacks;
-		var moveRow = callbacks && callbacks[moveUp ? 'row_up' : 'row_down'];
-		if (typeof moveRow !== 'function') {
+	form.addEventListener('click', event => {
+		const button = event.target.closest('.pages-order-move');
+		if (!button || button.disabled) {
+			return;
+		}
+
+		const moveUp = button.name === 'move_up';
+		const row = button.closest('tr');
+		const neighbor = moveUp ? row.previousElementSibling : row.nextElementSibling;
+		if (!neighbor) {
 			return;
 		}
 
 		event.preventDefault();
-		// Use the ACP row and icon updates without making an AJAX request.
-		moveRow.call(this, {success: true});
+		const body = row.parentNode;
+		body.insertBefore(row, moveUp ? neighbor : neighbor.nextSibling);
 
-		var $rows = $form.find('tbody tr');
-		var order = $rows.map(function(index) {
-			var $row = $(this);
-			$row.find('.pages-order-position').text(index + 1);
-			$row.find('[name="move_up"]').prop('disabled', index === 0);
-			$row.find('[name="move_down"]').prop('disabled', index === $rows.length - 1);
-			return $row.attr('data-page-id');
-		}).get().join(',');
-		$draft.val(order);
+		const rows = Array.from(body.rows);
+		const order = rows.map((item, index) => {
+			const first = index === 0;
+			const last = index === rows.length - 1;
+			const up = item.querySelector('[name="move_up"]');
+			const down = item.querySelector('[name="move_down"]');
+			item.querySelector('.pages-order-position').textContent = index + 1;
+			up.disabled = first;
+			down.disabled = last;
+
+			// Refresh the ACP icons explicitly because Safari may retain the old first/last-child styles after a move.
+			up.parentElement.style.display = first ? 'none' : 'inline';
+			down.parentElement.style.display = last ? 'none' : 'inline';
+			item.querySelector('.up-disabled').style.setProperty('display', first ? 'inline' : 'none', 'important');
+			item.querySelector('.down-disabled').style.setProperty('display', last ? 'inline' : 'none', 'important');
+
+			return item.dataset.pageId;
+		});
+		draft.value = order.join(',');
 		updateSaveControls();
 
-		var $row = $(this).closest('tr');
-		var $focus = this.disabled ? $row.find(moveUp ? '[name="move_down"]' : '[name="move_up"]') : $(this);
-		$focus.trigger('focus');
+		const focus = button.disabled ? row.querySelector(moveUp ? '[name="move_down"]' : '[name="move_up"]') : button;
+		focus.focus();
 	});
 
-	$form.on('submit', function() {
+	form.addEventListener('submit', () => {
 		window.removeEventListener('beforeunload', warnBeforeLeaving);
 	});
-	$(window).on('pageshow', updateSaveControls);
+	window.addEventListener('pageshow', updateSaveControls);
 	updateSaveControls();
 });
-
-})(jQuery);
