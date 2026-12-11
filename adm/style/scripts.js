@@ -18,46 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	const unknownIcon = document.getElementById('pages-icon-unknown');
 	const pageTemplate = document.getElementById('page_template');
 	const templateStyles = document.querySelector('#page-template-styles p');
-	const iconSuggestions = document.getElementById('pages-font-awesome-icons');
-
-	async function loadIconSuggestions() {
-		const url = new URL(iconSuggestions.dataset.stylesheet, document.baseURI).href;
-		const stylesheet = Array.from(document.styleSheets).find(sheet => sheet.href === url);
-		if (!stylesheet) {
-			return;
-		}
-
-		let selectors;
-		try {
-			selectors = Array.from(stylesheet.cssRules, rule => rule.selectorText || '').join(',');
-		} catch (error) {
-			// Cross-origin stylesheets can only be read if the host allows CORS.
-			try {
-				const response = await fetch(url);
-				if (!response.ok) {
-					return;
-				}
-				selectors = await response.text();
-			} catch (error) {
-				return;
-			}
-		}
-
-		const iconSelector = /(?:^|[{},])\s*\.fa-([a-z][a-z\d-]+)::?before\s*(?=[,{]|$)/g;
-		const names = new Set();
-		let match;
-		while ((match = iconSelector.exec(selectors)) !== null) {
-			names.add(match[1]);
-		}
-
-		const options = document.createDocumentFragment();
-		Array.from(names).sort().forEach(name => {
-			const option = document.createElement('option');
-			option.value = name;
-			options.appendChild(option);
-		});
-		iconSuggestions.appendChild(options);
-	}
 
 	function updateTemplateStyles() {
 		const option = pageTemplate.options[pageTemplate.selectedIndex];
@@ -179,5 +139,4 @@ document.addEventListener('DOMContentLoaded', () => {
 	preview.hidden = false;
 	updateIconPreview();
 	window.addEventListener('load', updateIconPreview, {once: true});
-	loadIconSuggestions();
 });

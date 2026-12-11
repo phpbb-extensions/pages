@@ -29,6 +29,60 @@ fieldset .pages-editor-bbcode > dd {
 	cursor: pointer;
 }
 
+fieldset .pages-icon-field {
+	display: flow-root;
+	overflow: visible;
+}
+
+.pages-icon-picker {
+	display: inline-block;
+	position: relative;
+	max-width: 100%;
+}
+
+.pages-icon-picker input {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.pages-icon-options {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	max-height: var(--pages-icon-options-height, 16em);
+	overflow: auto;
+	background: Field;
+	color: FieldText;
+	border: 1px solid GrayText;
+}
+
+.pages-icon-options-above {
+	inset-block-start: auto;
+	inset-block-end: 100%;
+}
+
+.pages-icon-option {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.35em 0.5em;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.pages-icon-option:hover,
+.pages-icon-option[aria-selected="true"] {
+	background: Highlight;
+	color: HighlightText;
+}
+
+.pages-icon-option > .icon {
+	color: inherit;
+	flex-shrink: 0;
+}
+
 .pages-icon-image > * {
 	vertical-align: middle;
 }

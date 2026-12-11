@@ -86,9 +86,11 @@ class admin_controller_test extends pages_functional_base
 		$form = $crawler->selectButton($this->lang('ACP_PAGES_CREATE_PAGE'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
-		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
-		$suggestions = $crawler->filter('datalist#' . $crawler->filter('#page_icon_font')->attr('list'));
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
+		$icon_field = $crawler->filter('#page_icon_font[role="combobox"]');
+		$suggestions = $crawler->filter('[role="listbox"]#' . $icon_field->attr('aria-controls'));
 		self::assertSame(1, $suggestions->count());
+		self::assertSame('false', $icon_field->attr('aria-expanded'));
 		$stylesheets = $crawler->filter('head link[rel="stylesheet"]')->extract(array('href'));
 		self::assertContains($suggestions->attr('data-stylesheet'), $stylesheets);
 		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
@@ -281,7 +283,7 @@ class admin_controller_test extends pages_functional_base
 		$edit_link = $row->filter('a[href*="action=edit"]')->link();
 
 		$crawler = self::$client->click($edit_link);
-		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		self::assertSame('feed', $form['page_route']->getValue());
 		$updated_title = 'Edited legacy feed page';
