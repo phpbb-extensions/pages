@@ -153,7 +153,8 @@
 			<dl>
 				<dt><label for="page_icon_font">{{ lang('ACP_PAGES_FORM_ICON_FONT') ~ lang('COLON') }}</label><br /><span id="page_icon_font_help">{{ lang('ACP_PAGES_FORM_LINK_ICON_EXPLAIN', 'https://fontawesome.com/v4.7.0/icons/') }}</span></dt>
 				<dd>
-					<input name="page_icon_font" id="page_icon_font" type="text" size="15" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="files-o" aria-describedby="page_icon_font_help pages-icon-message" />
+					<input name="page_icon_font" id="page_icon_font" type="text" size="40" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="files-o" list="pages-font-awesome-icons" autocomplete="off" aria-describedby="page_icon_font_help pages-icon-message" />
+					<datalist id="pages-font-awesome-icons" data-stylesheet="{{ T_FONT_AWESOME_LINK|e('html') }}"></datalist>
 					<span id="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PREVIEWS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
 						<span class="pages-icon-image" aria-hidden="true">
 							<i class="icon" hidden></i>

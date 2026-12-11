@@ -87,6 +87,10 @@ class admin_controller_test extends pages_functional_base
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
 		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
+		$suggestions = $crawler->filter('datalist#' . $crawler->filter('#page_icon_font')->attr('list'));
+		self::assertSame(1, $suggestions->count());
+		$stylesheets = $crawler->filter('head link[rel="stylesheet"]')->extract(array('href'));
+		self::assertContains($suggestions->attr('data-stylesheet'), $stylesheets);
 		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
 		self::assertSame(0, $crawler->filter('input[name="page_order"]')->count());
 
