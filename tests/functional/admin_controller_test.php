@@ -99,7 +99,7 @@ class admin_controller_test extends pages_functional_base
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		$crawler = self::submit($form, array('page_route' => 'invalid "route"'));
-		self::assertGreaterThan(0, $crawler->filter('.errorbox')->count());
+		self::assertGreaterThan(0, $crawler->filter('.pages-notice-error[role=alert]')->count());
 		self::assertStringContainsString($this->lang('ACP_PAGES_FORM_TITLE') . $this->lang('COLON') . ' ' . $this->lang('ACP_PAGES_VALIDATION_REQUIRED'), $crawler->text());
 		self::assertSame('invalid "route"', $crawler->filter('#page_route')->attr('value'));
 
@@ -198,7 +198,7 @@ class admin_controller_test extends pages_functional_base
 			$form['page_links[' . $index . ']']->untick();
 		});
 		$crawler = self::submit($form, array('page_route' => 'invalid route'));
-		self::assertSame(1, $crawler->filter('.errorbox')->count());
+		self::assertSame(1, $crawler->filter('.pages-notice-error[role=alert]')->count());
 		self::assertSame('invalid route', $crawler->filter('#page_route')->attr('value'));
 		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
 

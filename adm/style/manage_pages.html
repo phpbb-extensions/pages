@@ -32,9 +32,12 @@
 	<div class="pages-acp">
 
 		{% if S_ERROR %}
-			<div class="errorbox pages-error" role="alert">
-				<h3>{{ lang('WARNING') }}</h3>
-				<p>{{ ERROR_MSG }}</p>
+			<div class="pages-notice pages-notice-error" role="alert">
+				<i class="icon fa-exclamation-circle" aria-hidden="true"></i>
+				<div>
+					<strong>{{ lang('WARNING') }}</strong>
+					<p>{{ ERROR_MSG }}</p>
+				</div>
 			</div>
 		{% endif %}
 
