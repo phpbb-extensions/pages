@@ -107,6 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Шаблон страницы',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Использовать собственный шаблон страницы',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Свои шаблоны страниц называйте <samp>pages_*.html</samp> и располагайте по пути <samp>styles/*/template</samp> ',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Под списком указаны установленные стили, поддерживающие выбранный шаблон. Посетители, чей стиль не может его загрузить, видят шаблон по умолчанию, если их стиль поддерживает его.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Файл отсутствует',

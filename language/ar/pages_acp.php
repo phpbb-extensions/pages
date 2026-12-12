@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'قالب الصفحة ',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'استخدام قالب صفحة مخصص',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'اختار شكل القالب الذي سيحتوي على محتوى صفجتك. تستطيع إضافة القالب الخاص بك إلى المجلد <samp>styles/*/template</samp> على أن يكون بإسم <samp>pages_*.html</samp> ( استبدل ال* بالإسم الذي تريده ).',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'تظهر أدناه الأنماط المثبتة التي تدعم القالب المحدد. إذا لم يدعم نمط الزائر القالب المحدد، فسيظهر له القالب الافتراضي إن كان نمطه يدعمه.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'الملف مفقود',

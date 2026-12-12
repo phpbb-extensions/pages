@@ -107,6 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Seiten Vorlage',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Eine benutzerdefinierte Seitenvorlage verwenden',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Selbsterstellte Seiten-Vorlagen mit dem Namensschema <samp>pages_*.html</samp> können in phpBBs Verzeichnisstruktur unter <samp>styles/*/template</samp> abgelegt werden.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Unter der Auswahl stehen die installierten Styles, die die gewählte Vorlage unterstützen. Besucher sehen die Standardvorlage, wenn ihr Style die gewählte Vorlage nicht unterstützt und die Standardvorlage verfügbar ist.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Datei fehlt',

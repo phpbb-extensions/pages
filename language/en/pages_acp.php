@@ -107,6 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'			=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'				=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Page template',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Use a custom page template',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Custom page templates named <samp>pages_*.html</samp> can be added to phpBB’s <samp>styles/*/template</samp> folders.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'		=> 'The installed styles that support the selected template are listed below. Visitors whose style cannot load it see the default template if their style supports it.',
 	'ACP_PAGES_TEMPLATE_MISSING'		=> 'File missing',

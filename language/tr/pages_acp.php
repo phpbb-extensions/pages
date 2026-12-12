@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sayfa şablonu',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Özel bir sayfa şablonu kullan',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> '<samp>pages_*.html</samp> adlı özel şablon temaları phpBB’nin <samp>styles/*/template</samp> dizinine eklenebilir.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Seçilen şablonu destekleyen kurulu stiller listenin altında gösterilir. Ziyaretçinin stili seçili şablonu desteklemiyorsa, stilin desteklediği varsayılan şablon kullanılır.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Dosya eksik',

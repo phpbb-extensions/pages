@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidmall',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Använd en anpassad sidmall',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Egna sidmallar med benämningen <samp>pages_*.html</samp> kan läggas till i phpBBs katalog <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Installerade stilar som stöder den valda mallen visas under listan. Besökare vars stil inte kan ladda den ser standardmallen om deras stil stöder det.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fil saknas',

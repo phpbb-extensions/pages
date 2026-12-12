@@ -107,6 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Szablon strony',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Użyj niestandardowego szablonu strony',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Niestandardowe szablony stron, których nazwy mają postać <samp>pages_*.html</samp>, można dodawać do folderów <samp>styles/*/template</samp> w phpBB.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Pod listą znajdują się zainstalowane style, które obsługują wybrany szablon. Odwiedzający, których styl nie może go załadować, zobaczą szablon domyślny, jeśli ich styl go obsługuje.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Brak pliku',

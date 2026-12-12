@@ -361,7 +361,7 @@
 .pages-link-options,
 .pages-template-styles p,
 .pages-icon-preview,
-.pages-custom-icon {
+.pages-custom-help {
 	background: var(--pages-surface-alt);
 	border: 1px solid var(--pages-border);
 	border-radius: 6px;
@@ -533,19 +533,19 @@
 	color: #7b2020;
 }
 
-.pages-custom-icon {
+.pages-custom-help {
 	margin-top: 8px;
 	padding: 8px 10px;
 }
 
-.pages-custom-icon summary {
+.pages-custom-help summary {
 	font-size: 12px;
 	font-weight: 700;
 	color: var(--pages-accent-dark);
 	cursor: pointer;
 }
 
-.pages-custom-icon p {
+.pages-custom-help p {
 	font-size: 12px;
 	margin-top: 8px;
 }
@@ -670,6 +670,24 @@
 
 .pages-list .pages-form-actions {
 	background: var(--pages-surface-alt);
+}
+
+@container (min-width: 481px) {
+	.pages-settings-fields {
+		display: grid;
+		column-gap: 15px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.pages-settings-fields > dl {
+		display: grid;
+		grid-row: span 2;
+		grid-template-rows: subgrid;
+	}
+
+	.pages-settings-fields > dl + dl {
+		margin-top: 0;
+	}
 }
 
 @container (max-width: 740px) {

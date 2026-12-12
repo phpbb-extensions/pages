@@ -108,6 +108,7 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Modèle de la page',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Utiliser un modèle de page personnalisé',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Les modèles des pages personnalisées, sont nommés <samp>pages_*.html</samp> et peuvent être ajoutés dans les répertoires <samp>./styles/*/template</samp> de phpBB.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Les styles installés compatibles avec le modèle choisi sont indiqués sous la liste. Les visiteurs dont le style ne peut pas le charger voient le modèle par défaut si leur style le prend en charge.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fichier manquant',

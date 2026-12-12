@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Pagina-template',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Een aangepaste paginasjabloon gebruiken',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Eigen pagina-templates genaamd <samp>pages_*.html</samp> kunnen toegevoegd worden aan phpBB’s <samp>styles/*/template</samp> folders.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Onder de lijst staan de geïnstalleerde stijlen die het gekozen template ondersteunen. Als de stijl van een bezoeker het gekozen template niet ondersteunt, krijgt de bezoeker het standaardtemplate te zien als dat beschikbaar is.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Bestand ontbreekt',

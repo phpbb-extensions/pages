@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> '超文本标记语言',
 	'ACP_PAGES_FORM_TEMPLATE'			=> '单页模板',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> '使用自定义页面模板',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> '定制单页模板 <samp>pages_*.html</samp> 可以加入到 phpBB 的 <samp>styles/*/template</samp> 文件夹。',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> '下方会列出支持所选模板的已安装样式。如果访客使用的样式不支持所选模板，将在该样式支持时显示默认模板。',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> '缺少文件',

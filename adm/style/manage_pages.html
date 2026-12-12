@@ -51,19 +51,17 @@
 							</a>
 						{% endif %}
 					</div>
-					<dl>
-						<dt><label for="page_title">{{ lang('ACP_PAGES_FORM_TITLE') }}</label><span id="page_title_help">{{ lang('ACP_PAGES_FORM_TITLE_EXPLAIN') }}</span></dt>
-						<dd><input type="text" id="page_title" aria-describedby="page_title_help" name="page_title" value="{{ PAGES_TITLE }}" maxlength="200" /></dd>
-					</dl>
-					<dl>
-						<dt><label for="page_description">{{ lang('ACP_PAGES_FORM_DESC') }}</label><span id="page_description_help">{{ lang('ACP_PAGES_FORM_DESC_EXPLAIN') }}</span></dt>
-						<dd><input type="text" id="page_description" aria-describedby="page_description_help" name="page_description" value="{{ PAGES_DESCRIPTION }}" maxlength="255" />
-							<label class="pages-checkbox"><input type="checkbox" class="radio" name="page_description_display"{% if S_PAGES_DESC_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_FORM_DESC_DISPLAY') }}</label></dd>
-					</dl>
-					<dl>
-						<dt><label for="page_route">{{ lang('ACP_PAGES_FORM_ROUTE') }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN') }}</span></dt>
-						<dd><input type="text" id="page_route" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
-					</dl>
+					<div class="pages-settings-fields">
+						<dl>
+							<dt><label for="page_title">{{ lang('ACP_PAGES_FORM_TITLE') }}</label><span id="page_title_help">{{ lang('ACP_PAGES_FORM_TITLE_EXPLAIN') }}</span></dt>
+							<dd><input type="text" id="page_title" aria-describedby="page_title_help" name="page_title" value="{{ PAGES_TITLE }}" maxlength="200" /></dd>
+						</dl>
+						<dl>
+							<dt><label for="page_description">{{ lang('ACP_PAGES_FORM_DESC') }}</label><span id="page_description_help">{{ lang('ACP_PAGES_FORM_DESC_EXPLAIN') }}</span></dt>
+							<dd><input type="text" id="page_description" aria-describedby="page_description_help" name="page_description" value="{{ PAGES_DESCRIPTION }}" maxlength="255" />
+								<label class="pages-checkbox"><input type="checkbox" class="radio" name="page_description_display"{% if S_PAGES_DESC_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_FORM_DESC_DISPLAY') }}</label></dd>
+						</dl>
+					</div>
 				</section>
 				<section class="pages-card pages-form-card" aria-labelledby="pages-content-title">
 					<div class="pages-card-header">
@@ -79,7 +77,7 @@
 						</div>
 						<div class="pages-editor{% if S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED %} pages-editor-bbcode{% endif %}">
 							<div id="color_palette_placeholder" class="pages-editor-palette" data-orientation="v" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true"></div>
-							<textarea id="page_content" name="page_content" rows="16" cols="60" aria-labelledby="pages-content-title" aria-describedby="pages-content-help" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
+							<textarea id="page_content" name="page_content" rows="32" cols="60" aria-labelledby="pages-content-title" aria-describedby="pages-content-help" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
 						</div>
 						<div class="pages-parser-panel">
 							<div class="pages-parser-options" role="group" aria-labelledby="pages-parser-label">
@@ -136,9 +134,9 @@
 						<h2 id="pages-appearance-title">{{ lang('ACP_PAGES_APPEARANCE_SETTINGS') }}</h2>
 					</div>
 					<dl>
-						<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') }}</label><span id="page-template-help">{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }} {{ lang('ACP_PAGES_TEMPLATE_STYLES_HELP') }}</span></dt>
+						<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') }}</label></dt>
 						<dd>
-							<select name="page_template" id="page_template" aria-describedby="page-template-help page-template-styles{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
+							<select name="page_template" id="page_template" aria-describedby="page-template-styles{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
 								{% for option in page_template_options %}
 									<option value="{{ option.VALUE|e('html') }}" data-styles="{{ option.STYLES|e('html') }}"{% if option.S_SELECTED %} selected{% endif %}{% if option.S_DISABLED %} disabled{% endif %}>{{ option.VALUE|e('html') }}{% if option.STATUS %} — {{ option.STATUS|e('html') }}{% endif %}</option>
 								{% endfor %}
@@ -149,6 +147,10 @@
 							{% if S_SAVED_TEMPLATE_UNAVAILABLE %}
 								<p id="page-template-warning" class="pages-warning">{{ lang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE') }}</p>
 							{% endif %}
+							<details class="pages-custom-help">
+								<summary>{{ lang('ACP_PAGES_CUSTOM_TEMPLATE') }}</summary>
+								<p>{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }} {{ lang('ACP_PAGES_TEMPLATE_STYLES_HELP') }}</p>
+							</details>
 						</dd>
 					</dl>
 					<dl>
@@ -164,6 +166,10 @@
 						<span class="pages-section-icon"><i class="icon fa-link fa-fw" aria-hidden="true"></i></span>
 						<h2 id="pages-link-settings-title">{{ lang('ACP_PAGES_LINK_SETTINGS') }}</h2>
 					</div>
+					<dl>
+						<dt><label for="page_route">{{ lang('ACP_PAGES_FORM_ROUTE') }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN') }}</span></dt>
+						<dd><input type="text" id="page_route" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
+					</dl>
 					<dl>
 						<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') }}</span><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
 						<dd id="page_links" class="pages-link-options" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
@@ -191,7 +197,7 @@
 									<span id="pages-icon-unknown" class="pages-icon-unknown" hidden>{{ lang('ACP_PAGES_ICON_PREVIEW_UNKNOWN') }}</span>
 								</span>
 							</div>
-							<details class="pages-custom-icon">
+							<details class="pages-custom-help">
 								<summary>{{ lang('ACP_PAGES_CUSTOM_ICON') }}</summary>
 								<p>{{ lang('ACP_PAGES_CUSTOM_ICON_FILENAME') }}</p>
 								<p>{{ lang('ACP_PAGES_CUSTOM_ICON_LOCATION') }}</p>

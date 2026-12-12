@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Šablona stránky',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Použít vlastní šablonu stránky',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Šablony pro vlastní stránku s názvem <samp>pages_*.html</samp> umístěte do složky phpBB motivů: <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Pod seznamem jsou uvedeny nainstalované styly, které podporují vybranou šablonu. Pokud styl návštěvníka vybranou šablonu nepodporuje, zobrazí se výchozí šablona, je-li pro tento styl dostupná.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Chybí soubor',

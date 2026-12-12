@@ -107,6 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidens skabelon',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Brug en brugerdefineret sideskabelon',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Tilpassede sideskabeloner ved navn <samp>pages_*.html</samp> kan tilføjes til phpBB’s <samp>styles/*/template</samp>-mapper.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Nedenfor vises de installerede stile, der understøtter den valgte skabelon. Besøgende, hvis stil ikke kan indlæse den, ser standardskabelonen, hvis deres stil understøtter den.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fil mangler',

@@ -108,6 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Predložak stranice',
+	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Upotrijebite prilagođeni predložak stranice',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Predlošci prilagođenih stranica nazvani <samp>pages_*.html</samp> mogu biti dodani u <samp>styles/*/template</samp> mape phpBBa.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Ispod popisa navedeni su instalirani stilovi koji podržavaju odabrani predložak. Ako stil posjetitelja ne podržava odabrani predložak, prikazat će se zadani predložak ako je dostupan.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Datoteka nedostaje',
