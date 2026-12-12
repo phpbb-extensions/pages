@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (name) {
 			unknown = true;
 			if (/^[a-z]+[a-z\d-]+$/.test(name)) {
-				fontIcon.className = `icon fa-${name} fa-fw`;
+				fontIcon.className = `icon fa pages-font-icon fa-${name} fa-fw`;
 				fontIcon.hidden = false;
 				const glyph = window.getComputedStyle(fontIcon, '::before').content;
 				unknown = !glyph || glyph === 'none' || glyph === 'normal' || glyph === '""' || glyph === "''";

@@ -1,3 +1,7 @@
+.icon.pages-font-icon {
+	font-family: var(--fa-style-family, "Font Awesome 6 Free"), "Font Awesome 6 Brands", FontAwesome;
+}
+
 .pages-link-icon {
 	display: inline-block;
 	position: relative;

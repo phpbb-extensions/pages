@@ -78,6 +78,10 @@ fieldset .pages-icon-field {
 	color: HighlightText;
 }
 
+.icon.pages-font-icon {
+	font-family: var(--fa-style-family, "Font Awesome 6 Free"), "Font Awesome 6 Brands", FontAwesome;
+}
+
 .pages-icon-option > .icon {
 	color: inherit;
 	flex-shrink: 0;
