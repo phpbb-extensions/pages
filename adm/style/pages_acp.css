@@ -1,11 +1,15 @@
+.pages-header,
 .pages-acp {
 	--pages-accent: #2563a6;
 	--pages-accent-dark: #174f80;
 	--pages-border: #d8e0e8;
-	--pages-muted: #586979;
+	--pages-muted: #667586;
 	--pages-surface: #ffffff;
 	--pages-surface-alt: #f5f7fa;
 	--pages-text: #24313d;
+}
+
+.pages-acp {
 	font-size: 13px;
 	line-height: 1.45;
 	color: var(--pages-text);
@@ -46,15 +50,16 @@
 }
 
 .pages-header {
-	margin-bottom: 16px;
+	margin-bottom: 12px;
+	overflow-wrap: anywhere;
 }
 
 .pages-header > div {
 	flex: 1 1 24em;
 }
 
-.pages-header h1 + p {
-	margin-top: 4px;
+.pages-header-actions .pages-button {
+	box-sizing: border-box;
 }
 
 .pages-header-subpage {
@@ -116,8 +121,22 @@
 	color: #ffffff;
 }
 
-.pages-button-primary:hover:not(:disabled):not([aria-current]) {
+.pages-button-primary:hover:where(:not(:disabled, [aria-current])) {
 	background: var(--pages-accent-dark);
+}
+
+.pages-header-actions .pages-button-primary {
+	background: linear-gradient(#1c6aa5, #105289);
+	border-color: #0c4677;
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+	min-height: 32px;
+}
+
+.pages-header-actions .pages-button-primary:hover,
+.pages-header-actions .pages-button-primary:focus-visible {
+	background: linear-gradient(#2377b5, #0e4777);
+	border-color: #083b65;
 }
 
 .pages-button-quiet {
@@ -125,6 +144,7 @@
 	border-color: transparent;
 }
 
+.pages-header :is(a, input):focus-visible,
 .pages-acp :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
 .pages-segments input:focus-visible + span {
 	outline: 2px solid var(--pages-accent);
@@ -155,12 +175,15 @@
 	display: grid;
 	align-items: start;
 	gap: 0 18px;
-	grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+	grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
 }
 
-.pages-form-card,
+.pages-form-card {
+	padding: 18px;
+}
+
 .pages-cache-card {
-	padding: 16px 18px;
+	padding: 16px;
 }
 
 .pages-card-header {
@@ -168,15 +191,15 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	margin-bottom: 14px;
-	padding-bottom: 12px;
-	gap: 10px;
+	margin-bottom: 17px;
+	padding-bottom: 13px;
+	gap: 11px;
 }
 
 .pages-section-icon {
-	background: #eaf2f9;
+	background: #e9f2fa;
 	border-radius: 6px;
-	color: #245986;
+	color: var(--pages-accent);
 	display: inline-flex;
 	justify-content: center;
 	align-items: center;
@@ -231,12 +254,14 @@
 .pages-form-card .pages-help {
 	font-size: 11px;
 	line-height: 1.35;
-	color: #667586;
+	color: var(--pages-muted);
 	display: block;
 	padding: 0;
 }
 
-.pages-acp :is(input[type="text"], select, textarea) {
+.pages-acp input[type="text"],
+.pages-acp select,
+.pages-acp textarea {
 	font-family: inherit;
 	font-size: 13px;
 	background: var(--pages-surface);
@@ -252,6 +277,20 @@
 .pages-icon-picker input {
 	width: 100%;
 	min-height: 34px;
+}
+
+.pages-acp select {
+	background-image: linear-gradient(45deg, transparent 50%, #65788a 50%), linear-gradient(135deg, #65788a 50%, transparent 50%);
+	background-repeat: no-repeat;
+	background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+	background-size: 4px 4px;
+	cursor: pointer;
+	appearance: none;
+	padding-inline-end: 27px;
+}
+
+.rtl .pages-acp select {
+	background-position: 11px 50%, 7px 50%;
 }
 
 .pages-acp input[type="checkbox"] {
@@ -342,19 +381,40 @@
 	resize: vertical;
 }
 
-.pages-bbcode-toolbar [id="format-buttons"] {
-	display: flex;
-	flex-wrap: wrap;
+.pages-bbcode-toolbar {
+	background: var(--pages-surface-alt);
+	border: 1px solid var(--pages-border);
+	border-radius: 5px;
 	margin-top: 8px;
-	gap: 4px;
+	padding: 8px;
 }
 
-.pages-bbcode-toolbar [id="format-buttons"] .button2 {
-	background: var(--pages-surface-alt);
+/* stylelint-disable selector-max-id */
+.pages-bbcode-toolbar #format-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	gap: 5px;
+}
+/* stylelint-enable selector-max-id */
+
+.pages-bbcode-toolbar [id="format-buttons"] :is(.button2, select) {
+	font-size: 11px;
+	font-weight: 600;
+	background-color: var(--pages-surface);
 	border: 1px solid #b9c5d0;
 	border-radius: 4px;
-	color: var(--pages-text);
-	min-height: 28px;
+	box-shadow: 0 1px 1px rgb(31 51 71 / 4%);
+	color: #34485a;
+	min-height: 30px;
+	margin: 0;
+}
+
+.pages-bbcode-toolbar [id="format-buttons"] :is(.button2, select):hover {
+	background-color: #edf4f9;
+	border-color: #91a8bb;
+	color: var(--pages-accent-dark);
 }
 
 .pages-parser-panel,
@@ -672,25 +732,7 @@
 	background: var(--pages-surface-alt);
 }
 
-@container (min-width: 481px) {
-	.pages-settings-fields {
-		display: grid;
-		column-gap: 15px;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.pages-settings-fields > dl {
-		display: grid;
-		grid-row: span 2;
-		grid-template-rows: subgrid;
-	}
-
-	.pages-settings-fields > dl + dl {
-		margin-top: 0;
-	}
-}
-
-@container (max-width: 740px) {
+@container (max-width: 790px) {
 	.pages-editor-grid {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -704,6 +746,12 @@
 }
 
 @media (forced-colors: active) {
+	.pages-acp select {
+		background-image: none;
+		appearance: auto;
+		padding-inline-end: 9px;
+	}
+
 	.pages-segments input:checked + span,
 	.pages-icon-option[aria-selected="true"],
 	.pages-location-nav [aria-current] {
