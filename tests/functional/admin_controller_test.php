@@ -40,8 +40,8 @@ class admin_controller_test extends pages_functional_base
 		// Assert Pages display appears
 		$this->assertContainsLang('ACP_PAGES_EMPTY', $crawler->filter('#main')->text());
 		$this->assertContainsLang('ACP_PAGES_MANAGE', $crawler->filter('#main')->text());
-		$cache_panel = $crawler->filter('#main table ~ #pages_add_page + #pages_purge_icons');
-		$this->assertContainsLang('ACP_PAGES_ICON_CACHE', $cache_panel->filter('legend')->text());
+		$cache_panel = $crawler->filter('#main #pages_purge_icons');
+		$this->assertContainsLang('ACP_PAGES_ICON_CACHE', $cache_panel->filter('h2')->text());
 	}
 
 	/**

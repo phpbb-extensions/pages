@@ -54,12 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			up.disabled = first;
 			down.disabled = last;
 
-			// Refresh the ACP icons explicitly because Safari may retain the old first/last-child styles after a move.
-			up.parentElement.style.display = first ? 'none' : 'inline';
-			down.parentElement.style.display = last ? 'none' : 'inline';
-			item.querySelector('.up-disabled').style.setProperty('display', first ? 'inline' : 'none', 'important');
-			item.querySelector('.down-disabled').style.setProperty('display', last ? 'inline' : 'none', 'important');
-
 			return item.dataset.pageId;
 		});
 		draft.value = order.join(',');

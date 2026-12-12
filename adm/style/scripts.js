@@ -41,8 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			status.querySelectorAll('[data-parse-status]').forEach(indicator => {
 				const name = indicator.dataset.parseStatus;
 				const parser = form.elements.namedItem(name);
-				const enabled = name === 'parse_html' ? html : !html && parser && parser.checked;
+				const enabled = name === 'parse_html' ? html : !html && Boolean(parser && parser.checked);
 				indicator.textContent = enabled ? status.dataset.on : status.dataset.off;
+				indicator.dataset.enabled = enabled;
 			});
 		}
 	}
