@@ -182,7 +182,7 @@ class admin_controller_test extends pages_functional_base
 		));
 		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
 		$crawler = self::request('GET', $manage_url);
-		$edit_link = $crawler->filterXPath('//tr[td/strong = "Clear page links"]')->filter('a[href*="action=edit"]')->link();
+		$edit_link = $crawler->filterXPath('//tr[td/a = "Clear page links"]')->filter('.pages-page-title')->link();
 		$crawler = self::$client->click($edit_link);
 
 		$saved_page_link = $crawler->filter('#add_edit_page a[rel="noopener"]');
@@ -223,7 +223,7 @@ class admin_controller_test extends pages_functional_base
 			$title = 'Template picker fixture';
 			$this->create_page($title, 'Page content', array('page_template' => $template));
 			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-			$edit_link = $crawler->filterXPath('//tr[td/strong = "Template picker fixture"]')->filter('a[href*="action=edit"]')->link();
+			$edit_link = $crawler->filterXPath('//tr[td/a = "Template picker fixture"]')->filter('.pages-page-title')->link();
 			$crawler = self::$client->click($edit_link);
 			self::assertSame($template, trim($crawler->filter('#page_template option[selected]')->text()));
 			$this->assertContainsLang('ACP_PAGES_TEMPLATE_ALL_STYLES', $crawler->filter('#page-template-styles')->text());
@@ -278,9 +278,9 @@ class admin_controller_test extends pages_functional_base
 		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
 		$crawler = self::request('GET', $manage_url);
 		self::assertStringContainsString($other_title, $crawler->filter('#main')->text());
-		$row = $crawler->filterXPath('//tr[td/strong = "Legacy feed page"]');
+		$row = $crawler->filterXPath('//tr[td/a = "Legacy feed page"]');
 		self::assertSame('feed', $row->filter('td')->eq(2)->text());
-		$edit_link = $row->filter('a[href*="action=edit"]')->link();
+		$edit_link = $row->filter('.pages-page-title')->link();
 
 		$crawler = self::$client->click($edit_link);
 		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
