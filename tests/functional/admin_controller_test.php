@@ -302,6 +302,91 @@ class admin_controller_test extends pages_functional_base
 	}
 
 	/**
+	* Preview uses the draft's parser settings and leaves saved pages and links intact.
+	*/
+	public function test_acp_content_preview()
+	{
+		$route = $this->create_page('Preview fixture', 'Saved content');
+		$acp = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
+		$crawler = self::request('GET', $acp . '&action=add');
+		self::assertSame('', $crawler->filter('#pages-content-preview-frame')->attr('sandbox'));
+		$tokens = array(
+			'form_token' => $crawler->filter('input[name="form_token"]')->attr('value'),
+			'creation_time' => $crawler->filter('input[name="creation_time"]')->attr('value'),
+		);
+
+		$db = $this->get_db();
+		$snapshot = static function () use ($db) {
+			$tables = array('pages', 'pages_pages_links', 'log');
+			$rows = array();
+			foreach ($tables as $table)
+			{
+				$result = $db->sql_query('SELECT * FROM ' . self::$config['table_prefix'] . $table);
+				$rows[$table] = $db->sql_fetchrowset($result);
+				$db->sql_freeresult($result);
+			}
+			return $rows;
+		};
+		$before = $snapshot();
+		$preview_url = $acp . '&action=preview';
+
+		self::request('POST', $preview_url, array('page_content' => '[b]Draft[/b]', 'parse_bbcode' => 'on') + $tokens, false);
+		$rendered = new \Symfony\Component\DomCrawler\Crawler(json_decode(self::get_content(), true)['content']);
+		self::assertSame('Draft', $rendered->filter('strong')->text());
+
+		self::request('POST', $preview_url, array('page_content' => "**Draft**\n\nhttps://example.com\n\n:)", 'parse_markdown' => 'on', 'parse_magic_url' => 'on', 'parse_smilies' => 'on') + $tokens, false);
+		$response = json_decode(self::get_content(), true);
+		self::assertStringContainsString('<strong>Draft</strong>', $response['content']);
+		self::assertStringContainsString('href="https://example.com"', $response['content']);
+		$rendered = new \Symfony\Component\DomCrawler\Crawler($response['content']);
+		self::assertContains($rendered->filter('img.smilies')->attr('src'), $response['smilies']);
+		foreach ($response['smilies'] as $smiley)
+		{
+			self::assertMatchesRegularExpression('#/images/smilies/[^/]+$#', $smiley);
+		}
+
+		self::request('POST', $preview_url, array('page_content' => '<em>Draft HTML</em>', 'parse_html' => 'on', 'parse_markdown' => 'on') + $tokens, false);
+		self::assertSame('<em>Draft HTML</em>', json_decode(self::get_content(), true)['content']);
+
+		self::request('POST', $preview_url, array('page_content' => '[b]Draft[/b]', 'form_token' => 'invalid') + $tokens, false);
+		self::assertFalse(json_decode(self::get_content(), true)['success']);
+		self::request('GET', $preview_url . '&' . http_build_query($tokens), array(), false);
+		self::assertFalse(json_decode(self::get_content(), true)['success']);
+
+		self::assertSame($before, $snapshot());
+		$crawler = self::request('GET', 'app.php/' . $route);
+		self::assertSame('Saved content', trim($crawler->filter('.content')->text()));
+
+		// Root-like settings cannot widen the asset list.
+		$config_table = self::$config['table_prefix'] . 'config';
+		$db->sql_query("UPDATE $config_table SET config_value = '.' WHERE config_name = 'smilies_path'");
+		$cache = $this->get_cache_driver();
+		$cache->destroy('config');
+		try
+		{
+			self::request('POST', $preview_url, array('page_content' => 'Draft') + $tokens, false);
+			self::assertSame(array(), json_decode(self::get_content(), true)['smilies']);
+		}
+		finally
+		{
+			$db->sql_query("UPDATE $config_table SET config_value = 'images/smilies' WHERE config_name = 'smilies_path'");
+			$cache->destroy('config');
+		}
+
+		self::request('POST', $preview_url, array('page_content' => str_repeat('x', 256 * 1024 + 1)) + $tokens, false);
+		$response = json_decode(self::get_content(), true);
+		self::assertFalse($response['success']);
+		self::assertSame($this->lang('ACP_PAGES_PREVIEW_TOO_LARGE', 256), $response['message']);
+		self::assertArrayNotHasKey('content', $response);
+
+		$this->logout();
+		self::request('POST', $preview_url, array('page_content' => 'Unauthorized draft') + $tokens, false);
+		$response = json_decode(self::get_content(), true);
+		self::assertNotSame(true, $response['success'] ?? false);
+		self::assertStringNotContainsString('Unauthorized draft', self::get_content());
+	}
+
+	/**
 	* Test Markdown parsing is limited to opted-in Pages content
 	*/
 	public function test_acp_create_markdown()

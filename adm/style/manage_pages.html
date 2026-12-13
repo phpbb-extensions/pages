@@ -7,6 +7,9 @@
 {% if S_ADD_PAGE or S_EDIT_PAGE %}
 
 	{% INCLUDEJS '@phpbb_pages/scripts.js' %}
+	{% if not S_REPLACE_PAGES_EDITOR %}
+		{% INCLUDEJS '@phpbb_pages/content_preview.js' %}
+	{% endif %}
 	{% INCLUDEJS '@phpbb_pages/icon_picker.js' %}
 
 	{# phpBB's BBCode editor reads its settings from globals. #}
@@ -72,18 +75,33 @@
 						<div class="pages-card-header">
 							<span class="pages-section-icon"><i class="icon fa-align-left fa-fw" aria-hidden="true"></i></span>
 							<h2 id="pages-content-title">{{ lang('ACP_PAGES_FORM_CONTENT') }}</h2>
+							{% if not S_REPLACE_PAGES_EDITOR %}
+								<div id="pages-content-preview-toggle" class="pages-segments pages-preview-mode" role="group" aria-labelledby="pages-content-title" hidden>
+									<button type="button" aria-controls="pages-content-editor" aria-pressed="true"><span>{{ lang('EDIT') }}</span></button>
+									<button type="button" aria-controls="pages-content-preview" aria-pressed="false"><span>{{ lang('PREVIEW') }}</span></button>
+								</div>
+							{% endif %}
 						</div>
 						{% if S_REPLACE_PAGES_EDITOR %}
 							{% EVENT phpbb_pages_acp_before_editor %}
 						{% else %}
 							<p id="pages-content-help" class="pages-help">{{ lang('ACP_PAGES_FORM_CONTENT_EXPLAIN') }}</p>
-							<div id="pages-bbcode-toolbar" class="pages-bbcode-toolbar"{% if not S_PARSE_BBCODE_CHECKED or S_PARSE_HTML_CHECKED %} hidden{% endif %}>
-								{% include 'acp_posting_buttons.html' %}
+							<div id="pages-content-editor">
+								<div id="pages-bbcode-toolbar" class="pages-bbcode-toolbar"{% if not S_PARSE_BBCODE_CHECKED or S_PARSE_HTML_CHECKED %} hidden{% endif %}>
+									{% include 'acp_posting_buttons.html' %}
+								</div>
+								<div class="pages-editor{% if S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED %} pages-editor-bbcode{% endif %}">
+									<div id="color_palette_placeholder" class="pages-editor-palette" data-orientation="v" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true"></div>
+									<textarea id="page_content" name="page_content" rows="32" cols="60" aria-labelledby="pages-content-title" aria-describedby="pages-content-help" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
+								</div>
 							</div>
-							<div class="pages-editor{% if S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED %} pages-editor-bbcode{% endif %}">
-								<div id="color_palette_placeholder" class="pages-editor-palette" data-orientation="v" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true"></div>
-								<textarea id="page_content" name="page_content" rows="32" cols="60" aria-labelledby="pages-content-title" aria-describedby="pages-content-help" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
-							</div>
+							<section id="pages-content-preview" class="pages-content-preview" aria-labelledby="pages-content-preview-title" hidden>
+								<h3 id="pages-content-preview-title">{{ lang('ACP_PAGES_PREVIEW_CONTENT') }}</h3>
+								<p>{{ lang('ACP_PAGES_PREVIEW_HELP') }}</p>
+								<p id="pages-content-preview-status" role="status" data-loading="{{ lang('ACP_PAGES_PREVIEW_LOADING')|e('html_attr') }}" data-error="{{ lang('ACP_PAGES_PREVIEW_ERROR')|e('html_attr') }}"></p>
+								<button type="button" id="pages-content-preview-retry" class="pages-button pages-button-secondary" hidden>{{ lang('ACP_PAGES_PREVIEW_RETRY') }}</button>
+								<iframe id="pages-content-preview-frame" title="{{ lang('ACP_PAGES_PREVIEW_CONTENT')|e('html_attr') }}" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+							</section>
 							<div class="pages-parser-panel">
 								<div class="pages-parser-options" role="group" aria-labelledby="pages-parser-label">
 									<label><input type="checkbox" class="radio html-off" name="parse_bbcode"{% if S_PARSE_BBCODE_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_BBCODE') }}</label>

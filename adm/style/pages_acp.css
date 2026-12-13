@@ -391,7 +391,8 @@
 	padding: 5px 9px;
 }
 
-.pages-segments input:checked + span {
+.pages-segments input:checked + span,
+.pages-preview-mode button[aria-pressed="true"] span {
 	background: var(--pages-surface);
 	border-color: #bbcddd;
 	color: var(--pages-accent-dark);
@@ -495,6 +496,49 @@
 
 .rtl .pages-bbcode-toolbar [id="format-buttons"] select {
 	background-position: 11px 12px, 7px 12px;
+}
+
+.pages-preview-mode {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-inline-start: auto;
+}
+
+.pages-preview-mode button {
+	font: inherit;
+	background: transparent;
+	border: 0;
+	border-radius: 4px;
+	padding: 0;
+	cursor: pointer;
+}
+
+.pages-content-preview {
+	border: 1px solid var(--pages-border);
+	border-radius: 5px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-height: 210px;
+	margin-top: 8px;
+	padding: 12px;
+	gap: 6px;
+}
+
+.pages-content-preview h3 {
+	margin: 0;
+}
+
+.pages-content-preview [role="status"]:empty {
+	display: none;
+}
+
+.pages-content-preview iframe {
+	background: var(--pages-surface);
+	border: 1px solid var(--pages-border);
+	border-radius: 4px;
+	flex: 1;
+	width: 100%;
+	min-height: 0;
 }
 
 .pages-parser-panel,
@@ -852,6 +896,7 @@
 	}
 
 	.pages-segments input:checked + span,
+	.pages-preview-mode button[aria-pressed="true"] span,
 	.pages-icon-option[aria-selected="true"],
 	.pages-location-nav [aria-current] {
 		outline: 1px solid Highlight;

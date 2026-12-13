@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pages content preview regression test</title>
+<script src="../../adm/style/content_preview.js" defer></script>
+
+<form action="./preview" method="post">
+	<div id="pages-content-preview-toggle" hidden>
+		<button type="button" aria-controls="pages-content-editor" aria-pressed="true">Edit</button>
+		<button type="button" aria-controls="pages-content-preview" aria-pressed="false">Preview</button>
+	</div>
+	<div id="pages-content-editor"><textarea name="page_content">Draft</textarea></div>
+	<div id="pages-content-preview" hidden>
+		<p id="pages-content-preview-status" data-loading="Loading" data-error="Failed"></p>
+		<button id="pages-content-preview-retry" type="button" hidden>Retry</button>
+		<iframe id="pages-content-preview-frame" title="Content preview" sandbox="" hidden></iframe>
+	</div>
+	<div class="pages-parser-options"></div>
+	<input type="hidden" name="creation_time" value="1">
+	<input type="hidden" name="form_token" value="fixture">
+</form>
+<output id="result">Running</output>
+
+<script>
+window.addEventListener('load', async () => {
+	const result = document.getElementById('result');
+	const frame = document.getElementById('pages-content-preview-frame');
+	const rendered = [
+		'<a href="/adm/index.php">Ordinary link</a><area href="/adm/index.php">',
+		'<svg><a xlink:href="/adm/index.php"><text>SVG link</text></a><set attributeName="href" to="/adm/index.php"/></svg>',
+		'<math href="/adm/index.php"><mtext href="/adm/index.php">Math link</mtext></math>',
+		'<div class="codebox"><p>Code <a href="#" onclick="selectCode(this); return false;">Select all</a></p><pre><code>Example</code></pre></div>',
+		'<meta http-equiv="refresh" content="0"><base href="/">',
+		'<img class="smilies" alt="Approved" src="./smilies/approved.gif" srcset="./other.gif">',
+		'<img class="smilies" alt="Duplicate" src="./smilies/approved.gif">',
+		'<img class="smilies" alt="Unlisted" src="./smilies/unlisted.gif">',
+		'<img class="smilies" alt="Redirect" src="./smilies/redirect.gif">',
+		'<img class="smilies" alt="Wrong type" src="./smilies/wrong.gif">',
+		'<img class="smilies" alt="Invalid" src="http://[">',
+	].join('');
+	const smilies = ['approved.gif', 'redirect.gif', 'wrong.gif'].map(name => './smilies/' + name);
+	const assetRequests = [];
+	const assert = (condition, message) => {
+		if (!condition) {
+			throw new Error(message);
+		}
+	};
+
+	window.fetch = async (url, options) => {
+		if (options.method === 'POST') {
+			return {ok: true, json: async () => ({success: true, content: rendered, smilies})};
+		}
+		assetRequests.push({options, pathname: url.pathname});
+		if (url.pathname.endsWith('/redirect.gif')) {
+			throw new TypeError('Redirect disallowed');
+		}
+		const type = url.pathname.endsWith('/wrong.gif') ? 'text/html' : 'image/gif';
+		return {ok: true, blob: async () => new Blob(['fixture'], {type})};
+	};
+
+	try {
+		document.querySelector('[aria-controls="pages-content-preview"]').click();
+		for (let attempt = 0; frame.hidden && attempt < 100; attempt++) {
+			await new Promise(resolve => setTimeout(resolve, 20));
+		}
+		assert(!frame.hidden && frame.getAttribute('sandbox') === '', 'Preview is missing or lost its sandbox');
+		const draft = new DOMParser().parseFromString(frame.srcdoc, 'text/html');
+		assert(draft.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes('img-src data:;'), 'Preview can request external images');
+		assert(!draft.querySelector('a[href], area[href], math[href], mtext[href], set, base, meta[http-equiv=refresh]'), 'Draft can navigate');
+		assert(!draft.querySelector('svg a').hasAttribute('xlink:href'), 'SVG link can navigate');
+		assert(draft.querySelector('a').textContent === 'Ordinary link', 'Link text was lost');
+		assert(!draft.querySelector('.codebox a') && draft.querySelector('.codebox code').textContent === 'Example', 'Code sample retained its selector or lost its content');
+
+		assert(assetRequests.length === 3, 'Unlisted or duplicate smilies were fetched');
+		for (const {options} of assetRequests) {
+			assert(options.redirect === 'error' && options.credentials === 'omit' && options.mode === 'same-origin', 'Smilie fetch is too permissive');
+		}
+		assert(draft.querySelector('[alt=Approved]').src.startsWith('data:image/gif;') && !draft.querySelector('[alt=Approved]').hasAttribute('srcset'), 'Approved smilie was not embedded');
+		for (const name of ['Unlisted', 'Redirect', 'Invalid', 'Wrong type']) {
+			assert(!draft.querySelector('[alt="' + name + '"]').getAttribute('src').startsWith('data:'), 'Unexpected embedded image: ' + name);
+		}
+		result.value = 'PASS';
+	} catch (error) {
+		result.value = 'FAIL: ' + error.message;
+	}
+});
+</script>
+</html>

@@ -17,6 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 */
 class admin_controller implements admin_interface
 {
+	private const PREVIEW_MAX_BYTES = 256 * 1024;
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -320,6 +321,69 @@ class admin_controller implements admin_interface
 			'U_VIEW_PAGE'	=> $this->helper->route('phpbb_pages_dynamic_route_' . $entity->get_id()),
 			'U_ACTION'		=> "{$this->u_action}&amp;page_id={$page_id}&amp;action=edit",
 		));
+	}
+
+	/**
+	 * Render draft page content without saving.
+	 */
+	public function preview_page()
+	{
+		$response = new \phpbb\json_response();
+		header('Cache-Control: no-store');
+		if (!check_form_key('phpbb_pages_add_edit_page', -1))
+		{
+			$response->send(array('success' => false, 'message' => $this->lang->lang('FORM_INVALID')));
+			return;
+		}
+
+		$post = \phpbb\request\request_interface::POST;
+		$content = $this->request->variable('page_content', '', true, $post);
+		if (strlen(htmlspecialchars_decode($content, ENT_QUOTES)) > self::PREVIEW_MAX_BYTES)
+		{
+			$response->send(array('success' => false, 'message' => $this->lang->lang('ACP_PAGES_PREVIEW_TOO_LARGE', self::PREVIEW_MAX_BYTES / 1024)));
+			return;
+		}
+
+		$entity = $this->container->get('phpbb.pages.entity');
+		foreach (array('bbcode', 'magic_url', 'smilies', 'markdown', 'html') as $option)
+		{
+			$enabled = $this->request->variable('parse_' . $option, false, false, $post);
+			$entity->{($enabled ? 'content_enable_' : 'content_disable_') . $option}();
+		}
+
+		$entity->set_content($content);
+		$response->send(array(
+			'success' => true,
+			'content' => $entity->get_content_for_display(),
+			'smilies' => $this->get_preview_smilies(),
+		));
+	}
+
+	/**
+	 * Return URLs for registered image files in a dedicated board directory.
+	 */
+	private function get_preview_smilies(): array
+	{
+		$config = $this->container->get('config');
+		$path = rtrim($config['smilies_path'], '/');
+		$segments = explode('/', $path);
+		if (!preg_match('#\A[\p{L}\p{N}_. -]+(?:/[\p{L}\p{N}_. -]+)*\z#u', $path) || array_intersect($segments, array('.', '..')))
+		{
+			return array();
+		}
+
+		$directory = $this->container->get('path_helper')->get_web_root_path() . implode('/', array_map('rawurlencode', $segments)) . '/';
+		$urls = array();
+		foreach ($this->container->get('text_formatter.data_access')->get_smilies() as $smiley)
+		{
+			$file = $smiley['smiley_url'];
+			if (preg_match('/\A[\p{L}\p{N}_. -]+\.(?:avif|gif|jpe?g|png|svg|webp)\z/iu', $file))
+			{
+				$urls[$directory . rawurlencode($file)] = true;
+			}
+		}
+
+		return array_keys($urls);
 	}
 
 	/**

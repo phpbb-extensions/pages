@@ -77,6 +77,10 @@ class pages_module
 				return;
 			break;
 
+			case 'preview':
+				$admin_controller->preview_page();
+				return;
+
 			case 'delete':
 				// Use a confirm box routine when deleting a page
 				if (confirm_box(true))

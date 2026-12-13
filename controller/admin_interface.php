@@ -50,6 +50,13 @@ interface admin_interface
 	public function edit_page($page_id);
 
 	/**
+	* Render draft page content without saving.
+	*
+	* @return void
+	*/
+	public function preview_page();
+
+	/**
 	* Delete a page
 	*
 	* @param int $page_id The page identifier to delete

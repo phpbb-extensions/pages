@@ -1,0 +1,197 @@
+document.addEventListener('DOMContentLoaded', () => {
+	'use strict';
+
+	const toggle = document.getElementById('pages-content-preview-toggle');
+	if (!toggle || !('srcdoc' in HTMLIFrameElement.prototype)) {
+		return;
+	}
+
+	const editButton = toggle.querySelector('[aria-controls="pages-content-editor"]');
+	const previewButton = toggle.querySelector('[aria-controls="pages-content-preview"]');
+	const form = editButton.form;
+	const textarea = form.elements.namedItem('page_content');
+	const editor = document.getElementById('pages-content-editor');
+	const preview = document.getElementById('pages-content-preview');
+	const frame = document.getElementById('pages-content-preview-frame');
+	const status = document.getElementById('pages-content-preview-status');
+	const retry = document.getElementById('pages-content-preview-retry');
+	const url = new URL(form.action);
+	url.searchParams.set('action', 'preview');
+	url.searchParams.delete('page_id');
+
+	let pending;
+	let selection;
+
+	async function loadSmiley(source, signal) {
+		try {
+			const response = await fetch(source, {
+				credentials: 'omit',
+				mode: 'same-origin',
+				redirect: 'error',
+				referrerPolicy: 'no-referrer',
+				signal,
+			});
+			if (!response.ok) {
+				return '';
+			}
+			const image = await response.blob();
+			if (image.size > 1024 * 1024 || !/^image\/(?:avif|gif|jpeg|png|svg\+xml|webp)$/i.test(image.type)) {
+				return '';
+			}
+
+			return await new Promise((resolve, reject) => {
+				const reader = new FileReader();
+				reader.onload = () => resolve(reader.result);
+				reader.onerror = () => reject(reader.error);
+				reader.readAsDataURL(image);
+			});
+		} catch (error) {
+			return '';
+		}
+	}
+
+	async function prepareContent(content, smilies, signal) {
+		// Template contents stay inert while we remove navigation and resolve images.
+		const draft = document.createElement('template');
+		draft.innerHTML = content;
+		for (const node of draft.content.querySelectorAll('.codebox a[onclick^="selectCode("], base, meta, animate, set, animateMotion, animateTransform')) {
+			node.remove();
+		}
+		for (const link of draft.content.querySelectorAll('a, area, math, math [href], math [xlink\\:href]')) {
+			link.removeAttribute('href');
+			link.removeAttribute('xlink:href');
+		}
+
+		const allowed = new Set(smilies.map(path => new URL(path, document.baseURI).href));
+		const images = new Map();
+		await Promise.all(Array.from(draft.content.querySelectorAll('img.smilies[src]'), async image => {
+			let source;
+			try {
+				source = new URL(image.getAttribute('src'), document.baseURI);
+			} catch (error) {
+				return;
+			}
+			if (source.origin !== url.origin || !allowed.has(source.href)) {
+				return;
+			}
+			if (!images.has(source.href)) {
+				images.set(source.href, loadSmiley(source, signal));
+			}
+			const embedded = await images.get(source.href);
+			if (embedded) {
+				image.removeAttribute('srcset');
+				image.setAttribute('src', embedded);
+			}
+		}));
+		return draft.innerHTML;
+	}
+
+	async function renderPreview() {
+		if (pending) {
+			pending.abort();
+		}
+
+		const request = new AbortController();
+		pending = request;
+		const body = new URLSearchParams();
+		for (const name of ['page_content', 'creation_time', 'form_token']) {
+			body.set(name, form.elements.namedItem(name).value);
+		}
+		for (const parser of form.querySelectorAll('.pages-parser-options input:checked')) {
+			body.set(parser.name, parser.value);
+		}
+
+		status.textContent = status.dataset.loading;
+		retry.hidden = true;
+		try {
+			const response = await fetch(url, {method: 'POST', body, signal: request.signal});
+			if (!response.ok) {
+				throw new Error();
+			}
+			const data = await response.json();
+			if (pending !== request) {
+				return;
+			}
+			if (!data.success || typeof data.content !== 'string') {
+				status.textContent = data.message || status.dataset.error;
+				retry.hidden = false;
+				return;
+			}
+
+			const content = await prepareContent(data.content, data.smilies, request.signal);
+			if (pending !== request) {
+				return;
+			}
+			frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8">' +
+				'<meta name="referrer" content="no-referrer">' +
+				'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+				'<meta name="viewport" content="width=device-width, initial-scale=1">' +
+				'<style>body { margin: 16px; font: 14px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; } img { max-width: 100%; } pre { overflow: auto; } .codebox { border: 1px solid #d8e0e8; border-radius: 4px; background: #f5f7fa; padding: 8px 12px; } .codebox p { margin: 0; font-weight: 600; }</style>' +
+				'</head><body>' + content + '</body></html>';
+			frame.hidden = false;
+			status.textContent = '';
+		} catch (error) {
+			if (pending === request) {
+				status.textContent = status.dataset.error;
+				retry.hidden = false;
+			}
+		} finally {
+			if (pending === request) {
+				pending = undefined;
+			}
+		}
+	}
+
+	previewButton.addEventListener('click', () => {
+		if (!preview.hidden) {
+			return;
+		}
+
+		selection = [textarea.selectionStart, textarea.selectionEnd, textarea.selectionDirection, textarea.scrollTop, textarea.scrollLeft];
+		preview.style.height = `${editor.offsetHeight}px`;
+		editor.hidden = true;
+		preview.hidden = false;
+		editButton.setAttribute('aria-pressed', 'false');
+		previewButton.setAttribute('aria-pressed', 'true');
+		renderPreview();
+	});
+
+	editButton.addEventListener('click', () => {
+		if (preview.hidden) {
+			return;
+		}
+
+		if (pending) {
+			pending.abort();
+			pending = undefined;
+		}
+		preview.hidden = true;
+		frame.hidden = true;
+		frame.removeAttribute('srcdoc');
+		editor.hidden = false;
+		editButton.setAttribute('aria-pressed', 'true');
+		previewButton.setAttribute('aria-pressed', 'false');
+		textarea.focus({preventScroll: true});
+		textarea.setSelectionRange(selection[0], selection[1], selection[2]);
+		textarea.scrollTop = selection[3];
+		textarea.scrollLeft = selection[4];
+	});
+
+	retry.addEventListener('click', renderPreview);
+	form.querySelector('.pages-parser-options').addEventListener('change', () => {
+		if (!preview.hidden) {
+			renderPreview();
+		}
+	});
+	form.addEventListener('reset', () => {
+		if (!preview.hidden) {
+			window.setTimeout(() => {
+				if (!preview.hidden) {
+					renderPreview();
+				}
+			}, 0);
+		}
+	});
+
+	toggle.hidden = false;
+});
