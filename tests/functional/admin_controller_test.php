@@ -330,16 +330,28 @@ class admin_controller_test extends pages_functional_base
 		$before = $snapshot();
 		$preview_url = $acp . '&action=preview';
 
-		self::request('POST', $preview_url, array('page_content' => '[b]Draft[/b]', 'parse_bbcode' => 'on') + $tokens, false);
-		$rendered = new \Symfony\Component\DomCrawler\Crawler(json_decode(self::get_content(), true)['content']);
-		self::assertSame('Draft', $rendered->filter('strong')->text());
-
-		self::request('POST', $preview_url, array('page_content' => "**Draft**\n\nhttps://example.com\n\n:)", 'parse_markdown' => 'on', 'parse_magic_url' => 'on', 'parse_smilies' => 'on') + $tokens, false);
-		$response = json_decode(self::get_content(), true);
-		self::assertStringContainsString('<strong>Draft</strong>', $response['content']);
-		self::assertStringContainsString('href="https://example.com"', $response['content']);
-		$rendered = new \Symfony\Component\DomCrawler\Crawler($response['content']);
-		self::assertContains($rendered->filter('img.smilies')->attr('src'), $response['smilies']);
+		$emoji = '👍🏽 👩🏽‍💻 👨‍👩‍👧‍👦';
+		$drafts = array(
+			'parse_bbcode' => '[b]' . $emoji . '[/b] :)',
+			'parse_markdown' => '**' . $emoji . "**\n\nhttps://example.com\n\n:)",
+		);
+		foreach ($drafts as $parser => $draft)
+		{
+			self::request('POST', $preview_url, array('page_content' => $draft, $parser => 'on', 'parse_magic_url' => 'on', 'parse_smilies' => 'on') + $tokens, false);
+			$response = json_decode(self::get_content(), true);
+			self::assertTrue($response['success']);
+			$rendered = new \Symfony\Component\DomCrawler\Crawler($response['content']);
+			$rendered->filter('img.emoji')->each(static function ($image) {
+				$node = $image->getNode(0);
+				$node->parentNode->replaceChild($node->ownerDocument->createTextNode($node->getAttribute('alt')), $node);
+			});
+			self::assertSame($emoji, $rendered->filter('strong')->text(), $parser);
+			self::assertContains($rendered->filter('img.smilies')->attr('src'), $response['smilies'], $parser);
+			if ($parser === 'parse_markdown')
+			{
+				self::assertStringContainsString('href="https://example.com"', $response['content']);
+			}
+		}
 		foreach ($response['smilies'] as $smiley)
 		{
 			self::assertMatchesRegularExpression('#/images/smilies/[^/]+$#', $smiley);

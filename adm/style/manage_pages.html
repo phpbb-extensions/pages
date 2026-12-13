@@ -100,7 +100,7 @@
 								<p>{{ lang('ACP_PAGES_PREVIEW_HELP') }}</p>
 								<p id="pages-content-preview-status" role="status" data-loading="{{ lang('ACP_PAGES_PREVIEW_LOADING')|e('html_attr') }}" data-error="{{ lang('ACP_PAGES_PREVIEW_ERROR')|e('html_attr') }}"></p>
 								<button type="button" id="pages-content-preview-retry" class="pages-button pages-button-secondary" hidden>{{ lang('ACP_PAGES_PREVIEW_RETRY') }}</button>
-								<iframe id="pages-content-preview-frame" title="{{ lang('ACP_PAGES_PREVIEW_CONTENT')|e('html_attr') }}" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+								<iframe id="pages-content-preview-frame" title="{{ lang('ACP_PAGES_PREVIEW_CONTENT')|e('html_attr') }}" sandbox="" referrerpolicy="no-referrer" data-media-label="{{ lang('ACP_PAGES_PREVIEW_MEDIA')|e('html_attr') }}" data-image-label="{{ lang('IMAGE')|e('html_attr') }}" hidden></iframe>
 							</section>
 							<div class="pages-parser-panel">
 								<div class="pages-parser-options" role="group" aria-labelledby="pages-parser-label">

@@ -50,11 +50,74 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	function createPlaceholder(type, label, fallback) {
+		const placeholder = document.createElement('span');
+		placeholder.className = `pages-asset-placeholder pages-${type}-placeholder`;
+		placeholder.setAttribute('role', 'img');
+		placeholder.setAttribute('aria-label', label || fallback);
+
+		const icon = document.createElement('span');
+		icon.className = 'pages-placeholder-icon';
+		icon.setAttribute('aria-hidden', 'true');
+		icon.innerHTML = type === 'image'
+			? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>'
+			: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+		placeholder.append(icon);
+
+		if (label) {
+			const text = document.createElement('span');
+			text.textContent = label;
+			placeholder.title = label;
+			placeholder.append(text);
+		}
+		return placeholder;
+	}
+
+	function copyPlaceholderSize(element, placeholder) {
+		const style = element.style || {};
+		for (const dimension of ['width', 'height']) {
+			const attr = element.getAttribute(dimension) || '';
+			if (style[dimension]) {
+				placeholder.style[dimension] = style[dimension];
+			} else if (/^\d+(?:\.\d+)?%?$/.test(attr)) {
+				placeholder.style[dimension] = attr.endsWith('%') ? attr : attr + 'px';
+			}
+		}
+		if (style.maxWidth && style.maxWidth !== 'none') {
+			placeholder.style.maxWidth = `min(100%, ${style.maxWidth})`;
+		}
+		if (style.aspectRatio) {
+			placeholder.style.aspectRatio = style.aspectRatio;
+		} else if (/^[1-9]\d*(?:\.\d+)?px$/.test(placeholder.style.width) &&
+			/^[1-9]\d*(?:\.\d+)?px$/.test(placeholder.style.height)) {
+			placeholder.style.aspectRatio = `${parseFloat(placeholder.style.width)} / ${parseFloat(placeholder.style.height)}`;
+			placeholder.style.removeProperty('height');
+		}
+	}
+
+	function replaceMedia(media) {
+		const title = (media.getAttribute('title') || '').trim();
+		const placeholder = createPlaceholder('media', title, frame.dataset.mediaLabel);
+		const parentStyle = media.parentElement && media.parentElement.style;
+		const mediaStyle = media.style || {};
+		if (mediaStyle.position === 'absolute' && parentStyle && parentStyle.position === 'relative' &&
+			(parentStyle.paddingTop || parentStyle.paddingBottom || parentStyle.aspectRatio)) {
+			// Keep the sizing of an absolutely positioned player inside a responsive wrapper.
+			placeholder.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%;';
+		} else {
+			copyPlaceholderSize(media, placeholder);
+			if (media.localName === 'audio') {
+				placeholder.classList.add('pages-audio-placeholder');
+			}
+		}
+		media.replaceWith(placeholder);
+	}
+
 	async function prepareContent(content, smilies, signal) {
 		// Template contents stay inert while we remove navigation and resolve images.
 		const draft = document.createElement('template');
 		draft.innerHTML = content;
-		for (const node of draft.content.querySelectorAll('.codebox a[onclick^="selectCode("], base, meta, animate, set, animateMotion, animateTransform')) {
+		for (const node of draft.content.querySelectorAll('.codebox a[onclick^="selectCode("], base, link, meta, animate, set, animateMotion, animateTransform')) {
 			node.remove();
 		}
 		for (const link of draft.content.querySelectorAll('a, area, math, math [href], math [xlink\\:href]')) {
@@ -62,9 +125,23 @@ document.addEventListener('DOMContentLoaded', () => {
 			link.removeAttribute('xlink:href');
 		}
 
+		for (const media of draft.content.querySelectorAll('iframe, video, audio, object, embed')) {
+			if (draft.content.contains(media)) {
+				replaceMedia(media);
+			}
+		}
+
+		// The formatter keeps the original Unicode emoji in the image's alt text.
+		for (const emoji of draft.content.querySelectorAll('img.emoji[alt]')) {
+			const text = emoji.getAttribute('alt');
+			if (text.trim()) {
+				emoji.replaceWith(document.createTextNode(text));
+			}
+		}
+
 		const allowed = new Set(smilies.map(path => new URL(path, document.baseURI).href));
 		const images = new Map();
-		await Promise.all(Array.from(draft.content.querySelectorAll('img.smilies[src]'), async image => {
+		await Promise.all(Array.from(draft.content.querySelectorAll('img[src]'), async image => {
 			let source;
 			try {
 				source = new URL(image.getAttribute('src'), document.baseURI);
@@ -83,6 +160,16 @@ document.addEventListener('DOMContentLoaded', () => {
 				image.setAttribute('src', embedded);
 			}
 		}));
+		for (const image of draft.content.querySelectorAll('img[src], img[srcset], picture img')) {
+			if (!draft.content.contains(image) || /^data:/i.test((image.getAttribute('src') || '').trim())) {
+				continue;
+			}
+			const alt = (image.getAttribute('alt') || '').trim();
+			const placeholder = createPlaceholder('image', alt, frame.dataset.imageLabel);
+			copyPlaceholderSize(image, placeholder);
+			const picture = image.closest('picture');
+			(picture || image).replaceWith(placeholder);
+		}
 		return draft.innerHTML;
 	}
 
@@ -122,12 +209,25 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (pending !== request) {
 				return;
 			}
+
+			const policy = document.createElement('meta');
+			policy.httpEquiv = 'Content-Security-Policy';
+			policy.content = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 			frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8">' +
-				'<meta name="referrer" content="no-referrer">' +
-				'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+				'<meta name="referrer" content="no-referrer">' + policy.outerHTML +
 				'<meta name="viewport" content="width=device-width, initial-scale=1">' +
-				'<style>body { margin: 16px; font: 14px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; } img { max-width: 100%; } pre { overflow: auto; } .codebox { border: 1px solid #d8e0e8; border-radius: 4px; background: #f5f7fa; padding: 8px 12px; } .codebox p { margin: 0; font-weight: 600; }</style>' +
-				'</head><body>' + content + '</body></html>';
+				'<style>' +
+				'body { margin: 16px; color: #333; font: 14px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }' +
+				'img { max-width: 100%; height: auto; } pre { overflow: auto; }' +
+				'blockquote, .codebox { margin: 0 0 1em; padding: 8px 12px; background: #f5f7fa; border: 1px solid #d8e0e8; border-radius: 4px; }' +
+				'blockquote cite, .codebox p { margin: 0; font-weight: 600; } blockquote cite { display: block; }' +
+				'table { border-collapse: collapse; } td, th { border: 1px solid #d8e0e8; padding: 4px 8px; } th { background: #f5f7fa; }' +
+				'.pages-asset-placeholder { display: inline-flex; box-sizing: border-box; max-width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; overflow: hidden; vertical-align: middle; text-align: center; background: #f5f7fa; border: 1px dashed #b9c5d0; border-radius: 4px; color: #536579; }' +
+				'.pages-placeholder-icon { width: 26px; max-width: 100%; flex-shrink: 0; } .pages-placeholder-icon svg { display: block; width: 100%; }' +
+				'.pages-image-placeholder { width: 240px; aspect-ratio: 12 / 5; }' +
+				'.pages-media-placeholder { width: 640px; aspect-ratio: 16 / 9; }' +
+				'.pages-audio-placeholder { width: 300px; aspect-ratio: 300 / 54; }' +
+				'</style></head><body>' + content + '</body></html>';
 			frame.hidden = false;
 			status.textContent = '';
 		} catch (error) {
