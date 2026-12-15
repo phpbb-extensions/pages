@@ -39,10 +39,10 @@ class litedown_test extends \phpbb_test_case
 			->willReturn('<r><STRONG>Markdown</STRONG></r>');
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$container->expects(self::once())
-			->method('get')
-			->with('phpbb.pages.text_formatter.parser')
-			->willReturn($parser);
+		$container->method('get')->willReturnMap(array(
+			array('dispatcher', 1, new \phpbb\event\dispatcher()),
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
 
 		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<r><STRONG>Markdown</STRONG></r>', $litedown->parse('**Markdown**', true, false, true));
@@ -62,13 +62,40 @@ class litedown_test extends \phpbb_test_case
 			->willReturn('<t>&amp;lt;script&amp;gt;</t>');
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$container->method('get')->willReturn($parser);
+		$container->method('get')->willReturnMap(array(
+			array('dispatcher', 1, new \phpbb\event\dispatcher()),
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
 
 		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame(
 			'<t>&amp;lt;script&amp;gt;</t>',
 			$litedown->parse('&lt;script&gt;', false, false, false, false)
 		);
+	}
+
+	public function test_parse_sets_policy_even_when_bbcode_is_disabled()
+	{
+		$dispatcher = new \phpbb\event\dispatcher();
+		$policy = null;
+		$dispatcher->addListener('core.message_parser_check_message', static function ($event) use (&$policy) {
+			$policy = array($event['mode'], $event['allow_bbcode'], $event['allow_magic_url'], $event['allow_smilies']);
+		});
+
+		$url = 'https://example.com/video';
+		$parser = $this->createMock(\phpbb\textformatter\s9e\parser::class);
+		$parser->expects(self::once())->method('parse')->with($url)->willReturnCallback(static function () use (&$policy, $url) {
+			self::assertSame(array('phpbb_pages', false, true, true), $policy);
+			return '<t>' . $url . '</t>';
+		});
+		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
+		$container->method('get')->willReturnMap(array(
+			array('dispatcher', 1, $dispatcher),
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
+
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
+		self::assertSame('<t>' . $url . '</t>', $litedown->parse($url, false, true, true));
 	}
 
 	/**

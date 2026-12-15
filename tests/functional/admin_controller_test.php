@@ -354,7 +354,7 @@ class admin_controller_test extends pages_functional_base
 		}
 		foreach ($response['smilies'] as $smiley)
 		{
-			self::assertMatchesRegularExpression('#/images/smilies/[^/]+$#', $smiley);
+			self::assertRegExp('#/images/smilies/[^/]+$#', $smiley);
 		}
 
 		self::request('POST', $preview_url, array('page_content' => '<em>Draft HTML</em>', 'parse_html' => 'on', 'parse_markdown' => 'on') + $tokens, false);
