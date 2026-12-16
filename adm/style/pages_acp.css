@@ -979,10 +979,6 @@ html .pages-acp .pages-segments > label > input[type="radio"] {
 	}
 }
 
-.icon.pages-font-icon {
-	font-family: var(--fa-style-family, "Font Awesome 6 Free"), "Font Awesome 6 Brands", FontAwesome;
-}
-
 .pages-icon-image > * {
 	vertical-align: middle;
 }

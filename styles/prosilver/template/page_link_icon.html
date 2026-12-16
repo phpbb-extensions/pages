@@ -1,5 +1,5 @@
 {%- if link.ICON_FONT -%}
-	<i class="icon fa pages-font-icon fa-{{ link.ICON_FONT }} fa-fw" aria-hidden="true"></i>
+	<i class="icon fa-{{ link.ICON_FONT }} fa-fw" aria-hidden="true"></i>
 {%- elseif not (link.ICON_PATH ends with '.gif') -%}
 	<span class="pages-link-icon" aria-hidden="true">
 		{%- if link.ICON_PATH ends with '.svg' -%}

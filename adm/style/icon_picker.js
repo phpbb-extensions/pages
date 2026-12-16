@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			option.setAttribute('aria-selected', 'false');
 
 			const icon = document.createElement('i');
-			icon.className = `icon fa pages-font-icon fa-${name} fa-fw`;
+			icon.className = `icon fa-${name} fa-fw`;
 			icon.setAttribute('aria-hidden', 'true');
 			const label = document.createElement('span');
 			label.textContent = name;
