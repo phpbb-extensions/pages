@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache delle icone dei link alle pagine',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Svuota la cache delle icone dopo aver aggiunto, rinominato, spostato o rimosso file immagine personalizzati per i link alle pagine.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Svuota la cache delle icone',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Svuota la cache delle icone',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Sei sicuro di voler cancellare questa pagina?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Impostazioni Pagina',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Accesso alla pagina',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Accesso alla pagina',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Aspetto della pagina',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Link alla pagina',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Link alla pagina',
 	'ACP_PAGES_FORM_TITLE'				=> 'Titolo Pagina',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Questo è un campo obbligatorio.',
 	'ACP_PAGES_FORM_DESC'				=> 'Descrizione Pagina',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Template pagina',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Usa un template di pagina personalizzato',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Usa un template di pagina personalizzato',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Template pagina personalizzata denominato <samp>pages_*.html</samp> può essere aggiunto alla cartella phpBB’s <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Sotto il menu sono elencati gli stili installati compatibili con il template scelto. Se lo stile del visitatore non supporta il template scelto, viene usato quello predefinito, se disponibile.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'File mancante',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Nessuno stile installato supporta il template salvato. I visitatori vedono il template predefinito se il loro stile lo supporta. La scelta salvata resta valida finché non selezioni un altro template.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Scegli un template di pagina supportato da uno stile installato.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Posizione link alla pagina',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Scegli dove verranno visualizzati i collegamenti a questa pagina. Deseleziona tutte le caselle di controllo per rimuovere tutti i collegamenti a questa pagina.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Scegli dove verranno visualizzati i collegamenti a questa pagina. Deseleziona tutte le caselle di controllo per rimuovere tutti i collegamenti a questa pagina.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Icona del link della pagina',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Inserisci il nome di un’icona di <a href="%s" target="_blank">Font Awesome</a> da usare nei link a questa pagina. Lascia vuoto il campo per usare l’immagine personalizzata corrispondente, se esiste, oppure l’icona inclusa nell’estensione Pagine.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Nessuna icona corrispondente nel foglio di stile Font Awesome caricato.',

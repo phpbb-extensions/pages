@@ -13,6 +13,7 @@
 	font-size: 13px;
 	line-height: 1.45;
 	color: var(--pages-text);
+	container-type: inline-size;
 	overflow-wrap: anywhere;
 }
 

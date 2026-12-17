@@ -73,7 +73,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache for sidelinkikoner',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Tøm ikoncachen, når du har tilføjet, omdøbt, flyttet eller fjernet brugerdefinerede billedfiler til sidelinks.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Tøm ikoncachen',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Tøm ikoncachen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Er du sikker på, at du vil slette siden?',
@@ -88,9 +88,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Indstillinger for side',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Adgang til siden',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Adgang til siden',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Sidens udseende',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Links til siden',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Links til siden',
 	'ACP_PAGES_FORM_TITLE'				=> 'Sidens titel',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Feltet er obligatorisk.',
 	'ACP_PAGES_FORM_DESC'				=> 'Sidens beskrivelse',
@@ -107,7 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidens skabelon',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Brug en brugerdefineret sideskabelon',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Brug en brugerdefineret sideskabelon',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Tilpassede sideskabeloner ved navn <samp>pages_*.html</samp> kan tilføjes til phpBB’s <samp>styles/*/template</samp>-mapper.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Nedenfor vises de installerede stile, der understøtter den valgte skabelon. Besøgende, hvis stil ikke kan indlæse den, ser standardskabelonen, hvis deres stil understøtter den.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fil mangler',
@@ -116,7 +116,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Ingen af de installerede stile understøtter den gemte skabelon. Besøgende ser standardskabelonen, hvis deres stil understøtter den. Dit valg bevares, medmindre du vælger en anden skabelon.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Vælg en sideskabelon, der understøttes af en installeret stil.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Placeringer af sidens link',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Vælg, hvor links til denne side skal vises. Ryd hvert afkrydsningsfelt for at fjerne alle links til denne side.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Vælg, hvor links til denne side skal vises. Ryd hvert afkrydsningsfelt for at fjerne alle links til denne side.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon til sidens link',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Indtast navnet på et <a href="%s" target="_blank">Font Awesome</a>-ikon til links til denne side. Lad feltet stå tomt for at bruge et matchende brugerdefineret billede, hvis det findes, eller det indbyggede Pages-ikon.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Intet matchende ikon i det indlæste Font Awesome-stilark.',

@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache de ícones dos links das páginas',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Limpe o cache de ícones após adicionar, renomear, mover ou remover arquivos de imagem personalizados para os links das páginas.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Limpar cache de ícones',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Limpar cache de ícones',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Tem certeza que deseja excluir esta página?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Configurar página',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Acesso à página',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Acesso à página',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Aparência da página',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Links para a página',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Links para a página',
 	'ACP_PAGES_FORM_TITLE'				=> 'Título da página',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Este campo é obrigatório.',
 	'ACP_PAGES_FORM_DESC'				=> 'Descrição da página',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Modelos de página',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Usar um modelo de página personalizado',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Usar um modelo de página personalizado',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Modelos de páginas personalizadas com nomes <samp>pages_*.html</samp> podem ser adicionadas à pasta phpBB’s <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Os estilos instalados compatíveis com o modelo selecionado são exibidos abaixo. Os visitantes cujo estilo não consegue carregá-lo verão o modelo padrão se seu estilo for compatível.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Arquivo ausente',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Nenhum estilo instalado é compatível com o modelo salvo. Os visitantes verão o modelo padrão se o estilo for compatível. A seleção será mantida até você escolher outro modelo.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Escolha um modelo de página compatível com um estilo instalado.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Localizações do link da página',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Escolha onde os links para esta página aparecem. Desmarque todas as caixas de seleção para remover todos os links para esta página.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Escolha onde os links para esta página aparecem. Desmarque todas as caixas de seleção para remover todos os links para esta página.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ícone do link da página',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Digite o nome de um ícone do <a href="%s" target="_blank">Font Awesome</a> para usá-lo nos links para esta página. Deixe o campo em branco para usar uma imagem personalizada correspondente, se houver, ou o ícone incluído na extensão Páginas.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Nenhum ícone correspondente na folha de estilo Font Awesome carregada.',

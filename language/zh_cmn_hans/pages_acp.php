@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> '单页链接图标缓存',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> '添加、重命名、移动或删除单页链接的自定义图片文件后，请清除图标缓存。',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> '清除图标缓存',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> '清除图标缓存',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> '您确认想要删除此单页？',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> '单页设置',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> '页面访问权限',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> '页面访问权限',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> '页面外观',
-	'ACP_PAGES_LINK_SETTINGS'		=> '页面链接',
+	'ACP_PAGES_LINK_SETTINGS'			=> '页面链接',
 	'ACP_PAGES_FORM_TITLE'				=> '单页标题',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> '必填项',
 	'ACP_PAGES_FORM_DESC'				=> '单页描述',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> '超文本标记语言',
 	'ACP_PAGES_FORM_TEMPLATE'			=> '单页模板',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> '使用自定义页面模板',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> '使用自定义页面模板',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> '定制单页模板 <samp>pages_*.html</samp> 可以加入到 phpBB 的 <samp>styles/*/template</samp> 文件夹。',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> '下方会列出支持所选模板的已安装样式。如果访客使用的样式不支持所选模板，将在该样式支持时显示默认模板。',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> '缺少文件',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> '已安装的样式均不支持已保存的模板。如果访客使用的样式支持默认模板，将显示默认模板。选择其他模板之前，已保存的选择会保留。',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> '选择已安装样式支持的页面模板。',
 	'ACP_PAGES_FORM_LINKS'				=> '单页链接位置',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> '选择此页面链接的显示位置。清除每个复选框可删除指向此页面的所有链接。',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> '选择此页面链接的显示位置。清除每个复选框可删除指向此页面的所有链接。',
 	'ACP_PAGES_FORM_ICON_FONT'			=> '单页链接图标',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> '输入要用于此单页链接的 <a href="%s" target="_blank">Font Awesome</a> 图标名称。留空时，若有匹配的自定义图片，则使用该图片；否则使用单页扩展内置的图标。',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> '加载的 Font Awesome 样式表中没有匹配的图标。',

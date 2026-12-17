@@ -73,7 +73,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Pamięć podręczna ikon odnośników do stron',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Wyczyść pamięć podręczną ikon po dodaniu, zmianie nazwy, przeniesieniu lub usunięciu plików niestandardowych obrazów używanych w odnośnikach do stron.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Wyczyść pamięć podręczną ikon',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Wyczyść pamięć podręczną ikon',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Czy na pewno chcesz usunąć tę stronę?',
@@ -88,9 +88,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Ustawienia strony',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Dostęp do strony',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Dostęp do strony',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Wygląd strony',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Linki do strony',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Linki do strony',
 	'ACP_PAGES_FORM_TITLE'				=> 'Tytuł strony',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'To pole jest wymagane.',
 	'ACP_PAGES_FORM_DESC'				=> 'Opis strony',
@@ -107,7 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Szablon strony',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Użyj niestandardowego szablonu strony',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Użyj niestandardowego szablonu strony',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Niestandardowe szablony stron, których nazwy mają postać <samp>pages_*.html</samp>, można dodawać do folderów <samp>styles/*/template</samp> w phpBB.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Pod listą znajdują się zainstalowane style, które obsługują wybrany szablon. Odwiedzający, których styl nie może go załadować, zobaczą szablon domyślny, jeśli ich styl go obsługuje.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Brak pliku',
@@ -116,7 +116,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Żaden zainstalowany styl nie obsługuje zapisanego szablonu. Odwiedzający zobaczą szablon domyślny, jeśli ich styl go obsługuje. Zapisany wybór pozostanie bez zmian, dopóki nie wybierzesz innego szablonu.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Wybierz szablon strony obsługiwany przez zainstalowany styl.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokalizacja linku do strony',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Wybierz miejsca wyświetlania linków do tej strony. Odznacz wszystkie pola, aby usunąć wszystkie linki do tej strony.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Wybierz miejsca wyświetlania linków do tej strony. Odznacz wszystkie pola, aby usunąć wszystkie linki do tej strony.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odnośnika do strony',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Wprowadź nazwę ikony z zestawu <a href="%s" target="_blank">Font Awesome</a>, aby użyć jej w odnośnikach do tej strony. Pozostaw pole puste, aby użyć pasującego obrazu niestandardowego, jeśli istnieje, lub wbudowanej ikony rozszerzenia Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Brak pasującej ikony w załadowanym arkuszu stylów Font Awesome.',

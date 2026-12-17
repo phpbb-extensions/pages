@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache för sidlänkarnas ikoner',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Töm ikoncachen när du har lagt till, bytt namn på, flyttat eller tagit bort anpassade bildfiler för sidlänkar.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Töm ikoncachen',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Töm ikoncachen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Är du säker på att du vill radera denna sida?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Sidinställningar',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Åtkomst till sidan',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Åtkomst till sidan',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Sidans utseende',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Länkar till sidan',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Länkar till sidan',
 	'ACP_PAGES_FORM_TITLE'				=> 'Sidans rubrik',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Detta är ett obligatoriskt fält.',
 	'ACP_PAGES_FORM_DESC'				=> 'Sidans beskrivning',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sidmall',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Använd en anpassad sidmall',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Använd en anpassad sidmall',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Egna sidmallar med benämningen <samp>pages_*.html</samp> kan läggas till i phpBBs katalog <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Installerade stilar som stöder den valda mallen visas under listan. Besökare vars stil inte kan ladda den ser standardmallen om deras stil stöder det.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fil saknas',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Ingen installerad stil stöder den sparade mallen. Besökare ser standardmallen om deras stil stöder den. Ditt val sparas tills du väljer en annan mall.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Välj en sidmall som stöds av en installerad stil.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Sidlänkens placering',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Välj var länkar till den här sidan ska visas. Avmarkera alla kryssrutor för att ta bort alla länkar till den här sidan.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Välj var länkar till den här sidan ska visas. Avmarkera alla kryssrutor för att ta bort alla länkar till den här sidan.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikon för sidlänk',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Ange namnet på en ikon från <a href="%s" target="_blank">Font Awesome</a> för länkar till den här sidan. Lämna fältet tomt för att använda en matchande anpassad bild om den finns, annars används den inbyggda ikonen i Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Ingen matchande ikon i den laddade Font Awesome-formatmallen.',

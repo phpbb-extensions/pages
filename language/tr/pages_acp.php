@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Sayfa bağlantısı simge önbelleği',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Sayfa bağlantıları için özel görsel dosyaları ekledikten, yeniden adlandırdıktan, taşıdıktan veya kaldırdıktan sonra simge önbelleğini temizleyin.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Simge önbelleğini temizle',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Simge önbelleğini temizle',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Bu sayfayı silmek istediğinize emin misiniz?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Sayfa ayarları',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Sayfaya erişim',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Sayfaya erişim',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Sayfa görünümü',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Sayfa bağlantıları',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Sayfa bağlantıları',
 	'ACP_PAGES_FORM_TITLE'				=> 'Sayfa başlığı',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Bu gerekli bir alandır.',
 	'ACP_PAGES_FORM_DESC'				=> 'Sayfa açıklaması',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Sayfa şablonu',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Özel bir sayfa şablonu kullan',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Özel bir sayfa şablonu kullan',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> '<samp>pages_*.html</samp> adlı özel şablon temaları phpBB’nin <samp>styles/*/template</samp> dizinine eklenebilir.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Seçilen şablonu destekleyen kurulu stiller listenin altında gösterilir. Ziyaretçinin stili seçili şablonu desteklemiyorsa, stilin desteklediği varsayılan şablon kullanılır.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Dosya eksik',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Kurulu stillerin hiçbiri kaydedilen şablonu desteklemiyor. Ziyaretçiler, stilleri destekliyorsa varsayılan şablonu görür. Başka bir şablon seçene kadar kaydedilen seçim korunur.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Yüklü bir stil tarafından desteklenen bir sayfa şablonu seçin.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Sayfa bağlantı yerleri',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Bu sayfaya olan bağlantıların nerede görüneceğini seçin. Bu sayfaya olan tüm bağlantıları kaldırmak için tüm onay kutularını temizleyin.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Bu sayfaya olan bağlantıların nerede görüneceğini seçin. Bu sayfaya olan tüm bağlantıları kaldırmak için tüm onay kutularını temizleyin.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Sayfa link simgesi',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Bu sayfanın bağlantılarında kullanmak için bir <a href="%s" target="_blank">Font Awesome</a> simgesinin adını girin. Eşleşen bir özel görsel varsa onu, yoksa Sayfalar eklentisinin yerleşik simgesini kullanmak için alanı boş bırakın.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Yüklenen Font Awesome stil sayfasında eşleşen simge yok.',

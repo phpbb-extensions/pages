@@ -73,7 +73,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache für Symbole von Seitenlinks',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Leeren Sie den Symbolcache, nachdem Sie benutzerdefinierte Bilddateien für Seitenlinks hinzugefügt, umbenannt, verschoben oder entfernt haben.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Symbolcache leeren',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Symbolcache leeren',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Sind Sie sicher, dass Sie diese Seite löschen wollen?',
@@ -88,9 +88,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Seiten Einstellungen',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Seitenzugriff',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Seitenzugriff',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Seitendarstellung',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Seitenlinks',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Seitenlinks',
 	'ACP_PAGES_FORM_TITLE'				=> 'Seitentitel',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Dies ist ein erforderliches Feld.',
 	'ACP_PAGES_FORM_DESC'				=> 'Seiten Beschreibung',
@@ -107,7 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Seiten Vorlage',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Eine benutzerdefinierte Seitenvorlage verwenden',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Eine benutzerdefinierte Seitenvorlage verwenden',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Selbsterstellte Seiten-Vorlagen mit dem Namensschema <samp>pages_*.html</samp> können in phpBBs Verzeichnisstruktur unter <samp>styles/*/template</samp> abgelegt werden.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Unter der Auswahl stehen die installierten Styles, die die gewählte Vorlage unterstützen. Besucher sehen die Standardvorlage, wenn ihr Style die gewählte Vorlage nicht unterstützt und die Standardvorlage verfügbar ist.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Datei fehlt',
@@ -116,7 +116,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Kein installierter Style unterstützt die gespeicherte Vorlage. Besucher sehen die Standardvorlage, sofern ihr Style sie unterstützt. Ihre Auswahl bleibt gespeichert, bis Sie eine andere Vorlage wählen.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Wählen Sie eine Seitenvorlage, die ein installierter Style unterstützt.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Seiten Link Orte',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Wählen Sie aus, wo Links zu dieser Seite angezeigt werden. Deaktivieren Sie alle Kontrollkästchen, um alle Links zu dieser Seite zu entfernen.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Wählen Sie aus, wo Links zu dieser Seite angezeigt werden. Deaktivieren Sie alle Kontrollkästchen, um alle Links zu dieser Seite zu entfernen.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Symbol für Seitenlink',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Geben Sie den Namen eines Symbols aus <a href="%s" target="_blank">Font Awesome</a> ein, um es für Links zu dieser Seite zu verwenden. Lassen Sie das Feld leer, um ein passendes benutzerdefiniertes Bild zu verwenden, falls es vorhanden ist. Andernfalls wird das mitgelieferte Pages-Symbol angezeigt.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Kein passendes Symbol im geladenen Font Awesome-Stylesheet.',

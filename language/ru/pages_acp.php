@@ -73,7 +73,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Кеш значков ссылок на страницы',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Очистите кеш значков после добавления, переименования, перемещения или удаления файлов пользовательских изображений для ссылок на страницы.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Очистить кеш значков',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Очистить кеш значков',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Вы действительно хотите удалить страницу?',
@@ -88,9 +88,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Настройки страницы',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Доступ к странице',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Доступ к странице',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Оформление страницы',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Ссылки на страницу',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Ссылки на страницу',
 	'ACP_PAGES_FORM_TITLE'				=> 'Имя страницы',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Это обязательное поле.',
 	'ACP_PAGES_FORM_DESC'				=> 'Описание страницы',
@@ -107,7 +107,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Шаблон страницы',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Использовать собственный шаблон страницы',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Использовать собственный шаблон страницы',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Свои шаблоны страниц называйте <samp>pages_*.html</samp> и располагайте по пути <samp>styles/*/template</samp> ',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Под списком указаны установленные стили, поддерживающие выбранный шаблон. Посетители, чей стиль не может его загрузить, видят шаблон по умолчанию, если их стиль поддерживает его.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Файл отсутствует',
@@ -116,7 +116,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Ни один установленный стиль не поддерживает сохранённый шаблон. Посетители увидят шаблон по умолчанию, если их стиль его поддерживает. Сохранённый выбор не изменится, пока вы не выберете другой шаблон.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Выберите шаблон страницы, поддерживаемый установленным стилем.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Размещение ссылки на страницу',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Выберите, где будут появляться ссылки на эту страницу. Снимите все флажки, чтобы удалить все ссылки на эту страницу.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Выберите, где будут появляться ссылки на эту страницу. Снимите все флажки, чтобы удалить все ссылки на эту страницу.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Значок ссылки страницы',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Введите имя значка из набора <a href="%s" target="_blank">Font Awesome</a>, чтобы использовать его в ссылках на эту страницу. Оставьте поле пустым, чтобы использовать подходящее пользовательское изображение, если оно есть, или встроенный значок расширения «Страницы».',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'В загруженной таблице стилей Font Awesome нет соответствующего значка.',

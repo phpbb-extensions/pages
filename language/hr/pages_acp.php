@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Predmemorija ikona poveznica na stranice',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Isprazni predmemoriju ikona nakon dodavanja, preimenovanja, premještanja ili uklanjanja prilagođenih slikovnih datoteka za poveznice na stranice.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Isprazni predmemoriju ikona',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Isprazni predmemoriju ikona',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Jesi li siguran/na da želiš izbrisati stranicu?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Postavke stranice',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Pristup stranici',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Pristup stranici',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Izgled stranice',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Poveznice na stranicu',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Poveznice na stranicu',
 	'ACP_PAGES_FORM_TITLE'				=> 'Naslov stranice',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Polje je obvezno.',
 	'ACP_PAGES_FORM_DESC'				=> 'Opis stranice',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Predložak stranice',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Upotrijebi prilagođeni predložak stranice',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Upotrijebi prilagođeni predložak stranice',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Predlošci prilagođenih stranica nazvani <samp>pages_*.html</samp> mogu biti dodani u <samp>styles/*/template</samp> mape phpBBa.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Ispod popisa navedeni su instalirani stilovi koji podržavaju odabrani predložak. Ako stil posjetitelja ne podržava odabrani predložak, prikazat će se zadani predložak ako je dostupan.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Datoteka nedostaje',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Nijedan instalirani stil ne podržava spremljeni predložak. Posjetitelji vide zadani predložak ako ga njihov stil podržava. Spremljeni odabir ostaje dok ne odabereš drugi predložak.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Odaberi predložak stranice koji podržava instalirani stil.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Lokacije linkova stranice',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Odaberi gdje se prikazuju poveznice na ovu stranicu. Poništi sve odabire za uklanjanje svih poveznica.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Odaberi gdje se prikazuju poveznice na ovu stranicu. Poništi sve odabire za uklanjanje svih poveznica.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona poveznice stranice',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Unesi naziv ikone iz zbirke <a href="%s" target="_blank">Font Awesome</a> za poveznice na ovu stranicu. Ostavi polje prazno za korištenje odgovarajuće prilagođene slike ako postoji ili ugrađene ikone proširenja Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Nema odgovarajuće ikone u učitanoj tablici stilova Font Awesome.',

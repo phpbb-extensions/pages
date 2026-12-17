@@ -35,6 +35,9 @@ class admin_controller_test extends \phpbb_database_test_case
 	/** @var \phpbb\log\log|\PHPUnit\Framework\MockObject\MockObject */
 	protected $log;
 
+	/** @var \phpbb\language\language */
+	protected $lang;
+
 	/** @var \phpbb\pages\routing\route_cache|\PHPUnit\Framework\MockObject\MockObject */
 	protected $route_cache;
 
@@ -167,10 +170,10 @@ class admin_controller_test extends \phpbb_database_test_case
 
 		$loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$loader->set_extension_manager($extension_manager);
-		$lang = new \phpbb\language\language($loader);
-		$lang->set_default_language('en');
-		$lang->set_user_language('en');
-		$lang->add_lang('pages_acp', 'phpbb/pages');
+		$this->lang = new \phpbb\language\language($loader);
+		$this->lang->set_default_language('en');
+		$this->lang->set_user_language('en');
+		$this->lang->add_lang('pages_acp', 'phpbb/pages');
 
 		$helper = $this->getMockBuilder(\phpbb\controller\helper::class)
 			->disableOriginalConstructor()
@@ -187,7 +190,7 @@ class admin_controller_test extends \phpbb_database_test_case
 			$cache,
 			$this->route_cache,
 			$helper,
-			$lang,
+			$this->lang,
 			$this->log,
 			$this->page_operator,
 			$this->request,
@@ -271,7 +274,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$this->variables = array('location_id' => 1, 'ordered_pages' => '2,1', 'original_order' => '1,2');
 		$this->post['save_order'] = true;
 		$this->log->expects(self::once())->method('add')->with(
-			'admin', 2, '127.0.0.1', 'ACP_PAGES_LINK_ORDER_LOG', self::isType('int'), array('Nav Bar Before Links')
+			'admin', 2, '127.0.0.1', 'ACP_PAGES_LINK_ORDER_LOG', self::isType('int'), array($this->lang->lang('NAV_BAR_LINKS_BEFORE'))
 		);
 		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page link order saved.|back:adm.php?i=pages&amp;action=order_links&amp;location_id=1');
 

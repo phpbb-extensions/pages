@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Mezipaměť ikon odkazů stránek',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Po přidání, přejmenování, přesunutí nebo odstranění vlastních obrázků pro odkazy stránek vymažte mezipaměť ikon.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Vymazat mezipaměť ikon',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Vymazat mezipaměť ikon',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Opravdu chcete tuto stránku smazat?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Nastavení stránky',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Přístup ke stránce',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Přístup ke stránce',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Vzhled stránky',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Odkazy na stránku',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Odkazy na stránku',
 	'ACP_PAGES_FORM_TITLE'				=> 'Název stránky',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Toto pole je povinné.',
 	'ACP_PAGES_FORM_DESC'				=> 'Popis stránky',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Šablona stránky',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Použít vlastní šablonu stránky',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Použít vlastní šablonu stránky',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Šablony pro vlastní stránku s názvem <samp>pages_*.html</samp> umístěte do složky phpBB motivů: <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Pod seznamem jsou uvedeny nainstalované styly, které podporují vybranou šablonu. Pokud styl návštěvníka vybranou šablonu nepodporuje, zobrazí se výchozí šablona, je-li pro tento styl dostupná.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Chybí soubor',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Uloženou šablonu nepodporuje žádný nainstalovaný styl. Návštěvníci uvidí výchozí šablonu, pokud ji jejich styl podporuje. Uložená volba zůstane zachována, dokud nevyberete jinou šablonu.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Vyberte šablonu stránky podporovanou nainstalovaným stylem.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Umístění odkazů na stránku',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Vyberte, kde se zobrazí odkazy na tuto stránku. Chcete-li odstranit všechny odkazy na tuto stránku, zrušte zaškrtnutí všech políček.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Vyberte, kde se zobrazí odkazy na tuto stránku. Chcete-li odstranit všechny odkazy na tuto stránku, zrušte zaškrtnutí všech políček.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odkazu stránky',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Zadejte název ikony z knihovny <a href="%s" target="_blank">Font Awesome</a>, která se použije u odkazů na tuto stránku. Pokud pole necháte prázdné, použije se odpovídající vlastní obrázek, pokud existuje, jinak výchozí ikona rozšíření Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Žádná odpovídající ikona v načtené šabloně stylů Font Awesome.',

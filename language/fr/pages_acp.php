@@ -74,7 +74,7 @@ $lang = array_merge($lang, [
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache des icônes de liens de pages',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Purgez le cache des icônes après avoir ajouté, renommé, déplacé ou supprimé des fichiers image personnalisés pour les liens de pages.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Purger le cache des icônes',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Purger le cache des icônes',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Êtes-vous sûr de vouloir supprimer cette page ?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, [
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Paramètres de la page',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Accès à la page',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Accès à la page',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Apparence de la page',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Liens vers la page',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Liens vers la page',
 	'ACP_PAGES_FORM_TITLE'				=> 'Titre de la page',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Ce champ est obligatoire.',
 	'ACP_PAGES_FORM_DESC'				=> 'Description de la page',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Modèle de la page',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Utiliser un modèle de page personnalisé',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Utiliser un modèle de page personnalisé',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Les modèles des pages personnalisées, sont nommés <samp>pages_*.html</samp> et peuvent être ajoutés dans les répertoires <samp>./styles/*/template</samp> de phpBB.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Les styles installés compatibles avec le modèle choisi sont indiqués sous la liste. Les visiteurs dont le style ne peut pas le charger voient le modèle par défaut si leur style le prend en charge.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Fichier manquant',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Aucun style installé ne prend en charge le modèle enregistré. Les visiteurs voient le modèle par défaut si leur style le prend en charge. Le choix enregistré est conservé tant que vous ne sélectionnez pas un autre modèle.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Choisissez un modèle de page pris en charge par un style installé.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Emplacements du lien de la page',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Choisissez où les liens vers cette page apparaissent. Décochez toutes les cases pour supprimer tous les liens vers cette page.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Choisissez où les liens vers cette page apparaissent. Décochez toutes les cases pour supprimer tous les liens vers cette page.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Icône du lien de la page',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Saisissez le nom d’une icône <a href="%s" target="_blank">Font Awesome</a> à utiliser pour les liens vers cette page. Laissez ce champ vide pour utiliser l’image personnalisée correspondante, si elle existe, ou l’icône fournie avec l’extension Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Aucune icône correspondante dans la feuille de style Font Awesome chargée.',

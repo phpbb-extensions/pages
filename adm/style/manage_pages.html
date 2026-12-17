@@ -189,14 +189,6 @@
 							<span class="pages-section-icon"><i class="icon fa-link fa-fw" aria-hidden="true"></i></span>
 							<h2 id="pages-link-settings-title">{{ lang('ACP_PAGES_LINK_SETTINGS') }}</h2>
 						</div>
-						<dl>
-							<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') }}</span><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
-							<dd id="page_links" class="pages-link-options" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
-								{% for option in page_link_options %}
-									<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
-								{% endfor %}
-							</dd>
-						</dl>
 						<dl class="pages-icon-field">
 							<dt><label for="page_icon_font" id="page_icon_font_label">{{ lang('ACP_PAGES_FORM_ICON_FONT') }}</label><span id="page_icon_font_help">{{ lang('ACP_PAGES_FORM_LINK_ICON_EXPLAIN', 'https://fontawesome.com/v4.7.0/icons/') }}</span></dt>
 							<dd>
@@ -222,6 +214,14 @@
 									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_LOCATION') }}</p>
 									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_REFRESH', lang('ACP_PAGES_ICON_CACHE_PURGE'), lang('ACP_PAGES_MANAGE')) }}</p>
 								</details>
+							</dd>
+						</dl>
+						<dl>
+							<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') }}</span><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
+							<dd id="page_links" class="pages-link-options" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
+								{% for option in page_link_options %}
+									<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
+								{% endfor %}
 							</dd>
 						</dl>
 					</section>

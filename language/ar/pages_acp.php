@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'ذاكرة التخزين المؤقت لأيقونات روابط الصفحات',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'امسح ذاكرة التخزين المؤقت للأيقونات بعد إضافة ملفات صور مخصصة لروابط الصفحات أو إعادة تسميتها أو نقلها أو إزالتها.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'مسح ذاكرة التخزين المؤقت للأيقونات',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'مسح ذاكرة التخزين المؤقت للأيقونات',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'متأكد أنك تريد حذف هذه الصفحة ؟',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'الإعدادات',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'الوصول إلى الصفحة',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'الوصول إلى الصفحة',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'مظهر الصفحة',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'روابط الصفحة',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'روابط الصفحة',
 	'ACP_PAGES_FORM_TITLE'				=> 'عنوان الصفحة ',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'يجب تعبئة هذا الحقل.',
 	'ACP_PAGES_FORM_DESC'				=> 'وصف الصفحة ',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'قالب الصفحة ',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'استخدام قالب صفحة مخصص',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'استخدام قالب صفحة مخصص',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'اختار شكل القالب الذي سيحتوي على محتوى صفجتك. تستطيع إضافة القالب الخاص بك إلى المجلد <samp>styles/*/template</samp> على أن يكون بإسم <samp>pages_*.html</samp> ( استبدل ال* بالإسم الذي تريده ).',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'تظهر أدناه الأنماط المثبتة التي تدعم القالب المحدد. إذا لم يدعم نمط الزائر القالب المحدد، فسيظهر له القالب الافتراضي إن كان نمطه يدعمه.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'الملف مفقود',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'لا يدعم أي نمط مثبت القالب المحفوظ. يرى الزوار القالب الافتراضي إذا كان نمطهم يدعمه. يظل اختيارك محفوظًا ما لم تختر قالبًا آخر.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'اختر قالب صفحة مدعومًا بنمط مثبت.',
 	'ACP_PAGES_FORM_LINKS'				=> 'أماكن ظهور الصفحة ',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'اختر مكان ظهور الروابط لهذه الصفحة. قم بإلغاء تحديد كل مربع اختيار لإزالة جميع الروابط إلى هذه الصفحة.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'اختر مكان ظهور الروابط لهذه الصفحة. قم بإلغاء تحديد كل مربع اختيار لإزالة جميع الروابط إلى هذه الصفحة.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'أيقونة رابط الصفحة',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'أدخل اسم أيقونة من <a href="%s" target="_blank">Font Awesome</a> لاستخدامها في روابط هذه الصفحة. اترك الحقل فارغًا لاستخدام صورة مخصصة مطابقة إن وُجدت، أو أيقونة إضافة الصفحات المدمجة إن لم توجد.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'لا يوجد رمز مطابق في ورقة أنماط Font Awesome المحملة.',

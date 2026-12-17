@@ -74,7 +74,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Cache voor pictogrammen van paginalinks',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Leeg de pictogramcache nadat je aangepaste afbeeldingsbestanden voor paginalinks hebt toegevoegd, hernoemd, verplaatst of verwijderd.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Pictogramcache legen',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Pictogramcache legen',
 
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Weet je zeker dat je deze pagina wilt verwijderen?',
@@ -89,9 +89,9 @@ $lang = array_merge($lang, array(
 
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Pagina-instellingen',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Toegang tot de pagina',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Toegang tot de pagina',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Uiterlijk van de pagina',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Links naar de pagina',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Links naar de pagina',
 	'ACP_PAGES_FORM_TITLE'				=> 'Paginatitel',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Dit is een vereist veld.',
 	'ACP_PAGES_FORM_DESC'				=> 'Paginabeschrijving',
@@ -108,7 +108,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Pagina-template',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Een aangepaste paginasjabloon gebruiken',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Een aangepaste paginasjabloon gebruiken',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Eigen pagina-templates genaamd <samp>pages_*.html</samp> kunnen toegevoegd worden aan phpBB’s <samp>styles/*/template</samp> folders.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Onder de lijst staan de geïnstalleerde stijlen die het gekozen template ondersteunen. Als de stijl van een bezoeker het gekozen template niet ondersteunt, krijgt de bezoeker het standaardtemplate te zien als dat beschikbaar is.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Bestand ontbreekt',
@@ -117,7 +117,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Geen enkele geïnstalleerde stijl ondersteunt het opgeslagen template. Bezoekers zien het standaardtemplate als hun stijl het ondersteunt. Je keuze blijft opgeslagen totdat je een ander template kiest.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Kies een pagina-template dat door een geïnstalleerde stijl wordt ondersteund.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Paginalink-locaties',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Kies waar links naar deze pagina verschijnen. Schakel alle selectievakjes uit om alle links naar deze pagina te verwijderen.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Kies waar links naar deze pagina verschijnen. Schakel alle selectievakjes uit om alle links naar deze pagina te verwijderen.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Pictogram voor paginalink',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Voer de naam van een <a href="%s" target="_blank">Font Awesome</a>-pictogram in voor links naar deze pagina. Laat het veld leeg om een passende aangepaste afbeelding te gebruiken als die bestaat, of anders het ingebouwde pictogram van Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Geen overeenkomend pictogram in het geladen Font Awesome-stijlblad.',

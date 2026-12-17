@@ -72,7 +72,7 @@ $lang = array_merge($lang, array(
 	// Page link icon cache
 	'ACP_PAGES_ICON_CACHE'				=> 'Vyrovnávacia pamäť ikon odkazov na stránky',
 	'ACP_PAGES_ICON_CACHE_EXPLAIN'		=> 'Po pridaní, premenovaní, presunutí alebo odstránení súborov vlastných obrázkov pre odkazy na stránky vymažte vyrovnávaciu pamäť ikon.',
-	'ACP_PAGES_ICON_CACHE_PURGE'			=> 'Vymazať vyrovnávaciu pamäť ikon',
+	'ACP_PAGES_ICON_CACHE_PURGE'		=> 'Vymazať vyrovnávaciu pamäť ikon',
 	// Messages shown to user
 	'ACP_PAGES_DELETE_CONFIRM'			=> 'Naozaj chcete túto stránku zmazať?',
 	'ACP_PAGES_DELETE_SUCCESS'			=> 'Stránka bola úspešne odstránená.',
@@ -85,9 +85,9 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_VALIDATION_INVALID_CHARACTERS' => 'Vstupné údaje obsahujú nepovolené znaky.',
 	// Add/edit page
 	'ACP_PAGES_SETTINGS'				=> 'Nastavenie stránky',
-	'ACP_PAGES_ACCESS_SETTINGS'		=> 'Prístup k stránke',
+	'ACP_PAGES_ACCESS_SETTINGS'			=> 'Prístup k stránke',
 	'ACP_PAGES_APPEARANCE_SETTINGS'		=> 'Vzhľad stránky',
-	'ACP_PAGES_LINK_SETTINGS'		=> 'Odkazy na stránku',
+	'ACP_PAGES_LINK_SETTINGS'			=> 'Odkazy na stránku',
 	'ACP_PAGES_FORM_TITLE'				=> 'Názov stránky',
 	'ACP_PAGES_FORM_TITLE_EXPLAIN'		=> 'Toto pole je povinné.',
 	'ACP_PAGES_FORM_DESC'				=> 'Popis stránky',
@@ -104,7 +104,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_STATUS_MARKDOWN'	=> 'Markdown',
 	'ACP_PAGES_STATUS_HTML'	=> 'HTML',
 	'ACP_PAGES_FORM_TEMPLATE'			=> 'Šablóna stránky',
-	'ACP_PAGES_CUSTOM_TEMPLATE'		=> 'Použiť vlastnú šablónu stránky',
+	'ACP_PAGES_CUSTOM_TEMPLATE'			=> 'Použiť vlastnú šablónu stránky',
 	'ACP_PAGES_FORM_TEMPLATE_EXPLAIN'	=> 'Šablóny pre vlastnú stránku s názvom <samp>pages_*.html</samp> umiesnite do zložky phpBB motivov: <samp>styles/*/template</samp>.',
 	'ACP_PAGES_TEMPLATE_STYLES_HELP'	=> 'Pod zoznamom sú uvedené nainštalované štýly, ktoré podporujú vybranú šablónu. Ak štýl návštevníka vybranú šablónu nepodporuje, zobrazí sa predvolená šablóna, ak je pre daný štýl dostupná.',
 	'ACP_PAGES_TEMPLATE_MISSING'	=> 'Chýba súbor',
@@ -113,7 +113,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE'	=> 'Uloženú šablónu nepodporuje žiadny nainštalovaný štýl. Návštevníci uvidia predvolenú šablónu, ak ju ich štýl podporuje. Uložený výber sa zachová, kým nevyberiete inú šablónu.',
 	'ACP_PAGES_TEMPLATE_UNAVAILABLE'	=> 'Vyberte šablónu stránky podporovanú nainštalovaným štýlom.',
 	'ACP_PAGES_FORM_LINKS'				=> 'Umiestnenie odkazov na stránku',
-	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'	=> 'Vyberte, kde sa zobrazia odkazy na túto stránku. Ak chcete odstrániť všetky odkazy na túto stránku, zrušte začiarknutie všetkých políčok.',
+	'ACP_PAGES_FORM_LINK_LOCATIONS_HELP'=> 'Vyberte, kde sa zobrazia odkazy na túto stránku. Ak chcete odstrániť všetky odkazy na túto stránku, zrušte začiarknutie všetkých políčok.',
 	'ACP_PAGES_FORM_ICON_FONT'			=> 'Ikona odkazu stránky',
 	'ACP_PAGES_FORM_LINK_ICON_EXPLAIN'	=> 'Zadajte názov ikony zo sady <a href="%s" target="_blank">Font Awesome</a>, ktorá sa použije pri odkazoch na túto stránku. Ak pole necháte prázdne, použije sa zodpovedajúci vlastný obrázok, ak existuje, inak predvolená ikona rozšírenia Pages.',
 	'ACP_PAGES_ICON_PREVIEW_UNKNOWN'	=> 'Žiadna zodpovedajúca ikona v načítanej šablóne so štýlmi Font Awesome.',
