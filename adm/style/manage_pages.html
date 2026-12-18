@@ -58,17 +58,17 @@
 							{% endif %}
 						</div>
 						<dl>
-							<dt><label for="page_title">{{ lang('ACP_PAGES_FORM_TITLE') }}</label><span id="page_title_help">{{ lang('ACP_PAGES_FORM_TITLE_EXPLAIN') }}</span></dt>
-							<dd><input type="text" id="page_title" aria-describedby="page_title_help" name="page_title" value="{{ PAGES_TITLE }}" maxlength="200" /></dd>
+							<dt><label for="page_title">{{ lang('ACP_PAGES_REQUIRED_LABEL', lang('ACP_PAGES_FORM_TITLE')) }}</label></dt>
+							<dd><input type="text" id="page_title" aria-required="true" name="page_title" value="{{ PAGES_TITLE }}" maxlength="200" /></dd>
+						</dl>
+						<dl>
+							<dt><label for="page_route">{{ lang('ACP_PAGES_REQUIRED_LABEL', lang('ACP_PAGES_FORM_ROUTE')) }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN', PAGES_ROUTE_URL|e('html'), (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_URL_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</span></dt>
+							<dd><input type="text" id="page_route" aria-required="true" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
 						</dl>
 						<dl>
 							<dt><label for="page_description">{{ lang('ACP_PAGES_FORM_DESC') }}</label><span id="page_description_help">{{ lang('ACP_PAGES_FORM_DESC_EXPLAIN') }}</span></dt>
 							<dd><input type="text" id="page_description" aria-describedby="page_description_help" name="page_description" value="{{ PAGES_DESCRIPTION }}" maxlength="255" />
 								<label class="pages-checkbox"><input type="checkbox" class="radio" name="page_description_display"{% if S_PAGES_DESC_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_FORM_DESC_DISPLAY') }}</label></dd>
-						</dl>
-						<dl>
-							<dt><label for="page_route">{{ lang('ACP_PAGES_FORM_ROUTE') }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN', PAGES_ROUTE_URL|e('html'), (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_URL_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</span></dt>
-							<dd><input type="text" id="page_route" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
 						</dl>
 					</section>
 					<section class="pages-card pages-form-card" aria-labelledby="pages-content-title">
