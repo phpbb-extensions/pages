@@ -70,13 +70,21 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		parent::setUp();
 
-		global $config, $phpbb_container, $phpbb_dispatcher, $phpbb_extension_manager, $phpbb_root_path, $phpEx;
+		global $config, $phpbb_container, $phpbb_dispatcher, $phpbb_extension_manager, $phpbb_root_path, $phpEx, $user;
 
 		admin_test_state::reset();
 		json_response_test_double::reset();
 
 		$this->db = $this->new_dbal();
-		$config = new \phpbb\config\config(array());
+		$config = new \phpbb\config\config(array(
+			'force_server_vars' => true,
+			'server_protocol' => 'https://',
+			'server_name' => 'board.example.com',
+			'server_port' => 443,
+			'cookie_secure' => true,
+			'script_path' => '/forum/',
+			'enable_mod_rewrite' => false,
+		));
 		$phpbb_dispatcher = new \phpbb_mock_event_dispatcher();
 		$cache = new \phpbb_mock_cache();
 		$text_formatter_utils = new \phpbb\textformatter\s9e\utils();
@@ -145,7 +153,12 @@ class admin_controller_test extends \phpbb_database_test_case
 			->disableOriginalConstructor()
 			->getMock();
 		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
-		$container->method('get')->willReturnCallback(function ($service) use ($entity_factory, $pagination) {
+		$container->method('get')->willReturnCallback(function ($service) use ($config, $entity_factory, $pagination) {
+			if ($service === 'config')
+			{
+				return $config;
+			}
+
 			return $service === 'pagination' ? $pagination : $entity_factory();
 		});
 
@@ -222,6 +235,8 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertTrue($this->assigned_vars['S_ADD_PAGE']);
 		self::assertFalse($this->assigned_vars['S_ERROR']);
 		self::assertSame('', $this->assigned_vars['PAGES_TITLE']);
+		self::assertSame('https://board.example.com/forum/app.php/', $this->assigned_vars['PAGES_ROUTE_URL']);
+		self::assertSame('', $this->assigned_vars['PAGES_ROUTE']);
 		self::assertCount(2, $this->blocks['page_template_options']);
 		self::assertSame('Pages & child style, prosilver', $this->assigned_vars['PAGE_TEMPLATE_STYLES']);
 		self::assertCount(2, $this->blocks['page_link_options']);
@@ -353,14 +368,32 @@ class admin_controller_test extends \phpbb_database_test_case
 
 	public function test_edit_page_initial_form_loads_links_and_parse_options()
 	{
+		global $config;
+		$config['enable_mod_rewrite'] = true;
+
 		$this->controller->edit_page(1);
 
 		self::assertTrue($this->assigned_vars['S_EDIT_PAGE']);
 		self::assertSame('title_1', $this->assigned_vars['PAGES_TITLE']);
+		self::assertSame('https://board.example.com/forum/', $this->assigned_vars['PAGES_ROUTE_URL']);
+		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->assigned_vars['U_VIEW_PAGE']);
 		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
 		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
 		self::assertSame(0, $this->assigned_vars['S_PARSE_BBCODE_CHECKED']);
+	}
+
+	public function test_edit_page_examples_keep_saved_route_after_failed_submit()
+	{
+		admin_test_state::$valid_form = false;
+		$this->post['submit'] = true;
+		$this->variables = $this->valid_page_data('unsaved-route', 'Updated page');
+
+		$this->controller->edit_page(1);
+
+		self::assertTrue($this->assigned_vars['S_ERROR']);
+		self::assertSame('unsaved-route', $this->assigned_vars['PAGES_ROUTE']);
+		self::assertSame('page_1', $this->assigned_vars['PAGES_SAVED_ROUTE']);
 	}
 
 	public function test_page_link_options_load_stored_links_when_no_selection_was_submitted()
@@ -390,6 +423,8 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertStringContainsString('The submitted form was invalid', $this->assigned_vars['ERROR_MSG']);
 		self::assertStringContainsString('Page title: Required field missing', $this->assigned_vars['ERROR_MSG']);
 		self::assertStringContainsString('Page URL route: The input contained illegal characters.', $this->assigned_vars['ERROR_MSG']);
+		self::assertSame('invalid route', $this->assigned_vars['PAGES_ROUTE']);
+		self::assertSame('', $this->assigned_vars['PAGES_SAVED_ROUTE']);
 		self::assertStringContainsString('Page template: The input contained illegal characters.', $this->assigned_vars['ERROR_MSG']);
 	}
 

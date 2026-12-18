@@ -67,7 +67,7 @@
 								<label class="pages-checkbox"><input type="checkbox" class="radio" name="page_description_display"{% if S_PAGES_DESC_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_FORM_DESC_DISPLAY') }}</label></dd>
 						</dl>
 						<dl>
-							<dt><label for="page_route">{{ lang('ACP_PAGES_FORM_ROUTE') }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN') }}</span></dt>
+							<dt><label for="page_route">{{ lang('ACP_PAGES_FORM_ROUTE') }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN', PAGES_ROUTE_URL|e('html'), (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_URL_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</span></dt>
 							<dd><input type="text" id="page_route" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
 						</dl>
 					</section>
@@ -210,7 +210,7 @@
 								</div>
 								<details class="pages-custom-help">
 									<summary>{{ lang('ACP_PAGES_CUSTOM_ICON') }}</summary>
-									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_FILENAME') }}</p>
+									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_FILENAME', (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_ICON_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</p>
 									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_LOCATION') }}</p>
 									<p>{{ lang('ACP_PAGES_CUSTOM_ICON_REFRESH', lang('ACP_PAGES_ICON_CACHE_PURGE'), lang('ACP_PAGES_MANAGE')) }}</p>
 								</details>

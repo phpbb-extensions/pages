@@ -401,6 +401,7 @@ class admin_controller implements admin_interface
 
 		// Is the form submitted
 		$submit = $this->request->is_set_post('submit');
+		$saved_route = $entity->get_route();
 		$saved_template = $entity->get_template();
 		$installed_styles = $this->page_operator->get_installed_styles();
 		$style_count = count($installed_styles);
@@ -585,6 +586,8 @@ class admin_controller implements admin_interface
 		$bbcode_help = $this->helper->route('phpbb_help_bbcode_controller');
 		$bbcode_enabled = $entity->content_bbcode_enabled();
 		$smilies_enabled = $entity->content_smilies_enabled();
+		$config = $this->container->get('config');
+		$route_url = generate_board_url() . '/' . (empty($config['enable_mod_rewrite']) ? 'app.' . $this->php_ext . '/' : '');
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
@@ -594,7 +597,9 @@ class admin_controller implements admin_interface
 			'PAGE_TEMPLATE_STYLES' => $template_styles[$entity->get_template()] ?? '',
 
 			'PAGES_TITLE'		=> $submit ? $data['page_title'] : $entity->get_title(),
-			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $entity->get_route(),
+			'PAGES_ROUTE'		=> $submit ? $data['page_route'] : $saved_route,
+			'PAGES_ROUTE_URL'	=> $route_url,
+			'PAGES_SAVED_ROUTE'	=> $saved_route,
 			'PAGES_CONTENT'		=> $submit ? $data['page_content'] : $entity->get_content_for_edit(),
 			'PAGES_DESCRIPTION'	=> $submit ? $data['page_description'] : $entity->get_description(),
 			'PAGES_ICON_FONT'	=> $submit ? $data['page_icon_font'] : $entity->get_icon_font(),
