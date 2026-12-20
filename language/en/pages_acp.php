@@ -139,7 +139,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_AUDIENCE_HELP'			=> 'Choose who can access the page when it is published.',
 	'ACP_PAGES_AUDIENCE_EVERYONE'		=> 'Everyone',
 	'ACP_PAGES_AUDIENCE_MEMBERS'		=> 'Members only',
-	'ACP_PAGES_FORM_VIEW_PAGE'			=> 'Page link',
 	'ACP_PAGES_BROWSER_TITLE'			=> 'Browser title',
 	'ACP_PAGES_TITLE_ORDER_HELP'		=> 'Choose the title format shown in browser tabs.',
 	'ACP_PAGES_TITLE_ORDER_PAGE_FIRST'	=> 'Page Title - Site Name',
