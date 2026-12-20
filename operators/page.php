@@ -474,26 +474,26 @@ class page implements page_interface
 			$this->db->sql_query($sql);
 		}
 
-		$sql_ary = array();
-		foreach ($added as $link_id)
+		if ($added)
 		{
-			$sql = 'SELECT MAX(link_order) AS last_position
+			$sql = 'SELECT page_link_id, MAX(link_order) AS last_position
 				FROM ' . $this->pages_pages_links_table . '
-				WHERE page_link_id = ' . (int) $link_id;
+				WHERE ' . $this->db->sql_in_set('page_link_id', $added) . '
+				GROUP BY page_link_id';
 			$result = $this->db->sql_query($sql);
-			$last_position = (int) $this->db->sql_fetchfield('last_position', false, $result);
+			$last_positions = array_column($this->db->sql_fetchrowset($result), 'last_position', 'page_link_id');
 			$this->db->sql_freeresult($result);
 
-			$sql_ary[] = array(
-				'page_id'		=> (int) $page_id,
-				'page_link_id'	=> $link_id,
-				'link_order'	=> $last_position + 1,
-			);
-		}
+			$sql_ary = array();
+			foreach ($added as $link_id)
+			{
+				$sql_ary[] = array(
+					'page_id'		=> (int) $page_id,
+					'page_link_id'	=> $link_id,
+					'link_order'	=> (int) ($last_positions[$link_id] ?? 0) + 1,
+				);
+			}
 
-		if (count($sql_ary))
-		{
-			// Insert the new page link data for this page
 			$this->db->sql_multi_insert($this->pages_pages_links_table, $sql_ary);
 		}
 		$this->db->sql_transaction('commit');
