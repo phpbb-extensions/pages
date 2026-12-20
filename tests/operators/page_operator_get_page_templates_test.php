@@ -51,6 +51,9 @@ class page_operator_get_page_templates_test extends page_operator_base
 		self::assertEquals($expected, $templates);
 	}
 
+	/**
+	* Verify that styles inherit supported templates from their parents.
+	*/
 	public function test_template_styles_include_inheritance()
 	{
 		$supported = $this->get_page_operator()->get_page_template_styles();

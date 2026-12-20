@@ -122,6 +122,11 @@ class main_controller implements main_interface
 		}
 	}
 
+	/**
+	 * Return a generic HTTP 500 response, with a plain-text fallback if error rendering fails.
+	 *
+	 * @return Response
+	 */
 	private function render_error_page(): Response
 	{
 		try

@@ -163,6 +163,9 @@ class page_main_controller_test extends \phpbb_database_test_case
 		self::assertEquals($page_content, $response->getContent());
 	}
 
+	/**
+	* Verify that an available custom template renders the page.
+	*/
 	public function test_display_uses_available_custom_template()
 	{
 		$db = $this->new_dbal();
@@ -177,6 +180,11 @@ class page_main_controller_test extends \phpbb_database_test_case
 		self::assertSame('pages_custom.html', $response->getContent());
 	}
 
+	/**
+	* Provide the empty result and exception cases for a missing template source.
+	*
+	* @return array
+	*/
 	public static function missing_template_lookup_data()
 	{
 		return array(
@@ -214,6 +222,9 @@ class page_main_controller_test extends \phpbb_database_test_case
 		self::assertSame('pages_default.html', $response->getContent());
 	}
 
+	/**
+	* Verify that the plain-text error response omits loader details when error rendering also fails.
+	*/
 	public function test_display_hides_loader_details_when_both_page_and_error_templates_are_missing()
 	{
 		$this->user->data['is_registered'] = true;

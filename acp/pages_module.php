@@ -82,7 +82,7 @@ class pages_module
 				return;
 
 			case 'delete':
-				// Use a confirm box routine when deleting a page
+				// Use a confirm-box routine when deleting a page
 				if (confirm_box(true))
 				{
 					// Delete page on confirmation from the user

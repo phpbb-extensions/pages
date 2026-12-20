@@ -12,6 +12,9 @@ namespace phpbb\pages\tests\operators;
 
 class page_operator_get_page_icon_test extends \phpbb_test_case
 {
+	/**
+	* Verify icon directory and file format precedence, inheritance, and cache refresh.
+	*/
 	public function test_icon_resolution_and_cache_refresh()
 	{
 		$root = tempnam(sys_get_temp_dir(), 'pages-icons-');

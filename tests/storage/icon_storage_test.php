@@ -19,6 +19,9 @@ class icon_storage_test extends \phpbb_test_case
 	private $filesystem;
 	private $storage;
 
+	/**
+	* Create a temporary board root for icon storage tests.
+	*/
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -31,17 +34,26 @@ class icon_storage_test extends \phpbb_test_case
 		$this->storage = new icon_storage($this->root . '/');
 	}
 
+	/**
+	* Remove the temporary board root after each test.
+	*/
 	protected function tearDown(): void
 	{
 		$this->filesystem->remove($this->root);
 		parent::tearDown();
 	}
 
+	/**
+	* Verify that scanning succeeds with an empty result if the icon directory is absent.
+	*/
 	public function test_scan_returns_no_icons_when_the_root_is_missing()
 	{
 		self::assertSame(array(), $this->storage->get_icons());
 	}
 
+	/**
+	* Verify that a file at the target path is reported as a directory creation failure.
+	*/
 	public function test_directory_creation_reports_the_path_of_a_blocking_file()
 	{
 		$blocked_directory = $this->root . '/images/pages/all';
@@ -60,6 +72,9 @@ class icon_storage_test extends \phpbb_test_case
 		}
 	}
 
+	/**
+	* Verify that directory creation rejects a symlink without writing to its target.
+	*/
 	public function test_directory_creation_rejects_a_symlink()
 	{
 		$directory = $this->root . '/images/pages';

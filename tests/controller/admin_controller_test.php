@@ -243,6 +243,11 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame(1, admin_test_state::$custom_bbcodes_displayed);
 	}
 
+	/**
+	* Provide request and validation cases for the link order draft.
+	*
+	* @return array
+	*/
 	public static function order_draft_data()
 	{
 		return array(
@@ -284,6 +289,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertEquals(array(1, 2), array_column($this->page_operator->get_page_links(array(), 1), 'page_id'));
 	}
 
+	/**
+	* Verify that saving a link order updates and logs the selected location.
+	*/
 	public function test_order_save_persists_and_logs_the_selected_location()
 	{
 		$this->variables = array('location_id' => 1, 'ordered_pages' => '2,1', 'original_order' => '1,2');
@@ -303,6 +311,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		}
 	}
 
+	/**
+	* Verify that the ACP reports a stale order when links change after form validation.
+	*/
 	public function test_order_save_reports_a_change_after_validation()
 	{
 		$this->variables = array('location_id' => 1, 'ordered_pages' => '2,1', 'original_order' => '1,2');
@@ -317,6 +328,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		$this->controller->order_links();
 	}
 
+	/**
+	* Verify that submitting an empty template selection preserves the saved template if its file is missing.
+	*/
 	public function test_edit_preserves_missing_template_when_submitted_value_is_empty()
 	{
 		$this->db->sql_query("UPDATE phpbb_pages SET page_template = 'pages_missing_fixture.html' WHERE page_id = 1");
@@ -339,6 +353,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		}
 	}
 
+	/**
+	* Verify that the ACP passes board-relative icon paths and their supported styles to the editor.
+	*/
 	public function test_add_page_previews_board_relative_icon_paths()
 	{
 		$operator = $this->createMock(\phpbb\pages\operators\page_interface::class);
@@ -383,6 +400,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame(0, $this->assigned_vars['S_PARSE_BBCODE_CHECKED']);
 	}
 
+	/**
+	* Verify that URL examples keep the saved route after a failed edit.
+	*/
 	public function test_edit_page_examples_keep_saved_route_after_failed_submit()
 	{
 		admin_test_state::$valid_form = false;
@@ -396,6 +416,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('page_1', $this->assigned_vars['PAGES_SAVED_ROUTE']);
 	}
 
+	/**
+	* Verify that an initial edit loads the saved link locations.
+	*/
 	public function test_page_link_options_load_stored_links_when_no_selection_was_submitted()
 	{
 		$method = new \ReflectionMethod(admin_controller::class, 'create_page_link_options');
@@ -440,6 +463,9 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 	}
 
+	/**
+	* Verify that a new page cannot be saved with a template unavailable in every installed style.
+	*/
 	public function test_add_page_rejects_unavailable_template()
 	{
 		$this->post['submit'] = true;

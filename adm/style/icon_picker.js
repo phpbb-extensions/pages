@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	let active = -1;
 	let preferredHeight = 0;
 
+	/**
+	 * Read and sort the icon names exposed by the active Font Awesome stylesheet.
+	 *
+	 * @returns {Promise<string[]>} Available icon names, or an empty list if the stylesheet cannot be read
+	 */
 	async function loadIconNames() {
 		const url = new URL(list.dataset.stylesheet, document.baseURI).href;
 		const stylesheet = Array.from(document.styleSheets).find(sheet => sheet.href === url);
@@ -41,6 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		return Array.from(found).sort();
 	}
 
+	/**
+	 * Hide suggestions and clear the active option.
+	 */
 	function close() {
 		list.hidden = true;
 		field.setAttribute('aria-expanded', 'false');
@@ -48,6 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		active = -1;
 	}
 
+	/**
+	 * Place suggestions above or below the field and constrain their height to the viewport.
+	 */
 	function positionList() {
 		if (list.hidden) {
 			return;
@@ -64,6 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		list.style.setProperty('--pages-icon-options-height', `${Math.max(0, Math.min(preferredHeight, available))}px`);
 	}
 
+	/**
+	 * Measure the natural suggestion list height, then fit it to the viewport.
+	 */
 	function fitList() {
 		if (!list.hidden) {
 			list.style.removeProperty('--pages-icon-options-height');
@@ -72,6 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	/**
+	 * Filter available icons by the current field value and display matching suggestions.
+	 */
 	function showMatches() {
 		const query = field.value.trim().toLowerCase().replace(/^fa-/, '');
 		const matches = names.filter(name => name.includes(query));
@@ -106,6 +123,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		field.setAttribute('aria-expanded', 'true');
 	}
 
+	/**
+	 * Apply the selected icon and notify the preview of the field change.
+	 *
+	 * @param {HTMLElement} option Selected icon suggestion
+	 */
 	function choose(option) {
 		field.value = option.textContent;
 		field.dispatchEvent(new Event('input', {bubbles: true}));

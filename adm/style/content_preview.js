@@ -22,6 +22,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	let pending;
 	let selection;
 
+	/**
+	 * Load an approved smiley as a data URL for the preview.
+	 *
+	 * @param {URL} source Smiley URL
+	 * @param {AbortSignal} signal Signal for the current preview
+	 * @returns {Promise<string>} Data URL, or an empty string if the image cannot be embedded
+	 */
 	async function loadSmiley(source, signal) {
 		try {
 			const response = await fetch(source, {
@@ -50,6 +57,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	/**
+	 * Create a labeled preview placeholder for an image or embedded media.
+	 *
+	 * @param {string} type Placeholder kind
+	 * @param {string} label Image alt text or media title
+	 * @param {string} fallback Accessible label when no label was supplied
+	 * @returns {HTMLSpanElement}
+	 */
 	function createPlaceholder(type, label, fallback) {
 		const placeholder = document.createElement('span');
 		placeholder.className = `pages-asset-placeholder pages-${type}-placeholder`;
@@ -73,6 +88,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		return placeholder;
 	}
 
+	/**
+	 * Preserve the original asset dimensions and aspect ratio on its placeholder.
+	 *
+	 * @param {Element} element Original image or media element
+	 * @param {HTMLSpanElement} placeholder Preview placeholder
+	 */
 	function copyPlaceholderSize(element, placeholder) {
 		const style = element.style || {};
 		for (const dimension of ['width', 'height']) {
@@ -95,6 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	/**
+	 * Replace a media embed with a placeholder that fits its layout.
+	 *
+	 * @param {Element} media Embedded media element
+	 */
 	function replaceMedia(media) {
 		const title = (media.getAttribute('title') || '').trim();
 		const placeholder = createPlaceholder('media', title, frame.dataset.mediaLabel);
@@ -113,6 +139,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		media.replaceWith(placeholder);
 	}
 
+	/**
+	 * Prepare rendered draft HTML for the preview iframe.
+	 *
+	 * @param {string} content Rendered draft HTML
+	 * @param {string[]} smilies Board-relative paths of approved smileys
+	 * @param {AbortSignal} signal Signal for the current preview
+	 * @returns {Promise<string>} HTML with navigation removed and unsupported assets replaced
+	 */
 	async function prepareContent(content, smilies, signal) {
 		// Template contents stay inert while we remove navigation and resolve images.
 		const draft = document.createElement('template');
@@ -173,6 +207,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		return draft.innerHTML;
 	}
 
+	/**
+	 * Request and display the current draft, canceling any previous preview request.
+	 *
+	 * @returns {Promise<void>}
+	 */
 	async function renderPreview() {
 		if (pending) {
 			pending.abort();

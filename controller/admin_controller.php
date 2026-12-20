@@ -406,6 +406,13 @@ class admin_controller implements admin_interface
 		$installed_styles = $this->page_operator->get_installed_styles();
 		$style_count = count($installed_styles);
 		$all_styles = $this->lang->lang('ACP_PAGES_TEMPLATE_ALL_STYLES');
+
+		/**
+		 * Format the supported style names for display in the ACP.
+		 *
+		 * @param string[] $styles Supported style names
+		 * @return string
+		 */
 		$format_styles = static function (array $styles) use ($style_count, $all_styles) {
 			return $styles && count($styles) === $style_count ? $all_styles : implode(', ', $styles);
 		};

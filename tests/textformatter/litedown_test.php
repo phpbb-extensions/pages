@@ -74,6 +74,9 @@ class litedown_test extends \phpbb_test_case
 		);
 	}
 
+	/**
+	* Verify that the Markdown parser applies the configured parsing policy with BBCode disabled.
+	*/
 	public function test_parse_sets_policy_even_when_bbcode_is_disabled()
 	{
 		$dispatcher = new \phpbb\event\dispatcher();

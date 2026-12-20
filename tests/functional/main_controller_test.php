@@ -15,6 +15,9 @@ namespace phpbb\pages\tests\functional;
 */
 class main_controller_test extends pages_functional_base
 {
+	/**
+	* Verify style-specific template fallback and logging of loader details without exposing them to visitors.
+	*/
 	public function test_template_fallback_is_per_style_and_loader_errors_are_private()
 	{
 		global $phpbb_root_path;
@@ -94,6 +97,9 @@ class main_controller_test extends pages_functional_base
 		}
 	}
 
+	/**
+	* Verify that the public page and navigation use the custom template and icon assets.
+	*/
 	public function test_custom_icon_and_style_template_assets()
 	{
 		global $phpbb_root_path;

@@ -218,6 +218,12 @@ class page implements page_interface
 		return $this->find_page_icon($name, $this->get_page_icon_directories($this->user->style));
 	}
 
+	/**
+	 * Build the icon search path for a style, including inherited and shared directories.
+	 *
+	 * @param array $style Style path and inheritance data
+	 * @return string[] Board-relative directories in lookup order
+	 */
 	private function get_page_icon_directories(array $style)
 	{
 		$styles = array($style['style_path']);
@@ -227,18 +233,25 @@ class page implements page_interface
 		}
 
 		$directories = array();
-		foreach (array_merge($styles, array('all')) as $style)
+		foreach (array_merge($styles, array('all')) as $style_path)
 		{
-			$directories[] = icon_storage::DIRECTORY . '/' . $style;
+			$directories[] = icon_storage::DIRECTORY . '/' . $style_path;
 		}
-		foreach ($styles as $style)
+		foreach ($styles as $style_path)
 		{
-			$directories[] = 'styles/' . $style . '/theme/images';
+			$directories[] = 'styles/' . $style_path . '/theme/images';
 		}
 
 		return $directories;
 	}
 
+	/**
+	 * Find the first custom icon for a page in the supplied search order.
+	 *
+	 * @param string $name Page route name
+	 * @param string[] $directories Board-relative directories in lookup order
+	 * @return string Board-relative icon path, or an empty string if no icon matches
+	 */
 	private function find_page_icon($name, array $directories)
 	{
 		$icons = $this->get_page_icons();

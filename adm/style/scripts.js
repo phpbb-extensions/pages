@@ -19,6 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	const pageTemplate = document.getElementById('page_template');
 	const templateStyles = document.querySelector('#page-template-styles p');
 
+	/**
+	 * Show which installed styles support the selected page template.
+	 */
 	function updateTemplateStyles() {
 		const option = pageTemplate.options[pageTemplate.selectedIndex];
 		const styles = option && option.dataset.styles || '';
@@ -26,6 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		templateStyles.hidden = !styles;
 	}
 
+	/**
+	 * Update the BBCode toolbar and parser indicators for the selected parsing options.
+	 */
 	function updateParseSettings() {
 		const html = Boolean(htmlParser && htmlParser.checked);
 		const bbcodeParser = form.elements.namedItem('parse_bbcode');
@@ -43,11 +49,14 @@ document.addEventListener('DOMContentLoaded', () => {
 				const parser = form.elements.namedItem(name);
 				const enabled = name === 'parse_html' ? html : !html && Boolean(parser && parser.checked);
 				indicator.textContent = enabled ? status.dataset.on : status.dataset.off;
-				indicator.dataset.enabled = enabled;
+				indicator.dataset.enabled = String(enabled);
 			});
 		}
 	}
 
+	/**
+	 * Render the selected font icon or the image variants for the current route.
+	 */
 	function updateIconPreview() {
 		const name = iconField.value.trim();
 		const pageRoute = route.value.trim();

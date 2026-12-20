@@ -53,6 +53,9 @@ class page_operator_insert_page_links_test extends page_operator_base
 		self::assertEquals($data, $page_link_ids);
 	}
 
+	/**
+	* Verify that edits preserve order by location and re-added links append at the end.
+	*/
 	public function test_link_order_is_independent_and_survives_edits()
 	{
 		$operator = $this->get_page_operator();
@@ -73,6 +76,9 @@ class page_operator_insert_page_links_test extends page_operator_base
 		self::assertEquals(array(2, 3, 1), array_column($operator->get_page_links(array(), 2), 'page_id'));
 	}
 
+	/**
+	* Verify that an invalid location leaves existing link order intact.
+	*/
 	public function test_save_link_order_rejects_invalid_location()
 	{
 		$operator = $this->get_page_operator();
@@ -81,6 +87,9 @@ class page_operator_insert_page_links_test extends page_operator_base
 		self::assertEquals(array(1, 2), array_column($operator->get_page_links(array(), 1), 'page_id'));
 	}
 
+	/**
+	* Verify that migration preserves legacy order at each location before removing the old column.
+	*/
 	public function test_upgrade_preserves_link_order_and_removes_legacy_column()
 	{
 		global $phpbb_root_path, $phpEx;

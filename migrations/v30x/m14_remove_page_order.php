@@ -12,11 +12,17 @@ namespace phpbb\pages\migrations\v30x;
 
 class m14_remove_page_order extends \phpbb\db\migration\migration
 {
+	/**
+	 * {@inheritdoc}
+	 */
 	public static function depends_on()
 	{
 		return array('\phpbb\pages\migrations\v30x\m13_link_order');
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function update_schema()
 	{
 		return array(
@@ -26,6 +32,9 @@ class m14_remove_page_order extends \phpbb\db\migration\migration
 		);
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function revert_schema()
 	{
 		return array(

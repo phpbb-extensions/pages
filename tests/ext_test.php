@@ -20,6 +20,9 @@ class ext_test extends \phpbb_test_case
 	private $container;
 	private $cache;
 
+	/**
+	* Prepare an isolated board root, icon cache, and style query for extension enable tests.
+	*/
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -45,12 +48,18 @@ class ext_test extends \phpbb_test_case
 		$this->container->set('dbal.conn', $db);
 	}
 
+	/**
+	* Remove the temporary board root after each test.
+	*/
 	protected function tearDown(): void
 	{
 		$this->filesystem->remove($this->root);
 		parent::tearDown();
 	}
 
+	/**
+	* Verify that enabling creates icon folders, preserves existing icons, and clears the cache after migrations finish.
+	*/
 	public function test_enable_creates_icon_folders_after_migrations()
 	{
 		$extension = $this->get_extension(false, true);
@@ -72,6 +81,9 @@ class ext_test extends \phpbb_test_case
 		self::assertFalse($this->cache->get(page::ICON_CACHE_KEY));
 	}
 
+	/**
+	* Verify that a directory creation failure reports the affected path and preserves the icon cache.
+	*/
 	public function test_enable_reports_the_failed_directory_and_keeps_the_cache()
 	{
 		$extension = $this->get_extension(true);
@@ -96,6 +108,12 @@ class ext_test extends \phpbb_test_case
 		}
 	}
 
+	/**
+	* Create an extension instance with a scripted migration sequence.
+	*
+	* @param bool ...$migration_status Whether migrations have finished after each update
+	* @return \phpbb\pages\ext
+	*/
 	private function get_extension(...$migration_status)
 	{
 		$migrator = $this->createMock(\phpbb\db\migrator::class);

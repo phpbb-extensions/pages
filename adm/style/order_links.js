@@ -11,11 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
 	const save = form.elements.namedItem('save_order');
 	const unsaved = document.getElementById('pages-order-unsaved');
 
+	/**
+	 * Request a browser confirmation before discarding an unsaved link order.
+	 *
+	 * @param {BeforeUnloadEvent} event Page unload event
+	 */
 	function warnBeforeLeaving(event) {
 		event.preventDefault();
-		event.returnValue = '';
+		event.returnValue = true; // Legacy browsers need a truthy value.
 	}
 
+	/**
+	 * Toggle the save controls and navigation warning based on whether the link order changed.
+	 */
 	function updateSaveControls() {
 		const dirty = draft.value !== originalOrder;
 		save.disabled = !dirty;

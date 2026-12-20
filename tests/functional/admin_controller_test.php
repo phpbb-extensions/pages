@@ -116,17 +116,28 @@ class admin_controller_test extends pages_functional_base
 		self::assertStringContainsString(strip_tags($this->lang('ACP_PAGES_ADDED_LOG', $page_title)), $crawler->text());
 	}
 
+	/**
+	* Verify that saving the order at one location changes its public links independently.
+	*/
 	public function test_acp_order_page_links_by_location()
 	{
 		$first = 'First ordered page';
 		$second = 'Second ordered page';
 		$this->create_page($first, 'First page content', array('page_links' => array(1, 2)));
 		$this->create_page($second, 'Second page content', array('page_links' => array(1, 2)));
+
+		/**
+		* Read the page titles in the order shown by the ACP.
+		*/
 		$managed_titles = static function ($crawler) {
 			return $crawler->filter('#pages_order_links tbody td[id^="order-page-"]')->each(static function ($node) {
 				return $node->text();
 			});
 		};
+
+		/**
+		* Read the two test page titles in public navigation order.
+		*/
 		$public_titles = static function ($crawler) use ($first, $second) {
 			$titles = $crawler->filter('#nav-main > li.icon-pages a > span:last-child')->each(static function ($node) {
 				return $node->text();
@@ -172,6 +183,9 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame(array($first, $second), array_values(array_intersect($managed_titles($crawler), array($first, $second))));
 	}
 
+	/**
+	* Verify that clearing all link locations survives a failed validation and can be saved.
+	*/
 	public function test_acp_edit_preserves_cleared_link_locations_after_validation_error()
 	{
 		$route = $this->create_page('Clear page links', '<p>HTML content</p>', array(
@@ -209,6 +223,9 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame(0, $crawler->filter('#page_links input[checked]')->count());
 	}
 
+	/**
+	* Verify that editing a page preserves its missing template until an administrator chooses a replacement.
+	*/
 	public function test_acp_edit_keeps_missing_template_until_a_replacement_is_selected()
 	{
 		global $phpbb_root_path;
@@ -316,6 +333,12 @@ class admin_controller_test extends pages_functional_base
 		);
 
 		$db = $this->get_db();
+
+		/**
+		* Capture the page, link, and log rows to check for preview side effects.
+		*
+		* @return array
+		*/
 		$snapshot = static function () use ($db) {
 			$tables = array('pages', 'pages_pages_links', 'log');
 			$rows = array();

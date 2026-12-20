@@ -12,6 +12,9 @@ namespace phpbb\pages\migrations\v30x;
 
 class m13_link_order extends \phpbb\db\migration\migration
 {
+	/**
+	 * {@inheritdoc}
+	 */
 	public static function depends_on()
 	{
 		return array(
@@ -20,6 +23,9 @@ class m13_link_order extends \phpbb\db\migration\migration
 		);
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function update_schema()
 	{
 		return array(
@@ -31,6 +37,9 @@ class m13_link_order extends \phpbb\db\migration\migration
 		);
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function update_data()
 	{
 		return array(
@@ -38,6 +47,11 @@ class m13_link_order extends \phpbb\db\migration\migration
 		);
 	}
 
+	/**
+	 * Seed positions within each link location using the legacy page order and page ID as the tie-breaker.
+	 *
+	 * @return void
+	 */
 	public function seed_link_order()
 	{
 		$links_table = $this->table_prefix . 'pages_pages_links';
@@ -64,6 +78,9 @@ class m13_link_order extends \phpbb\db\migration\migration
 		$this->db->sql_transaction('commit');
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function revert_schema()
 	{
 		return array(
