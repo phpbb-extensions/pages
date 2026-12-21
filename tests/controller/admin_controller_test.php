@@ -56,6 +56,9 @@ class admin_controller_test extends \phpbb_database_test_case
 	/** @var array */
 	protected $blocks = array();
 
+	/** @var array */
+	protected $smilies = array();
+
 	protected static function setup_extensions()
 	{
 		return array('phpbb/pages');
@@ -152,14 +155,21 @@ class admin_controller_test extends \phpbb_database_test_case
 		$pagination = $this->getMockBuilder(\phpbb\pagination::class)
 			->disableOriginalConstructor()
 			->getMock();
+		$path_helper = $this->createMock(\phpbb\path_helper::class);
+		$path_helper->method('get_web_root_path')->willReturn('./../');
+		$text_formatter_data = $this->createMock(\phpbb\textformatter\data_access::class);
+		$text_formatter_data->method('get_smilies')->willReturnCallback(function () {
+			return $this->smilies;
+		});
+		$services = array(
+			'config' => $config,
+			'pagination' => $pagination,
+			'path_helper' => $path_helper,
+			'text_formatter.data_access' => $text_formatter_data,
+		);
 		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
-		$container->method('get')->willReturnCallback(function ($service) use ($config, $entity_factory, $pagination) {
-			if ($service === 'config')
-			{
-				return $config;
-			}
-
-			return $service === 'pagination' ? $pagination : $entity_factory();
+		$container->method('get')->willReturnCallback(function ($service) use ($services, $entity_factory) {
+			return $services[$service] ?? $entity_factory();
 		});
 
 		$this->request = $this->createMock(\phpbb\request\request::class);
@@ -564,11 +574,23 @@ class admin_controller_test extends \phpbb_database_test_case
 		$this->controller->delete_page(9999);
 	}
 
-	public function test_preview_smilies_rejects_board_root()
+	public static function invalid_preview_smilies_paths(): array
+	{
+		return array(
+			'board root' => array('.'),
+			'parent directory segment' => array('images/../smilies'),
+			'absolute directory' => array('/images/smilies'),
+		);
+	}
+
+	/**
+	 * @dataProvider invalid_preview_smilies_paths
+	 */
+	public function test_preview_smilies_rejects_invalid_directory($path)
 	{
 		global $config;
 
-		$config['smilies_path'] = '.';
+		$config['smilies_path'] = $path;
 		$this->variables['page_content'] = 'Draft';
 
 		$this->controller->preview_page();
@@ -576,6 +598,30 @@ class admin_controller_test extends \phpbb_database_test_case
 		$response = json_response_test_double::get_data();
 		self::assertTrue($response['success']);
 		self::assertSame(array(), $response['smilies']);
+	}
+
+	public function test_preview_smilies_encodes_and_deduplicates_registered_images()
+	{
+		global $config;
+
+		$config['smilies_path'] = 'images/sourires été/';
+		$this->variables['page_content'] = 'Draft';
+		$this->smilies = array(
+			array('smiley_url' => 'big grin.gif'),
+			array('smiley_url' => 'big grin.gif'),
+			array('smiley_url' => 'clin dœil.PNG'),
+			array('smiley_url' => 'notes.txt'),
+			array('smiley_url' => 'other/smile.svg'),
+		);
+
+		$this->controller->preview_page();
+
+		$response = json_response_test_double::get_data();
+		self::assertTrue($response['success']);
+		self::assertSame(array(
+			'./../images/sourires%20%C3%A9t%C3%A9/big%20grin.gif',
+			'./../images/sourires%20%C3%A9t%C3%A9/clin%20d%C5%93il.PNG',
+		), $response['smilies']);
 	}
 
 	public function test_purge_icons_destroys_only_pages_icon_cache()
