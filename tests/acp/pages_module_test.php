@@ -67,6 +67,7 @@ class pages_module_test extends \phpbb_test_case
 			'edit' => array('edit', 'edit_page', 'ACP_PAGES_EDIT_PAGE'),
 			'order links' => array('order_links', 'order_links', 'ACP_PAGES_ORDER_LINKS'),
 			'purge icons' => array('purge_icons', 'purge_icons', 'ACP_PAGES_MANAGE'),
+			'preview' => array('preview', 'preview_page', 'ACP_PAGES_MANAGE'),
 		);
 	}
 
