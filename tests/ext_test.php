@@ -66,7 +66,7 @@ class ext_test extends \phpbb_test_case
 		$directory = $this->root . '/images/pages';
 
 		self::assertTrue($extension->enable_step(false));
-		self::assertDirectoryNotExists($directory);
+		self::assertFalse(is_dir($directory));
 		self::assertSame(array('cached icon'), $this->cache->get(page::ICON_CACHE_KEY));
 
 		$this->filesystem->mkdir($directory . '/all');

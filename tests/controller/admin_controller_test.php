@@ -564,6 +564,20 @@ class admin_controller_test extends \phpbb_database_test_case
 		$this->controller->delete_page(9999);
 	}
 
+	public function test_preview_smilies_rejects_board_root()
+	{
+		global $config;
+
+		$config['smilies_path'] = '.';
+		$this->variables['page_content'] = 'Draft';
+
+		$this->controller->preview_page();
+
+		$response = json_response_test_double::get_data();
+		self::assertTrue($response['success']);
+		self::assertSame(array(), $response['smilies']);
+	}
+
 	public function test_purge_icons_destroys_only_pages_icon_cache()
 	{
 		$cache = $this->createMock(\phpbb\cache\driver\driver_interface::class);

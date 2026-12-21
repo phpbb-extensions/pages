@@ -49,29 +49,46 @@ class admin_controller_test extends pages_functional_base
 	*/
 	public function test_acp_purge_icons()
 	{
+		global $phpbb_root_path;
+
 		// Let the web server create the cache file. On Windows, PHPUnit and IIS
 		// run as different users, so IIS cannot reliably delete a CLI-created file.
-		$this->create_page('Icon Cache Test Page', 'Icon cache test page');
+		$route = $this->create_page('Icon Cache Test Page', 'Icon cache test page');
 		self::request('GET', 'index.php');
 
 		$cache = $this->get_cache_driver();
-		$cached_icons = $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY);
+		$cache_key = \phpbb\pages\operators\page::ICON_CACHE_KEY;
+		$cached_icons = $cache->get($cache_key);
 		self::assertIsArray($cached_icons);
 
-		// A request without a valid form key must not purge the icon cache
-		$crawler = self::request('POST', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=purge_icons&sid={$this->sid}");
-		$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
-		$cache->unload();
-		$cache->load();
-		self::assertSame($cached_icons, $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
+		$icon = "images/pages/all/pages_{$route}.gif";
+		$path = $phpbb_root_path . $icon;
+		self::assertArrayNotHasKey($icon, $cached_icons);
+		self::assertFileNotExists($path);
+		copy($phpbb_root_path . 'ext/phpbb/pages/styles/prosilver/theme/images/icon_pages.gif', $path);
 
-		// Submitting the purge form with its form key clears the icon cache
-		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-		$form = $crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form();
-		self::submit($form);
-		$cache->unload();
-		$cache->load();
-		self::assertFalse($cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
+		try
+		{
+			// A request without a valid form key must not purge the icon cache.
+			$crawler = self::request('POST', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=purge_icons&sid={$this->sid}");
+			$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
+			$cache->unload();
+			$cache->load();
+			self::assertSame($cached_icons, $cache->get($cache_key));
+
+			// Manage Pages rebuilds the icon cache as it renders the refreshed list.
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			$form = $crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form();
+			$crawler = self::submit($form);
+			$cache->unload();
+			$cache->load();
+			self::assertArrayHasKey($icon, $cache->get($cache_key));
+			self::assertCount(1, $crawler->filter('.pages-page-title img[src$="' . $icon . '"]'));
+		}
+		finally
+		{
+			unlink($path);
+		}
 	}
 
 	/**
@@ -202,7 +219,7 @@ class admin_controller_test extends pages_functional_base
 		));
 		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
 		$crawler = self::request('GET', $manage_url);
-		$edit_link = $crawler->filterXPath('//tr[td/a = "Clear page links"]')->filter('.pages-page-title')->link();
+		$edit_link = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title')->link();
 		$crawler = self::$client->click($edit_link);
 
 		$saved_page_link = $crawler->filter('#add_edit_page a[rel="noopener"]');
@@ -244,9 +261,9 @@ class admin_controller_test extends pages_functional_base
 		try
 		{
 			$title = 'Template picker fixture';
-			$this->create_page($title, 'Page content', array('page_template' => $template));
+			$route = $this->create_page($title, 'Page content', array('page_template' => $template));
 			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-			$edit_link = $crawler->filterXPath('//tr[td/a = "Template picker fixture"]')->filter('.pages-page-title')->link();
+			$edit_link = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title')->link();
 			$crawler = self::$client->click($edit_link);
 			self::assertSame($template, trim($crawler->filter('#page_template option[selected]')->text()));
 			$this->assertContainsLang('ACP_PAGES_TEMPLATE_ALL_STYLES', $crawler->filter('#page-template-styles')->text());
@@ -301,7 +318,7 @@ class admin_controller_test extends pages_functional_base
 		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
 		$crawler = self::request('GET', $manage_url);
 		self::assertStringContainsString($other_title, $crawler->filter('#main')->text());
-		$row = $crawler->filterXPath('//tr[td/a = "Legacy feed page"]');
+		$row = $crawler->filterXPath('//tr[td/a/span[@class="pages-page-title-text"] = "Legacy feed page"]');
 		self::assertSame('feed', $row->filter('td')->eq(2)->text());
 		$edit_link = $row->filter('.pages-page-title')->link();
 
@@ -397,22 +414,6 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame($before, $snapshot());
 		$crawler = self::request('GET', 'app.php/' . $route);
 		self::assertSame('Saved content', trim($crawler->filter('.content')->text()));
-
-		// Root-like settings cannot widen the asset list.
-		$config_table = self::$config['table_prefix'] . 'config';
-		$db->sql_query("UPDATE $config_table SET config_value = '.' WHERE config_name = 'smilies_path'");
-		$cache = $this->get_cache_driver();
-		$cache->destroy('config');
-		try
-		{
-			self::request('POST', $preview_url, array('page_content' => 'Draft') + $tokens, false);
-			self::assertSame(array(), json_decode(self::get_content(), true)['smilies']);
-		}
-		finally
-		{
-			$db->sql_query("UPDATE $config_table SET config_value = 'images/smilies' WHERE config_name = 'smilies_path'");
-			$cache->destroy('config');
-		}
 
 		self::request('POST', $preview_url, array('page_content' => str_repeat('x', 256 * 1024 + 1)) + $tokens, false);
 		$response = json_decode(self::get_content(), true);
