@@ -285,7 +285,9 @@
 							{% for page in order_pages %}
 								<tr role="row" data-page-id="{{ page.ID }}">
 									<td role="cell" class="pages-order-position">{{ loop.index }}</td>
-									<td role="cell" class="pages-table-title" id="order-page-{{ page.ID }}"><strong>{{ page.TITLE }}</strong></td>
+									<td role="cell" class="pages-table-title" id="order-page-{{ page.ID }}">
+										<strong class="pages-page-title">{% include '@phpbb_pages/page_link_icon.html' with {link: page, inline_gif: true} %}<span class="pages-page-title-text">{{ page.TITLE }}</span></strong>
+									</td>
 									<td role="cell" class="pages-table-route" data-label="{{ lang('ACP_PAGES_ROUTE')|e('html_attr') }}"><code>{{ page.ROUTE }}</code></td>
 									<td role="cell" class="actions">
 										<div class="pages-action-group">
@@ -355,7 +357,9 @@
 					<tbody role="rowgroup">
 						{% for page in pages %}
 							<tr role="row">
-								<td role="cell" class="pages-table-title"><a class="pages-page-title" href="{{ page.U_EDIT }}">{{ page.PAGES_TITLE }}</a></td>
+								<td role="cell" class="pages-table-title">
+									<a class="pages-page-title" href="{{ page.U_EDIT }}">{% include '@phpbb_pages/page_link_icon.html' with {link: page, inline_gif: true} %}<span class="pages-page-title-text">{{ page.PAGES_TITLE }}</span></a>
+								</td>
 								<td role="cell" class="pages-description">{{ page.PAGES_DESCRIPTION }}</td>
 								<td role="cell" class="pages-table-route" data-label="{{ lang('ACP_PAGES_ROUTE')|e('html_attr') }}"><code>{{ page.PAGES_ROUTE }}</code></td>
 								<td role="cell" data-label="{{ lang('ACP_PAGES_TEMPLATE')|e('html_attr') }}"><code>{{ page.PAGES_TEMPLATE }}</code></td>

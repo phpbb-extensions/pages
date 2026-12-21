@@ -105,11 +105,15 @@ class admin_controller_test extends pages_functional_base
 
 		// Create page
 		$page_title = 'Functional 😀 中文 Кириллица Page';
-		$this->create_page($page_title, 'This is a functional test page');
+		$route = $this->create_page($page_title, 'This is a functional test page', array('page_icon_font' => 'star'));
 
 		// Confirm new page appears in Pages list
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-		self::assertStringContainsString($page_title, $crawler->text());
+		$title = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title');
+		self::assertSame($page_title, $title->text());
+		$icon = $title->children()->first();
+		self::assertContains('fa-star', explode(' ', $icon->attr('class')));
+		self::assertSame('true', $icon->attr('aria-hidden'));
 
 		// Confirm the log entry has been added correctly
 		$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=admin&sid={$this->sid}");
@@ -123,14 +127,14 @@ class admin_controller_test extends pages_functional_base
 	{
 		$first = 'First ordered page';
 		$second = 'Second ordered page';
-		$this->create_page($first, 'First page content', array('page_links' => array(1, 2)));
+		$this->create_page($first, 'First page content', array('page_links' => array(1, 2), 'page_icon_font' => 'star'));
 		$this->create_page($second, 'Second page content', array('page_links' => array(1, 2)));
 
 		/**
 		* Read the page titles in the order shown by the ACP.
 		*/
 		$managed_titles = static function ($crawler) {
-			return $crawler->filter('#pages_order_links tbody td[id^="order-page-"]')->each(static function ($node) {
+			return $crawler->filter('#pages_order_links .pages-page-title > span:last-child')->each(static function ($node) {
 				return $node->text();
 			});
 		};
@@ -139,7 +143,7 @@ class admin_controller_test extends pages_functional_base
 		* Read the two test page titles in public navigation order.
 		*/
 		$public_titles = static function ($crawler) use ($first, $second) {
-			$titles = $crawler->filter('#nav-main > li.icon-pages a > span:last-child')->each(static function ($node) {
+			$titles = $crawler->filter('#nav-main > li a > span:last-child')->each(static function ($node) {
 				return $node->text();
 			});
 			return array_values(array_intersect($titles, array($first, $second)));
@@ -152,6 +156,8 @@ class admin_controller_test extends pages_functional_base
 		$order_link = $crawler->selectLink($this->lang('ACP_PAGES_ORDER_LINKS'))->link();
 		$crawler = self::$client->click($order_link);
 		self::assertSame(array($first, $second), $managed_titles($crawler));
+		self::assertSame($first, $crawler->filter('#pages_order_links .pages-page-title > .fa-star[aria-hidden="true"]:first-child + span')->text());
+		self::assertSame($second, $crawler->filter('#pages_order_links .pages-page-title > .pages-link-icon[aria-hidden="true"]:first-child + span')->text());
 		self::assertSame(1, $crawler->filter('input[type="submit"][name="save_order"][disabled]')->count());
 		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-up')->count());
 		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-down')->count());

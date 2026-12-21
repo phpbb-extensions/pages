@@ -162,6 +162,19 @@ TWIG
 				));
 			}
 
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			foreach (array_keys($icons) as $path)
+			{
+				if (pathinfo($path, PATHINFO_EXTENSION) === 'svg')
+				{
+					self::assertCount(1, $crawler->filter('.pages-page-title > .pages-link-icon:first-child > .pages-link-icon-mask'));
+				}
+				else
+				{
+					self::assertCount(1, $crawler->filter('.pages-page-title > .pages-link-icon:first-child > img[src$="images/pages/' . $path . '"]'));
+				}
+			}
+
 			$route = substr($name, strlen('pages_')) . '_png';
 			$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
 			$body = $crawler->filter('#page-body')->text();

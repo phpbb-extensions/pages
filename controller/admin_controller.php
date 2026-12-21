@@ -118,12 +118,18 @@ class admin_controller implements admin_interface
 		/* @var $entity \phpbb\pages\entity\page */
 		foreach ($entities as $entity)
 		{
+			$route = $entity->get_route();
+			$icon_font = $entity->get_icon_font();
+			$icon_path = $icon_font ? '' : $this->page_operator->get_page_icon_path($route);
+
 			// Set output block vars for display in the template
 			$this->template->assign_block_vars('pages', array(
 				'PAGES_TITLE'		=> $entity->get_title(),
 				'PAGES_DESCRIPTION'	=> $entity->get_description(),
-				'PAGES_ROUTE'		=> $entity->get_route(),
+				'PAGES_ROUTE'		=> $route,
 				'PAGES_TEMPLATE'	=> $entity->get_template(),
+				'ICON_FONT'			=> $icon_font,
+				'ICON_PATH'			=> $this->encode_url_path($icon_path),
 
 				'S_PAGES_DISPLAY'		=> $entity->get_page_display(),
 				'S_PAGES_GUEST_DISPLAY'	=> $entity->get_page_display_to_guests(),
@@ -248,10 +254,16 @@ class admin_controller implements admin_interface
 		}
 		foreach ($order as $page_id)
 		{
+			$link = $links[$page_id];
+			$icon_font = $link['page_icon_font'] ?? '';
+			$icon_path = $icon_font ? '' : $this->page_operator->get_page_icon_path($link['page_route'] ?? '');
+
 			$this->template->assign_block_vars('order_pages', array(
 				'ID' => $page_id,
-				'TITLE' => $links[$page_id]['page_title'],
-				'ROUTE' => $links[$page_id]['page_route'],
+				'TITLE' => $link['page_title'],
+				'ROUTE' => $link['page_route'],
+				'ICON_FONT' => $icon_font,
+				'ICON_PATH' => $this->encode_url_path($icon_path),
 				'S_FOCUS_UP' => $page_id === $focus_page && $focus_up,
 				'S_FOCUS_DOWN' => $page_id === $focus_page && !$focus_up,
 			));
@@ -584,7 +596,7 @@ class admin_controller implements admin_interface
 			foreach ($paths as $path => $styles)
 			{
 				$icon_previews[$route][] = array(
-					'path' => implode('/', array_map('rawurlencode', explode('/', $path))),
+					'path' => $this->encode_url_path($path),
 					'styles' => $format_styles($styles),
 				);
 			}
@@ -775,5 +787,13 @@ class admin_controller implements admin_interface
 				'S_SELECTED'	=> in_array($link['page_link_id'], $current),
 			));
 		}
+	}
+
+	/**
+	 * URL-encode each path segment while preserving slash separators.
+	 */
+	private function encode_url_path(string $path): string
+	{
+		return implode('/', array_map('rawurlencode', explode('/', $path)));
 	}
 }
