@@ -10,6 +10,7 @@
 
 namespace phpbb\pages\event;
 
+use phpbb\pages\url_helper;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -128,7 +129,7 @@ class listener implements EventSubscriberInterface
 				'LINK_DESC'  => $row['page_description'] && $row['page_description_display'] ? $row['page_description'] : '',
 				'ICON_FONT'  => $row['page_icon_font'],
 				'ICON_LINK'  => !$row['page_icon_font'] ? $this->page_operator->get_page_icon($row['page_route']) : '',
-				'ICON_PATH'  => implode('/', array_map('rawurlencode', explode('/', $icon_path))),
+				'ICON_PATH'  => url_helper::encode_url_path($icon_path),
 			));
 
 			// Set a boolean switch to enable the chosen template event

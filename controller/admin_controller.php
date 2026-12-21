@@ -10,6 +10,7 @@
 
 namespace phpbb\pages\controller;
 
+use phpbb\pages\url_helper;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -129,7 +130,7 @@ class admin_controller implements admin_interface
 				'PAGES_ROUTE'		=> $route,
 				'PAGES_TEMPLATE'	=> $entity->get_template(),
 				'ICON_FONT'			=> $icon_font,
-				'ICON_PATH'			=> $this->encode_url_path($icon_path),
+				'ICON_PATH'			=> url_helper::encode_url_path($icon_path),
 
 				'S_PAGES_DISPLAY'		=> $entity->get_page_display(),
 				'S_PAGES_GUEST_DISPLAY'	=> $entity->get_page_display_to_guests(),
@@ -263,7 +264,7 @@ class admin_controller implements admin_interface
 				'TITLE' => $link['page_title'],
 				'ROUTE' => $link['page_route'],
 				'ICON_FONT' => $icon_font,
-				'ICON_PATH' => $this->encode_url_path($icon_path),
+				'ICON_PATH' => url_helper::encode_url_path($icon_path),
 				'S_FOCUS_UP' => $page_id === $focus_page && $focus_up,
 				'S_FOCUS_DOWN' => $page_id === $focus_page && !$focus_up,
 			));
@@ -384,7 +385,7 @@ class admin_controller implements admin_interface
 			return array();
 		}
 
-		$directory = $this->container->get('path_helper')->get_web_root_path() . implode('/', array_map('rawurlencode', $segments)) . '/';
+		$directory = $this->container->get('path_helper')->get_web_root_path() . url_helper::encode_url_path($path) . '/';
 		$urls = array();
 		foreach ($this->container->get('text_formatter.data_access')->get_smilies() as $smiley)
 		{
@@ -596,7 +597,7 @@ class admin_controller implements admin_interface
 			foreach ($paths as $path => $styles)
 			{
 				$icon_previews[$route][] = array(
-					'path' => $this->encode_url_path($path),
+					'path' => url_helper::encode_url_path($path),
 					'styles' => $format_styles($styles),
 				);
 			}
@@ -787,13 +788,5 @@ class admin_controller implements admin_interface
 				'S_SELECTED'	=> in_array($link['page_link_id'], $current),
 			));
 		}
-	}
-
-	/**
-	 * URL-encode each path segment while preserving slash separators.
-	 */
-	private function encode_url_path(string $path): string
-	{
-		return implode('/', array_map('rawurlencode', explode('/', $path)));
 	}
 }
