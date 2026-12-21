@@ -62,19 +62,19 @@ class pages_module_test extends \phpbb_test_case
 	public static function action_data()
 	{
 		return array(
-			'list' => array('', 'display_pages', 'ACP_PAGES_MANAGE'),
-			'add' => array('add', 'add_page', 'ACP_PAGES_CREATE_PAGE'),
-			'edit' => array('edit', 'edit_page', 'ACP_PAGES_EDIT_PAGE'),
-			'order links' => array('order_links', 'order_links', 'ACP_PAGES_ORDER_LINKS'),
-			'purge icons' => array('purge_icons', 'purge_icons', 'ACP_PAGES_MANAGE'),
-			'preview' => array('preview', 'preview_page', 'ACP_PAGES_MANAGE'),
+			'list' => array('', 'display_pages', 'ACP_PAGES_MANAGE', 'manage_pages'),
+			'add' => array('add', 'add_page', 'ACP_PAGES_CREATE_PAGE', 'pages_add_edit'),
+			'edit' => array('edit', 'edit_page', 'ACP_PAGES_EDIT_PAGE', 'pages_add_edit'),
+			'order links' => array('order_links', 'order_links', 'ACP_PAGES_ORDER_LINKS', 'pages_order_links'),
+			'purge icons' => array('purge_icons', 'purge_icons', 'ACP_PAGES_MANAGE', 'manage_pages'),
+			'preview' => array('preview', 'preview_page', 'ACP_PAGES_MANAGE', 'manage_pages'),
 		);
 	}
 
 	/**
 	 * @dataProvider action_data
 	 */
-	public function test_main_dispatches_actions($action, $method, $expected_title)
+	public function test_main_dispatches_actions($action, $method, $expected_title, $expected_template)
 	{
 		$this->variables = array('action' => $action, 'page_id' => 7);
 		$this->controller->expects(self::once())->method('set_page_url')->with('adm.php?i=pages');
@@ -86,7 +86,7 @@ class pages_module_test extends \phpbb_test_case
 
 		$this->module->main(1, 'manage');
 
-		self::assertSame('manage_pages', $this->module->tpl_name);
+		self::assertSame($expected_template, $this->module->tpl_name);
 		self::assertSame($expected_title, $this->module->page_title);
 	}
 

@@ -100,8 +100,9 @@ class admin_controller_test extends pages_functional_base
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
 
 		// Jump to the create page
-		$form = $crawler->selectButton($this->lang('ACP_PAGES_CREATE_PAGE'))->form();
-		$crawler = self::submit($form);
+		$create_link = $crawler->selectLink($this->lang('ACP_PAGES_CREATE_PAGE'));
+		self::assertCount(1, $create_link->filter('.fa-plus[aria-hidden="true"]'));
+		$crawler = self::$client->click($create_link->link());
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
 		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('.pages-icon-picker ~ details > summary')->text());
 		$icon_field = $crawler->filter('#page_icon_font[role="combobox"]');
@@ -110,7 +111,7 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame('false', $icon_field->attr('aria-expanded'));
 		$stylesheets = $crawler->filter('head link[rel="stylesheet"]')->extract(array('href'));
 		self::assertContains($suggestions->attr('data-stylesheet'), $stylesheets);
-		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="pages_acp.css"]')->count());
+		self::assertSame(1, $crawler->filter('link[rel="stylesheet"][href*="/css/pages_acp.css"]')->count());
 		self::assertSame(0, $crawler->filter('input[name="page_order"]')->count());
 
 		// Confirm error when submitting without required field data
@@ -170,7 +171,9 @@ class admin_controller_test extends pages_functional_base
 
 		$manage_url = "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}";
 		$crawler = self::request('GET', $manage_url);
-		$order_link = $crawler->selectLink($this->lang('ACP_PAGES_ORDER_LINKS'))->link();
+		$order_button = $crawler->selectLink($this->lang('ACP_PAGES_ORDER_LINKS'));
+		self::assertCount(1, $order_button->filter('.fa-sort-amount-asc[aria-hidden="true"]'));
+		$order_link = $order_button->link();
 		$crawler = self::$client->click($order_link);
 		self::assertSame(array($first, $second), $managed_titles($crawler));
 		self::assertSame($first, $crawler->filter('#pages_order_links .pages-page-title > .fa-star[aria-hidden="true"]:first-child + span')->text());
@@ -178,7 +181,7 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame(1, $crawler->filter('input[type="submit"][name="save_order"][disabled]')->count());
 		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-up')->count());
 		self::assertSame(2, $crawler->filter('#pages_order_links .actions .acp-icon-move-down')->count());
-		self::assertSame(1, $crawler->filter('script[src*="order_links.js"]')->count());
+		self::assertSame(1, $crawler->filter('script[src*="/js/order_links.js"]')->count());
 
 		$form = $crawler->filter('button[name="move_up"]:not([disabled])')->form();
 		$crawler = self::submit($form);

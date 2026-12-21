@@ -46,11 +46,13 @@ class pages_module
 		switch ($action)
 		{
 			case 'add':
+				$this->tpl_name = 'pages_add_edit';
 				$this->page_title = 'ACP_PAGES_CREATE_PAGE';
 				$admin_controller->add_page();
 				return;
 
 			case 'edit':
+				$this->tpl_name = 'pages_add_edit';
 				$this->page_title = 'ACP_PAGES_EDIT_PAGE';
 				$admin_controller->edit_page($request->variable('page_id', 0));
 				return;
@@ -80,6 +82,7 @@ class pages_module
 				break;
 
 			case 'order_links':
+				$this->tpl_name = 'pages_order_links';
 				$this->page_title = 'ACP_PAGES_ORDER_LINKS';
 				$admin_controller->order_links();
 				return;

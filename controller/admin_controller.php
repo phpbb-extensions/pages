@@ -270,7 +270,6 @@ class admin_controller implements admin_interface
 			));
 		}
 		$this->template->assign_vars(array(
-			'S_ORDER_LINKS' => true,
 			'S_ORDER_CHANGED' => implode(',', $order) !== $current_order,
 			'ORDER_ERROR' => $error,
 			'ORDER_ORIGINAL' => $current_order,
