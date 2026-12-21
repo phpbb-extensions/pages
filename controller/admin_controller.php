@@ -62,23 +62,23 @@ class admin_controller implements admin_interface
 	protected $u_action;
 
 	/**
-	* Constructor
-	*
-	* @param \phpbb\cache\driver\driver_interface $cache            Cache driver interface
-	* @param \phpbb\pages\routing\route_cache     $route_cache      Route cache
-	* @param \phpbb\controller\helper             $helper           Controller helper object
-	* @param \phpbb\language\language             $lang             Language object
-	* @param \phpbb\log\log                       $log              The phpBB log system
-	* @param \phpbb\pages\operators\page_interface $page_operator  Pages operator object
-	* @param \phpbb\request\request               $request          Request object
-	* @param \phpbb\template\template             $template         Template object
-	* @param \phpbb\user                          $user             User object
-	* @param ContainerInterface                   $phpbb_container  Service container interface
-	* @param \phpbb\event\dispatcher_interface    $phpbb_dispatcher Event dispatcher
-	* @param string                               $root_path        phpBB root path
-	* @param string                               $php_ext          phpEx
-	* @access public
-	*/
+	 * Constructor
+	 *
+	 * @param \phpbb\cache\driver\driver_interface  $cache            Cache driver interface
+	 * @param \phpbb\pages\routing\route_cache      $route_cache      Route cache
+	 * @param \phpbb\controller\helper              $helper           Controller helper object
+	 * @param \phpbb\language\language              $lang             Language object
+	 * @param \phpbb\log\log                        $log              The phpBB log system
+	 * @param \phpbb\pages\operators\page_interface $page_operator    Pages operator object
+	 * @param \phpbb\request\request                $request          Request object
+	 * @param \phpbb\template\template              $template         Template object
+	 * @param \phpbb\user                           $user             User object
+	 * @param ContainerInterface                    $phpbb_container  Service container interface
+	 * @param \phpbb\event\dispatcher_interface     $phpbb_dispatcher Event dispatcher
+	 * @param string                                $root_path        phpBB root path
+	 * @param string                                $php_ext          phpEx
+	 * @access public
+	 */
 	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page_interface $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
 	{
 		$this->cache = $cache;
