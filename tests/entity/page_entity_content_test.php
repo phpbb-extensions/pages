@@ -169,6 +169,21 @@ class page_entity_content_test extends page_entity_base
 		self::assertStringContainsString('TOO_MANY_CHARS_LIMIT', implode(' ', $warnings));
 	}
 
+	public function test_content_uses_pages_parser_mode()
+	{
+		global $phpbb_dispatcher;
+
+		$mode = null;
+		$phpbb_dispatcher = new \phpbb\event\dispatcher();
+		$phpbb_dispatcher->addListener('core.modify_text_for_storage_before', static function ($event) use (&$mode) {
+			$mode = $event['mode'];
+		});
+
+		$this->get_page_entity()->set_content('Page content');
+
+		self::assertSame('phpbb_pages', $mode);
+	}
+
 	/**
 	* Helper for content test
 	*

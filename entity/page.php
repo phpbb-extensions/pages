@@ -569,7 +569,6 @@ class page implements page_interface
 				true,
 				true,
 				true,
-				true,
 				'phpbb_pages'
 			);
 		}

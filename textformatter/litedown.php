@@ -20,17 +20,12 @@ class litedown
 	/** @var ContainerInterface */
 	protected $container;
 
-	/** @var \phpbb\event\dispatcher_interface */
-	protected $dispatcher;
-
 	/**
 	 * @param ContainerInterface $container Service container
-	 * @param \phpbb\event\dispatcher_interface $dispatcher Event dispatcher
 	 */
-	public function __construct(ContainerInterface $container, \phpbb\event\dispatcher_interface $dispatcher)
+	public function __construct(ContainerInterface $container)
 	{
 		$this->container = $container;
-		$this->dispatcher = $dispatcher;
 	}
 
 	/**
@@ -47,12 +42,11 @@ class litedown
 	{
 		// Apply the same per-message formatter policy as the regular Pages parser.
 		// Otherwise listeners can inherit options from an earlier parse in this request.
-		$options = $this->dispatcher->trigger_event('core.message_parser_check_message', array(
+		$options = $this->container->get('event_dispatcher')->trigger_event('core.message_parser_check_message', array(
 			'allow_bbcode' => (bool) $allow_bbcode,
 			'allow_magic_url' => (bool) $allow_urls,
 			'allow_smilies' => (bool) $allow_smilies,
 			'allow_img_bbcode' => true,
-			'allow_flash_bbcode' => true,
 			'allow_quote_bbcode' => true,
 			'allow_url_bbcode' => true,
 			'update_this_message' => true,
@@ -70,7 +64,7 @@ class litedown
 		$options['allow_bbcode'] ? $parser->enable_bbcodes() : $parser->disable_bbcodes();
 		$options['allow_magic_url'] ? $parser->enable_magic_url() : $parser->disable_magic_url();
 		$options['allow_smilies'] ? $parser->enable_smilies() : $parser->disable_smilies();
-		foreach (array('img', 'flash', 'quote', 'url') as $bbcode)
+		foreach (array('img', 'quote', 'url') as $bbcode)
 		{
 			$options['allow_' . $bbcode . '_bbcode'] ? $parser->enable_bbcode($bbcode) : $parser->disable_bbcode($bbcode);
 		}

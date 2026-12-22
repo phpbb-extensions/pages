@@ -23,7 +23,7 @@ class litedown_test extends \phpbb_test_case
 		$parser->expects(self::once())->method('enable_bbcodes');
 		$parser->expects(self::once())->method('disable_magic_url');
 		$parser->expects(self::once())->method('enable_smilies');
-		$parser->expects(self::exactly(4))->method('enable_bbcode');
+		$parser->expects(self::exactly(3))->method('enable_bbcode');
 		$parser->expects(self::once())
 			->method('set_vars')
 			->with(array(
@@ -40,10 +40,11 @@ class litedown_test extends \phpbb_test_case
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturnMap(array(
+			array('event_dispatcher', 1, new \phpbb\event\dispatcher()),
 			array('phpbb.pages.text_formatter.parser', 1, $parser),
 		));
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<r><STRONG>Markdown</STRONG></r>', $litedown->parse('**Markdown**', true, false, true));
 	}
 
@@ -62,10 +63,11 @@ class litedown_test extends \phpbb_test_case
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturnMap(array(
+			array('event_dispatcher', 1, new \phpbb\event\dispatcher()),
 			array('phpbb.pages.text_formatter.parser', 1, $parser),
 		));
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame(
 			'<t>&amp;lt;script&amp;gt;</t>',
 			$litedown->parse('&lt;script&gt;', false, false, false, false)
@@ -80,6 +82,7 @@ class litedown_test extends \phpbb_test_case
 		$dispatcher = new \phpbb\event\dispatcher();
 		$policy = null;
 		$dispatcher->addListener('core.message_parser_check_message', static function ($event) use (&$policy) {
+			self::assertArrayNotHasKey('allow_flash_bbcode', $event->get_data());
 			$policy = array($event['mode'], $event['allow_bbcode'], $event['allow_magic_url'], $event['allow_smilies']);
 		});
 
@@ -91,10 +94,11 @@ class litedown_test extends \phpbb_test_case
 		});
 		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
 		$container->method('get')->willReturnMap(array(
+			array('event_dispatcher', 1, $dispatcher),
 			array('phpbb.pages.text_formatter.parser', 1, $parser),
 		));
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, $dispatcher);
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<t>' . $url . '</t>', $litedown->parse($url, false, true, true));
 	}
 
@@ -121,7 +125,7 @@ class litedown_test extends \phpbb_test_case
 			->with('phpbb.pages.text_formatter.renderer')
 			->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 		self::assertSame('<p>Page</p>', $litedown->render('<r/>', false));
 	}
 
@@ -145,7 +149,7 @@ class litedown_test extends \phpbb_test_case
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
+		$litedown = new \phpbb\pages\textformatter\litedown($container);
 
 		$this->expectException('\RuntimeException');
 		$this->expectExceptionMessage('Rendering failed');
