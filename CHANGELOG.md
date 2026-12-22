@@ -6,10 +6,11 @@
 
 - Dropped support for phpBB 3.x (new minimum requirements: phpBB 4.0.0 and PHP 8.1).
 - Replaced the non-shared `phpbb.pages.entity` service with `phpbb.pages.entity_factory`. Replace `$container->get('phpbb.pages.entity')` with `$container->get('phpbb.pages.entity_factory')->create()`, or use `$container->get('phpbb.pages.operator')->create_page()`.
-- Removed `load()`, `insert()`, and `save()` from `phpbb\pages\entity\page_interface` and `phpbb\pages\entity\page`. Use the page operator instead:
+- Removed `load()`, `import()`, `insert()`, and `save()` from `phpbb\pages\entity\page_interface` and `phpbb\pages\entity\page`. Load existing pages and persist changes through the page operator:
   - Replace `$entity->load($id, $route)` with `$operator->get_page($id, $route)`.
   - Replace `$entity->insert()` with `$entity = $operator->add_page($entity)`.
-  - Replace `$entity->save()` with `$entity = $operator->save_page($entity)`.
+  - Apply edits through entity setters, then replace `$entity->save()` with `$entity = $operator->save_page($entity)`.
+  - Use `hydrate()` to populate an entity from an existing database row and establish its change-tracking baseline.
 
 ## Version 3.x (for phpBB 3.3.x)
 

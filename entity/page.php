@@ -95,19 +95,14 @@ class page implements page_interface
 	}
 
 	/**
-	* Import data for a page
+	* Load a stored page row and use it as the baseline for tracking changes.
 	*
-	* Used when the data is already loaded externally.
-	* Any existing data on this page is over-written.
-	* Required fields are checked and storage types are normalized. Values already loaded
-	* from storage are not passed through write-time transformations again.
-	*
-	* @param array $data Data array, typically from the database
+	* @param array $data Complete page data from the database
 	* @return page_interface $this object for chaining calls
 	* @access public
 	* @throws \InvalidArgumentException
 	*/
-	public function import($data)
+	public function hydrate($data)
 	{
 		// All of our fields
 		$fields = array(
@@ -165,7 +160,7 @@ class page implements page_interface
 			}
 		}
 
-		// Replace state only after the entire row has passed hydration checks.
+		// Replace state only after the entire row has passed validation.
 		$this->data = $hydrated;
 		$this->original_data = $hydrated;
 

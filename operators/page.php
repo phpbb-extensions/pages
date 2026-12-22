@@ -113,7 +113,7 @@ class page implements page_interface
 			throw new \OutOfBoundsException('PAGE_NOT_FOUND');
 		}
 
-		return $this->create_page()->import($row);
+		return $this->create_page()->hydrate($row);
 	}
 
 	/**
@@ -137,8 +137,7 @@ class page implements page_interface
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			// Import each page row into an entity
-			$entities[] = $this->create_page()->import($row);
+			$entities[] = $this->create_page()->hydrate($row);
 		}
 		$this->db->sql_freeresult($result);
 

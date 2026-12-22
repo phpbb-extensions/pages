@@ -140,7 +140,7 @@ class page_entity_route_test extends page_entity_base
 		$entity = $this->get_page_entity();
 		if ($id !== null)
 		{
-			$entity->import($this->get_import_data()[$id]);
+			$entity->hydrate($this->get_page_rows()[$id]);
 		}
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -187,7 +187,7 @@ class page_entity_route_test extends page_entity_base
 		// Load the page from the db if it exists
 		if (null !== $id)
 		{
-			$entity->import($this->get_import_data()[$id]);
+			$entity->hydrate($this->get_page_rows()[$id]);
 		}
 
 		// Set the route
@@ -231,7 +231,7 @@ class page_entity_route_test extends page_entity_base
 		// Load the page from the db if it exists
 		if (null !== $id)
 		{
-			$entity->import($this->get_import_data()[$id]);
+			$entity->hydrate($this->get_page_rows()[$id]);
 		}
 
 		// Set the route

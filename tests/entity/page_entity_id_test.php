@@ -22,23 +22,23 @@ class page_entity_id_test extends page_entity_base
 	*/
 	public static function id_test_data()
 	{
-		$import_data = parent::get_import_data();
+		$rows = parent::get_page_rows();
 
 		return array(
 			array(
-				$import_data[1],
+				$rows[1],
 				1,
 			),
 			array(
-				$import_data[2],
+				$rows[2],
 				2,
 			),
 			array(
-				$import_data[3],
+				$rows[3],
 				3,
 			),
 			array(
-				$import_data[4],
+				$rows[4],
 				4,
 			),
 		);
@@ -55,7 +55,7 @@ class page_entity_id_test extends page_entity_base
 		$entity = $this->get_page_entity();
 
 		// Set the data
-		$entity->import($data);
+		$entity->hydrate($data);
 
 		// Assert that the id matches what is expected
 		self::assertEquals($expected, $entity->get_id());

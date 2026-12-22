@@ -20,19 +20,13 @@ interface page_interface
 	public const DEFAULT_TEMPLATE = 'pages_default.html';
 
 	/**
-	* Import data for a page
-	*
-	* Used when the data is already loaded externally.
-	* Any existing data on this page is over-written.
-	* Required fields are checked and storage types are normalized. Values already loaded
-	* from storage are not passed through write-time transformations again.
-	*
-	* @param array $data Data array, typically from the database
-	* @return page_interface $this object for chaining calls
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function import($data);
+	 * Load a stored page row and use it as the baseline for tracking changes.
+	 *
+	 * @param array $data Complete page data from the database
+	 * @return page_interface
+	 * @throws \InvalidArgumentException
+	 */
+	public function hydrate($data);
 
 	/**
 	 * Export current storage-form data.

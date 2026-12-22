@@ -89,11 +89,11 @@ class page_entity_base extends \phpbb_database_test_case
 	}
 
 	/**
-	* Some common data to test from which can be imported
+	* Stored page rows for entity tests
 	*
-	* @return array Data to send to import_data
+	* @return array Sample database rows
 	*/
-	public static function get_import_data()
+	public static function get_page_rows()
 	{
 		return array(
 			1 => array(
