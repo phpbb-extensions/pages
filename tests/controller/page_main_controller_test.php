@@ -115,6 +115,7 @@ class page_main_controller_test extends \phpbb_database_test_case
 			$entity_factory,
 			$db,
 			$phpbb_extension_manager,
+			$this->createMock(\phpbb\pages\storage\icon_storage::class),
 			$user,
 			'phpbb_pages',
 			'phpbb_pages_links',

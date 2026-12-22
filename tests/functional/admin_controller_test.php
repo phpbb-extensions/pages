@@ -40,6 +40,38 @@ class admin_controller_test extends pages_functional_base
 		// Assert Pages display appears
 		$this->assertContainsLang('ACP_PAGES_EMPTY', $crawler->filter('#main')->text());
 		$this->assertContainsLang('ACP_PAGES_MANAGE', $crawler->filter('#main')->text());
+		$cache_panel = $crawler->filter('#main table ~ #pages_add_page + #pages_purge_icons');
+		$this->assertContainsLang('ACP_PAGES_ICON_CACHE', $cache_panel->filter('legend')->text());
+	}
+
+	/**
+	* Test Pages ACP icon cache purge
+	*/
+	public function test_acp_purge_icons()
+	{
+		// Let the web server create the cache file. On Windows, PHPUnit and IIS
+		// run as different users, so IIS cannot reliably delete a CLI-created file.
+		$this->create_page('Icon Cache Test Page', 'Icon cache test page', array('page_icon_font' => ''));
+		self::request('GET', 'index.php');
+
+		$cache = $this->get_cache_driver();
+		$cached_icons = $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY);
+		self::assertIsArray($cached_icons);
+
+		// A request without a valid form key must not purge the icon cache
+		$crawler = self::request('POST', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=purge_icons&sid={$this->sid}");
+		$this->assertContainsLang('FORM_INVALID', $crawler->filter('.errorbox')->text());
+		$cache->unload();
+		$cache->load();
+		self::assertSame($cached_icons, $cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
+
+		// Submitting the purge form with its form key clears the icon cache
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+		$form = $crawler->selectButton($this->lang('ACP_PAGES_ICON_CACHE_PURGE'))->form();
+		self::submit($form);
+		$cache->unload();
+		$cache->load();
+		self::assertFalse($cache->get(\phpbb\pages\operators\page::ICON_CACHE_KEY));
 	}
 
 	/**
@@ -54,6 +86,7 @@ class admin_controller_test extends pages_functional_base
 		$form = $crawler->selectButton($this->lang('ACP_PAGES_CREATE_PAGE'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('ACP_PAGES_CREATE_PAGE', $crawler->filter('#main h1')->text());
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
 
 		// Confirm error when submitting without required field data
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
@@ -97,6 +130,7 @@ class admin_controller_test extends pages_functional_base
 		$edit_link = $row->filter('a[href*="action=edit"]')->link();
 
 		$crawler = self::$client->click($edit_link);
+		$this->assertContainsLang('ACP_PAGES_CUSTOM_ICON', $crawler->filter('#page_icon_font ~ details > summary')->text());
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		self::assertSame('feed', $form['page_route']->getValue());
 		$updated_title = 'Edited legacy feed page';

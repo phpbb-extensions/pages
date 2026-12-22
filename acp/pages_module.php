@@ -95,6 +95,10 @@ class pages_module
 					)));
 				}
 			break;
+			case 'purge_icons':
+				// Purge icon cache
+				$admin_controller->purge_icons();
+			break;
 		}
 
 		// Display pages

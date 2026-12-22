@@ -1,9 +1,9 @@
 {# Note: we must use the before code so the link will appear in the expected location #}
 {% if S_OVERALL_FOOTER_TIMEZONE_BEFORE %}
 	{% for link in overall_footer_timezone_before_links %}
-		<li class="rightside in-menu">
+		<li class="{% if not link.ICON_FONT %}icon-page-{{ link.LINK_ROUTE }} {% endif %}rightside in-menu">
 			<a href="{{ link.U_LINK_URL }}" title="{{ link.LINK_DESC }}" role="menuitem">
-				{% if link.ICON_FONT %}{{ Icon('font', link.ICON_FONT, link.LINK_TITLE, false) }}{% else %}<span>{{ link.LINK_TITLE }}</span>{% endif %}
+				{% include '@phpbb_pages/page_link_icon.html' %}<span>{{ link.LINK_TITLE }}</span>
 			</a>
 		</li>
 	{% endfor %}

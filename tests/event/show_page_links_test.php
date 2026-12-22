@@ -69,6 +69,11 @@ class show_page_links_test extends \phpbb_database_test_case
 		$user->data['user_id'] = $user_id;
 		$user->data['is_registered'] = $is_registered;
 		$user->data['is_bot'] = $is_bot;
+		$user->style = array('style_path' => 'prosilver');
+		$cache->put(\phpbb\pages\operators\page::ICON_CACHE_KEY, array(
+			'styles/prosilver/theme/images/pages_page_1.gif' => '/',
+			'styles/prosilver/theme/images/pages_page_2.svg' => '/',
+		));
 		$ext_manager = new \phpbb_mock_extension_manager($phpbb_root_path);
 		$controller_helper = $this->getMockBuilder('\phpbb\controller\helper')
 			->disableOriginalConstructor()
@@ -86,6 +91,8 @@ class show_page_links_test extends \phpbb_database_test_case
 			->getMock();
 
 		// Set up the listener
+		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
+		$icon_storage->method('get_icons')->willReturn(array());
 		$listener = new \phpbb\pages\event\listener(
 			$auth,
 			$controller_helper,
@@ -95,6 +102,7 @@ class show_page_links_test extends \phpbb_database_test_case
 				$entity_factory,
 				$db,
 				$ext_manager,
+				$icon_storage,
 				$user,
 				'phpbb_pages',
 				'phpbb_pages_links',
@@ -109,27 +117,39 @@ class show_page_links_test extends \phpbb_database_test_case
 		$page_data = array(
 			1 => array('overall_header_navigation_prepend_links', array(
 				'U_LINK_URL' => 'phpbb_pages_dynamic_route_1#a:0:{}',
+				'LINK_ROUTE' => 'page_1',
 				'LINK_TITLE' => 'title_1',
 				'LINK_DESC'  => '',
 				'ICON_FONT'  => 'icon-1',
+				'ICON_LINK'  => '',
+				'ICON_PATH'  => '',
 			)),
 			2 => array('overall_header_navigation_append_links', array(
 				'U_LINK_URL' => 'phpbb_pages_dynamic_route_2#a:0:{}',
+				'LINK_ROUTE' => 'page_2',
 				'LINK_TITLE' => 'title_2',
 				'LINK_DESC'  => 'description_2',
 				'ICON_FONT'  => '',
+				'ICON_LINK'  => '',
+				'ICON_PATH'  => 'styles/prosilver/theme/images/pages_page_2.svg',
 			)),
 			3 => array('overall_header_navigation_append_links', array(
 				'U_LINK_URL' => 'phpbb_pages_dynamic_route_3#a:0:{}',
+				'LINK_ROUTE' => 'page_3',
 				'LINK_TITLE' => 'title_3',
 				'LINK_DESC'  => '',
 				'ICON_FONT'  => '',
+				'ICON_LINK'  => '',
+				'ICON_PATH'  => '',
 			)),
 			4 => array('overall_header_navigation_append_links', array(
 				'U_LINK_URL' => 'phpbb_pages_dynamic_route_4#a:0:{}',
+				'LINK_ROUTE' => 'page_4',
 				'LINK_TITLE' => 'title_4',
 				'LINK_DESC'  => '',
 				'ICON_FONT'  => '',
+				'ICON_LINK'  => '',
+				'ICON_PATH'  => '',
 			)),
 		);
 

@@ -100,6 +100,8 @@ class admin_controller implements admin_interface
 	*/
 	public function display_pages()
 	{
+		add_form_key('phpbb_pages_purge_icons');
+
 		$start		= $this->request->variable('start', 0);
 		$total		= $this->page_operator->get_total_pages();
 		$limit		= 25;
@@ -447,6 +449,22 @@ class admin_controller implements admin_interface
 				)
 			));
 		}
+	}
+
+	/**
+	* Purge the page icon cache
+	*
+	* @return void
+	* @access public
+	*/
+	public function purge_icons()
+	{
+		if (!check_form_key('phpbb_pages_purge_icons'))
+		{
+			trigger_error($this->lang->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$this->cache->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
 	}
 
 	/**
