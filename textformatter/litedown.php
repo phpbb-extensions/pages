@@ -20,12 +20,17 @@ class litedown
 	/** @var ContainerInterface */
 	protected $container;
 
+	/** @var \phpbb\event\dispatcher_interface */
+	protected $dispatcher;
+
 	/**
 	 * @param ContainerInterface $container Service container
+	 * @param \phpbb\event\dispatcher_interface $dispatcher Event dispatcher
 	 */
-	public function __construct(ContainerInterface $container)
+	public function __construct(ContainerInterface $container, \phpbb\event\dispatcher_interface $dispatcher)
 	{
 		$this->container = $container;
+		$this->dispatcher = $dispatcher;
 	}
 
 	/**
@@ -42,7 +47,7 @@ class litedown
 	{
 		// Apply the same per-message formatter policy as the regular Pages parser.
 		// Otherwise listeners can inherit options from an earlier parse in this request.
-		$options = $this->container->get('dispatcher')->trigger_event('core.message_parser_check_message', array(
+		$options = $this->dispatcher->trigger_event('core.message_parser_check_message', array(
 			'allow_bbcode' => (bool) $allow_bbcode,
 			'allow_magic_url' => (bool) $allow_urls,
 			'allow_smilies' => (bool) $allow_smilies,
