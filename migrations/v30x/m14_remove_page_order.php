@@ -23,6 +23,14 @@ class m14_remove_page_order extends \phpbb\db\migration\migration
 	/**
 	 * {@inheritdoc}
 	 */
+	public function effectively_installed()
+	{
+		return !$this->db_tools->sql_column_exists($this->table_prefix . 'pages', 'page_order');
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
 	public function update_schema()
 	{
 		return array(
