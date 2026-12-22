@@ -84,7 +84,6 @@ services:
         class: phpbb\pages\textformatter\litedown
         arguments:
             - '@service_container'
-            - '@dispatcher'
 
     phpbb.pages.text_formatter.cache:
         class: phpbb\pages\textformatter\cache
