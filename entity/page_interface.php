@@ -17,6 +17,8 @@ namespace phpbb\pages\entity;
 */
 interface page_interface
 {
+	public const DEFAULT_TEMPLATE = 'pages_default.html';
+
 	/**
 	* Import data for a page
 	*
@@ -124,24 +126,6 @@ interface page_interface
 	* @throws \InvalidArgumentException
 	*/
 	public function set_route($route);
-
-	/**
-	* Get order
-	*
-	* @return int order
-	* @access public
-	*/
-	public function get_order();
-
-	/**
-	* Set order
-	*
-	* @param int $order Page sort order
-	* @return page_interface $this object for chaining calls
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function set_order($order);
 
 	/**
 	* Get page template

@@ -1,8 +1,39 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <dataset>
+	<table name="phpbb_styles">
+		<column>style_id</column>
+		<column>style_name</column>
+		<column>style_path</column>
+		<column>style_active</column>
+		<column>style_parent_id</column>
+		<column>style_parent_tree</column>
+		<row>
+			<value>1</value>
+			<value>prosilver</value>
+			<value>prosilver</value>
+			<value>1</value>
+			<value>0</value>
+			<value></value>
+		</row>
+		<row>
+			<value>2</value>
+			<value>Pages &amp;amp; child style</value>
+			<value>pages_child_style</value>
+			<value>1</value>
+			<value>1</value>
+			<value>prosilver</value>
+		</row>
+		<row>
+			<value>3</value>
+			<value>Pages independent style</value>
+			<value>pages_independent_style</value>
+			<value>1</value>
+			<value>0</value>
+			<value></value>
+		</row>
+	</table>
 	<table name="phpbb_pages">
 		<column>page_id</column>
-		<column>page_order</column>
 		<column>page_description</column>
 		<column>page_description_display</column>
 		<column>page_route</column>
@@ -18,7 +49,6 @@
 		<column>page_template</column>
 		<column>page_icon_font</column>
 		<row>
-			<value>1</value>
 			<value>1</value>
 			<value>description_1</value>
 			<value>0</value>
@@ -37,7 +67,6 @@
 		</row>
 		<row>
 			<value>2</value>
-			<value>2</value>
 			<value>description_2</value>
 			<value>0</value>
 			<value>page_2</value>
@@ -55,7 +84,6 @@
 		</row>
 		<row>
 			<value>3</value>
-			<value>3</value>
 			<value>description_3</value>
 			<value>0</value>
 			<value>page_3</value>
@@ -72,7 +100,6 @@
 			<value></value>
 		</row>
 		<row>
-			<value>4</value>
 			<value>4</value>
 			<value>description_4</value>
 			<value>0</value>

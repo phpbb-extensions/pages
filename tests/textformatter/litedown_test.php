@@ -39,12 +39,11 @@ class litedown_test extends \phpbb_test_case
 			->willReturn('<r><STRONG>Markdown</STRONG></r>');
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$container->expects(self::once())
-			->method('get')
-			->with('phpbb.pages.text_formatter.parser')
-			->willReturn($parser);
+		$container->method('get')->willReturnMap(array(
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container);
+		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
 		self::assertSame('<r><STRONG>Markdown</STRONG></r>', $litedown->parse('**Markdown**', true, false, true));
 	}
 
@@ -62,13 +61,41 @@ class litedown_test extends \phpbb_test_case
 			->willReturn('<t>&amp;lt;script&amp;gt;</t>');
 
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$container->method('get')->willReturn($parser);
+		$container->method('get')->willReturnMap(array(
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container);
+		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
 		self::assertSame(
 			'<t>&amp;lt;script&amp;gt;</t>',
 			$litedown->parse('&lt;script&gt;', false, false, false, false)
 		);
+	}
+
+	/**
+	* Verify that the Markdown parser applies the configured parsing policy with BBCode disabled.
+	*/
+	public function test_parse_sets_policy_even_when_bbcode_is_disabled()
+	{
+		$dispatcher = new \phpbb\event\dispatcher();
+		$policy = null;
+		$dispatcher->addListener('core.message_parser_check_message', static function ($event) use (&$policy) {
+			$policy = array($event['mode'], $event['allow_bbcode'], $event['allow_magic_url'], $event['allow_smilies']);
+		});
+
+		$url = 'https://example.com/video';
+		$parser = $this->createMock(\phpbb\textformatter\s9e\parser::class);
+		$parser->expects(self::once())->method('parse')->with($url)->willReturnCallback(static function () use (&$policy, $url) {
+			self::assertSame(array('phpbb_pages', false, true, true), $policy);
+			return '<t>' . $url . '</t>';
+		});
+		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
+		$container->method('get')->willReturnMap(array(
+			array('phpbb.pages.text_formatter.parser', 1, $parser),
+		));
+
+		$litedown = new \phpbb\pages\textformatter\litedown($container, $dispatcher);
+		self::assertSame('<t>' . $url . '</t>', $litedown->parse($url, false, true, true));
 	}
 
 	/**
@@ -94,7 +121,7 @@ class litedown_test extends \phpbb_test_case
 			->with('phpbb.pages.text_formatter.renderer')
 			->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container);
+		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
 		self::assertSame('<p>Page</p>', $litedown->render('<r/>', false));
 	}
 
@@ -118,7 +145,7 @@ class litedown_test extends \phpbb_test_case
 		$container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$container->method('get')->willReturn($renderer);
 
-		$litedown = new \phpbb\pages\textformatter\litedown($container);
+		$litedown = new \phpbb\pages\textformatter\litedown($container, new \phpbb\event\dispatcher());
 
 		$this->expectException('\RuntimeException');
 		$this->expectExceptionMessage('Rendering failed');

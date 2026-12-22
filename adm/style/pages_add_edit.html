@@ -1,0 +1,242 @@
+{% include 'overall_header.html' %}
+
+{% INCLUDECSS '@phpbb_pages/css/pages_acp.css' %}
+
+<a id="maincontent"></a>
+
+{% INCLUDEJS '@phpbb_pages/js/page_editor.js' %}
+{% if not S_REPLACE_PAGES_EDITOR %}
+	{% INCLUDEJS '@phpbb_pages/js/content_preview.js' %}
+{% endif %}
+{% INCLUDEJS '@phpbb_pages/js/icon_picker.js' %}
+
+{# phpBB's BBCode editor reads its settings from globals. #}
+<script>
+	window.form_name = 'add_edit_page';
+	window.text_name = 'page_content';
+	window.load_draft = false;
+	window.upload = false;
+	window.imageTag = false;
+</script>
+
+<header class="pages-header pages-header-subpage">
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+	{% if S_ADD_PAGE %}
+		<h1>{{ lang('ACP_PAGES_CREATE_PAGE') }}</h1>
+		<p>{{ lang('ACP_PAGES_CREATE_PAGE_EXPLAIN') }}</p>
+	{% else %}
+		<h1>{{ lang('ACP_PAGES_EDIT_PAGE') }} · {{ PAGES_TITLE }}</h1>
+		<p>{{ lang('ACP_PAGES_EDIT_PAGE_EXPLAIN') }}</p>
+	{% endif %}
+</header>
+
+<div class="pages-acp">
+
+	{% if S_ERROR %}
+		<div class="pages-notice pages-notice-error" role="alert">
+			{{ Icon('font', 'circle-exclamation', '', true) }}
+			<div>
+				<strong>{{ lang('WARNING') }}</strong>
+				<p>{{ ERROR_MSG }}</p>
+			</div>
+		</div>
+	{% endif %}
+
+	<form id="add_edit_page" method="post" action="{{ U_ACTION }}">
+		<div class="pages-editor-grid">
+			<div>
+				<section class="pages-card pages-form-card" aria-labelledby="pages-details-title">
+					<div class="pages-card-header">
+						<span class="pages-section-icon">{{ Icon('font', 'file', '', true, 'fa-fw') }}</span>
+						<h2 id="pages-details-title">{{ lang('ACP_PAGES_SETTINGS') }}</h2>
+						{% if S_EDIT_PAGE %}
+							<a class="pages-button pages-button-secondary" href="{{ U_VIEW_PAGE }}" target="_blank" rel="noopener">
+								{{ lang('ACP_PAGES_VIEW_SAVED') }} {{ Icon('font', 'up-right-from-square', '', true, 'fa-fw') }}
+							</a>
+						{% endif %}
+					</div>
+					<dl>
+						<dt><label for="page_title">{{ lang('ACP_PAGES_REQUIRED_LABEL', lang('ACP_PAGES_FORM_TITLE')) }}</label></dt>
+						<dd><input type="text" id="page_title" aria-required="true" name="page_title" value="{{ PAGES_TITLE }}" maxlength="200" /></dd>
+					</dl>
+					<dl>
+						<dt><label for="page_route">{{ lang('ACP_PAGES_REQUIRED_LABEL', lang('ACP_PAGES_FORM_ROUTE')) }}</label><span id="page_route_help">{{ lang('ACP_PAGES_FORM_ROUTE_EXPLAIN', PAGES_ROUTE_URL|e('html'), (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_URL_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</span></dt>
+						<dd><input type="text" id="page_route" aria-required="true" aria-describedby="page_route_help" name="page_route" value="{{ PAGES_ROUTE }}" maxlength="100" /></dd>
+					</dl>
+					<dl>
+						<dt><label for="page_description">{{ lang('ACP_PAGES_FORM_DESC') }}</label><span id="page_description_help">{{ lang('ACP_PAGES_FORM_DESC_EXPLAIN') }}</span></dt>
+						<dd><input type="text" id="page_description" aria-describedby="page_description_help" name="page_description" value="{{ PAGES_DESCRIPTION }}" maxlength="255" />
+							<label class="pages-checkbox"><input type="checkbox" class="radio" name="page_description_display"{% if S_PAGES_DESC_DISPLAY %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_FORM_DESC_DISPLAY') }}</label></dd>
+					</dl>
+				</section>
+				<section class="pages-card pages-form-card" aria-labelledby="pages-content-title">
+					<div class="pages-card-header">
+						<span class="pages-section-icon">{{ Icon('font', 'align-left', '', true, 'fa-fw') }}</span>
+						<h2 id="pages-content-title">{{ lang('ACP_PAGES_FORM_CONTENT') }}</h2>
+						{% if not S_REPLACE_PAGES_EDITOR %}
+							<div id="pages-content-preview-toggle" class="pages-segments pages-preview-mode" role="group" aria-labelledby="pages-content-title" hidden>
+								<button type="button" aria-controls="pages-content-editor" aria-pressed="true"><span>{{ lang('EDIT') }}</span></button>
+								<button type="button" aria-controls="pages-content-preview" aria-pressed="false"><span>{{ lang('PREVIEW') }}</span></button>
+							</div>
+						{% endif %}
+					</div>
+					{% if S_REPLACE_PAGES_EDITOR %}
+						{% EVENT phpbb_pages_acp_before_editor %}
+					{% else %}
+						<p id="pages-content-help" class="pages-help">{{ lang('ACP_PAGES_FORM_CONTENT_EXPLAIN') }}</p>
+						<div id="pages-content-editor">
+							<div id="pages-bbcode-toolbar" class="pages-bbcode-toolbar"{% if not S_PARSE_BBCODE_CHECKED or S_PARSE_HTML_CHECKED %} hidden{% endif %}>
+								{% include 'acp_posting_buttons.html' %}
+							</div>
+							<div class="pages-editor{% if S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED %} pages-editor-bbcode{% endif %}">
+								<div id="color_palette_placeholder" class="pages-editor-palette" data-orientation="v" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true"></div>
+								<textarea id="page_content" name="page_content" rows="32" cols="60" aria-labelledby="pages-content-title" aria-describedby="pages-content-help" data-bbcode="true">{{ PAGES_CONTENT }}</textarea>
+							</div>
+						</div>
+						<section id="pages-content-preview" class="pages-content-preview" aria-labelledby="pages-content-preview-title" hidden>
+							<h3 id="pages-content-preview-title">{{ lang('ACP_PAGES_PREVIEW_CONTENT') }}</h3>
+							<p>{{ lang('ACP_PAGES_PREVIEW_HELP') }}</p>
+							<p id="pages-content-preview-status" role="status" data-loading="{{ lang('ACP_PAGES_PREVIEW_LOADING')|e('html_attr') }}" data-error="{{ lang('ACP_PAGES_PREVIEW_ERROR')|e('html_attr') }}"></p>
+							<button type="button" id="pages-content-preview-retry" class="pages-button pages-button-secondary" hidden>{{ lang('ACP_PAGES_PREVIEW_RETRY') }}</button>
+							<iframe id="pages-content-preview-frame" title="{{ lang('ACP_PAGES_PREVIEW_CONTENT')|e('html_attr') }}" sandbox="" referrerpolicy="no-referrer" data-media-label="{{ lang('ACP_PAGES_PREVIEW_MEDIA')|e('html_attr') }}" data-image-label="{{ lang('IMAGE')|e('html_attr') }}" hidden></iframe>
+						</section>
+						<div class="pages-parser-panel">
+							<div class="pages-parser-options" role="group" aria-labelledby="pages-parser-label">
+								<label><input type="checkbox" class="radio html-off" name="parse_bbcode"{% if S_PARSE_BBCODE_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_BBCODE') }}</label>
+								<label><input type="checkbox" class="radio html-off" name="parse_smilies"{% if S_PARSE_SMILIES_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_SMILIES') }}</label>
+								<label><input type="checkbox" class="radio html-off" name="parse_magic_url"{% if S_PARSE_MAGIC_URL_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_URLS') }}</label>
+								<label><input type="checkbox" class="radio html-off" name="parse_markdown"{% if S_PARSE_MARKDOWN_CHECKED %} checked="checked"{% endif %} /> {{ lang('ACP_PAGES_PARSE_MARKDOWN') }}</label>
+								<label><input type="checkbox" class="radio html-on" name="parse_html"{% if S_PARSE_HTML_CHECKED %} checked="checked"{% endif %} /> {{ lang('PARSE_HTML') }}</label>
+							</div>
+							<div id="pages-parse-status" class="pages-parser-status" aria-live="polite" data-on="{{ lang('ON')|e('html') }}" data-off="{{ lang('OFF')|e('html') }}">
+								<strong id="pages-parser-label">{{ lang('OPTIONS') }}</strong>
+								<span class="pages-parser-state"><a href="{{ U_BBCODE_HELP }}">{{ lang('ACP_PAGES_STATUS_BBCODE') }}</a> <span data-parse-status="parse_bbcode" data-enabled="{{ (S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED) ? 'true' : 'false' }}">{{ lang(S_PARSE_BBCODE_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span></span>
+								<span class="pages-parser-state">{{ lang('ACP_PAGES_STATUS_SMILIES') }} <span data-parse-status="parse_smilies" data-enabled="{{ (S_PARSE_SMILIES_CHECKED and not S_PARSE_HTML_CHECKED) ? 'true' : 'false' }}">{{ lang(S_PARSE_SMILIES_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span></span>
+								<span class="pages-parser-state">{{ lang('ACP_PAGES_STATUS_LINKS') }} <span data-parse-status="parse_magic_url" data-enabled="{{ (S_PARSE_MAGIC_URL_CHECKED and not S_PARSE_HTML_CHECKED) ? 'true' : 'false' }}">{{ lang(S_PARSE_MAGIC_URL_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span></span>
+								<span class="pages-parser-state">{{ lang('ACP_PAGES_STATUS_MARKDOWN') }} <span data-parse-status="parse_markdown" data-enabled="{{ (S_PARSE_MARKDOWN_CHECKED and not S_PARSE_HTML_CHECKED) ? 'true' : 'false' }}">{{ lang(S_PARSE_MARKDOWN_CHECKED and not S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span></span>
+								<span class="pages-parser-state">{{ lang('ACP_PAGES_STATUS_HTML') }} <span data-parse-status="parse_html" data-enabled="{{ (S_PARSE_HTML_CHECKED) ? 'true' : 'false' }}">{{ lang(S_PARSE_HTML_CHECKED ? 'ON' : 'OFF') }}</span></span>
+							</div>
+						</div>
+						<script>
+							const textarea = document.querySelector("textarea[name='page_content']");
+							textarea.addEventListener("select", (e) => storeCaret(e.target));
+							textarea.addEventListener("click", (e) => storeCaret(e.target));
+							textarea.addEventListener("keyup", (e) => storeCaret(e.target));
+							textarea.addEventListener("focus", () => initInsertions());
+						</script>
+					{% endif %}
+				</section>
+			</div>
+
+			<div>
+				<section class="pages-card pages-form-card" aria-labelledby="pages-access-title">
+					<div class="pages-card-header">
+						<span class="pages-section-icon">{{ Icon('font', 'users', '', true, 'fa-fw') }}</span>
+						<h2 id="pages-access-title">{{ lang('ACP_PAGES_ACCESS_SETTINGS') }}</h2>
+					</div>
+					<dl>
+						<dt><span id="page_visibility_label" class="pages-field-label">{{ lang('ACP_PAGES_VISIBILITY') }}</span><span id="page_visibility_help">{{ lang('ACP_PAGES_VISIBILITY_HELP') }}</span></dt>
+						<dd class="pages-segments" role="group" aria-labelledby="page_visibility_label" aria-describedby="page_visibility_help">
+							<label><input type="radio" class="radio" id="page_display" name="page_display" value="1"{% if S_PAGES_DISPLAY %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_PUBLISHED') }}</span></label>
+							<label><input type="radio" class="radio" name="page_display" value="0"{% if not S_PAGES_DISPLAY %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_PRIVATE') }}</span></label>
+						</dd>
+					</dl>
+					<dl>
+						<dt><span id="page_audience_label" class="pages-field-label">{{ lang('ACP_PAGES_AUDIENCE') }}</span><span id="page_audience_help">{{ lang('ACP_PAGES_AUDIENCE_HELP') }}</span></dt>
+						<dd class="pages-segments" role="group" aria-labelledby="page_audience_label" aria-describedby="page_audience_help">
+							<label><input type="radio" class="radio" id="page_guest_display" name="page_guest_display" value="1"{% if S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_AUDIENCE_EVERYONE') }}</span></label>
+							<label><input type="radio" class="radio" name="page_guest_display" value="0"{% if not S_PAGES_GUEST_DISPLAY %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_AUDIENCE_MEMBERS') }}</span></label>
+						</dd>
+					</dl>
+				</section>
+				<section class="pages-card pages-form-card" aria-labelledby="pages-appearance-title">
+					<div class="pages-card-header">
+						<span class="pages-section-icon">{{ Icon('font', 'paintbrush', '', true, 'fa-fw') }}</span>
+						<h2 id="pages-appearance-title">{{ lang('ACP_PAGES_APPEARANCE_SETTINGS') }}</h2>
+					</div>
+					<dl>
+						<dt><label for="page_template">{{ lang('ACP_PAGES_FORM_TEMPLATE') }}</label></dt>
+						<dd>
+							<select name="page_template" id="page_template" aria-describedby="page-template-styles{% if S_SAVED_TEMPLATE_UNAVAILABLE %} page-template-warning{% endif %}">
+								{% for option in page_template_options %}
+									<option value="{{ option.VALUE|e('html') }}" data-styles="{{ option.STYLES|e('html') }}"{% if option.S_SELECTED %} selected{% endif %}{% if option.S_DISABLED %} disabled{% endif %}>{{ option.VALUE|e('html') }}{% if option.STATUS %} — {{ option.STATUS|e('html') }}{% endif %}</option>
+								{% endfor %}
+							</select>
+							<div id="page-template-styles" class="pages-template-styles" aria-live="polite">
+								<p{% if not PAGE_TEMPLATE_STYLES %} hidden{% endif %}><strong>{{ lang('ACP_STYLES') ~ lang('COLON') }}</strong> <span>{{ PAGE_TEMPLATE_STYLES|e('html') }}</span></p>
+							</div>
+							{% if S_SAVED_TEMPLATE_UNAVAILABLE %}
+								<p id="page-template-warning" class="pages-warning">{{ lang('ACP_PAGES_TEMPLATE_SAVED_UNAVAILABLE') }}</p>
+							{% endif %}
+							<details class="pages-custom-help">
+								<summary>{{ lang('ACP_PAGES_CUSTOM_TEMPLATE') }}</summary>
+								<p>{{ lang('ACP_PAGES_FORM_TEMPLATE_EXPLAIN') }} {{ lang('ACP_PAGES_TEMPLATE_STYLES_HELP') }}</p>
+							</details>
+						</dd>
+					</dl>
+					<dl>
+						<dt><span id="page_title_order_label" class="pages-field-label">{{ lang('ACP_PAGES_BROWSER_TITLE') }}</span><span id="page_title_order_help">{{ lang('ACP_PAGES_TITLE_ORDER_HELP') }}</span></dt>
+						<dd class="pages-segments" role="group" aria-labelledby="page_title_order_label" aria-describedby="page_title_order_help">
+							<label><input type="radio" class="radio" id="page_title_switch" name="page_title_switch" value="1"{% if S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_TITLE_ORDER_PAGE_FIRST') }}</span></label>
+							<label><input type="radio" class="radio" name="page_title_switch" value="0"{% if not S_PAGES_TITLE_SWITCH %} checked="checked"{% endif %} /><span>{{ lang('ACP_PAGES_TITLE_ORDER_SITE_FIRST') }}</span></label>
+						</dd>
+					</dl>
+				</section>
+				<section class="pages-card pages-form-card" aria-labelledby="pages-link-settings-title">
+					<div class="pages-card-header">
+						<span class="pages-section-icon">{{ Icon('font', 'link', '', true, 'fa-fw') }}</span>
+						<h2 id="pages-link-settings-title">{{ lang('ACP_PAGES_LINK_SETTINGS') }}</h2>
+					</div>
+					<dl class="pages-icon-field">
+						<dt><label for="page_icon_font" id="page_icon_font_label">{{ lang('ACP_PAGES_FORM_ICON_FONT') }}</label><span id="page_icon_font_help">{{ lang('ACP_PAGES_FORM_LINK_ICON_EXPLAIN', 'https://fontawesome.com/v6/search?o=r&m=free') }}</span></dt>
+						<dd>
+							<div class="pages-icon-picker">
+								{{ Icon('font', 'search', '', true, 'fa-fw pages-icon-search') }}
+								<input name="page_icon_font" id="page_icon_font" type="text" size="40" maxlength="255" value="{{ PAGES_ICON_FONT }}" placeholder="file-lines" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="pages-font-awesome-icons" aria-describedby="page_icon_font_help pages-icon-message" />
+								<span id="pages-font-awesome-icons" class="pages-icon-options" role="listbox" aria-labelledby="page_icon_font_label" hidden data-stylesheet="{{ T_FONT_AWESOME_LINK|e('html') }}"></span>
+							</div>
+							<div id="pages-icon-preview" class="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PREVIEWS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
+								<strong class="pages-preview-label">{{ lang('PREVIEW') ~ lang('COLON') }}</strong>
+								<span class="pages-icon-image" aria-hidden="true">
+									<i class="icon" hidden></i>
+									<span class="pages-icon-default" hidden>{% include '@phpbb_pages/page_link_icon_default.html' %}</span>
+								</span>
+								<span class="pages-icon-variants"></span>
+								<span id="pages-icon-message" class="pages-icon-message" aria-live="polite">
+									<span id="pages-icon-unknown" class="pages-icon-unknown" hidden>{{ lang('ACP_PAGES_ICON_PREVIEW_UNKNOWN') }}</span>
+								</span>
+							</div>
+							<details class="pages-custom-help">
+								<summary>{{ lang('ACP_PAGES_CUSTOM_ICON') }}</summary>
+								<p>{{ lang('ACP_PAGES_CUSTOM_ICON_FILENAME', (PAGES_SAVED_ROUTE is empty ? lang('ACP_PAGES_ICON_EXAMPLE_ROUTE') : PAGES_SAVED_ROUTE)|e('html')) }}</p>
+								<p>{{ lang('ACP_PAGES_CUSTOM_ICON_LOCATION') }}</p>
+								<p>{{ lang('ACP_PAGES_CUSTOM_ICON_REFRESH', lang('ACP_PAGES_ICON_CACHE_PURGE'), lang('ACP_PAGES_MANAGE')) }}</p>
+							</details>
+						</dd>
+					</dl>
+					<dl>
+						<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') }}</span><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
+						<dd id="page_links" class="pages-link-options" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
+							{% for group in page_link_groups %}
+								<div class="pages-link-group" role="group" aria-labelledby="page_link_group_{{ loop.index }}">
+									<div class="pages-link-group-title" id="page_link_group_{{ loop.index }}">{{ group.LABEL }}</div>
+									{% for option in group.OPTIONS %}
+										<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
+									{% endfor %}
+								</div>
+							{% endfor %}
+						</dd>
+					</dl>
+				</section>
+			</div>
+		</div>
+		<div class="pages-card pages-form-actions">
+			<a class="pages-button pages-button-quiet" href="{{ U_BACK }}">{{ lang('CANCEL') }}</a>
+			<input class="pages-button pages-button-secondary" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+			<input class="pages-button pages-button-primary" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+			{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+</div>
+
+{% include 'overall_footer.html' %}

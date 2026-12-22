@@ -1,0 +1,10 @@
+{% if S_OVERALL_FOOTER_COPYRIGHT_PREPEND %}
+	<p class="footer-row pages-policy-links" role="menu">
+		{% for link in overall_footer_copyright_prepend_links %}
+			{% if not loop.first %}<span aria-hidden="true"> | </span>{% endif %}
+			<a class="footer-link" href="{{ link.U_LINK_URL }}"{% if link.LINK_DESC %} title="{{ link.LINK_DESC }}"{% endif %} role="menuitem">
+				<span class="footer-link-text">{{ link.LINK_TITLE }}</span>
+			</a>
+		{% endfor %}
+	</p>
+{% endif %}

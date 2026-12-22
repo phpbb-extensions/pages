@@ -40,4 +40,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> '单页 “%s” 不存在。',
+	'PAGE_RENDER_UNAVAILABLE'	=> '该页面暂时不可用。',
 ));

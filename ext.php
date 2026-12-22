@@ -20,6 +20,13 @@ namespace phpbb\pages;
 */
 class ext extends \phpbb\extension\base
 {
+	/**
+	 * Create the page icon directories and clear the icon cache after migrations finish.
+	 *
+	 * @param mixed $old_state State from the previous enable step
+	 * @return bool State for the next step, or false when enabling is complete
+	 * @throws \phpbb\db\migration\exception If an icon directory cannot be created
+	 */
 	public function enable_step($old_state)
 	{
 		$state = parent::enable_step($old_state);

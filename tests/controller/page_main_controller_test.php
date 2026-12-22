@@ -30,6 +30,9 @@ class page_main_controller_test extends \phpbb_database_test_case
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var \phpbb\log\log_interface|\PHPUnit\Framework\MockObject\MockObject */
+	protected $log;
+
 	/**
 	* Define the extensions to be tested
 	*
@@ -86,6 +89,7 @@ class page_main_controller_test extends \phpbb_database_test_case
 		$this->template = $this->getMockBuilder('\phpbb\template\template')
 			->getMock()
 		;
+		$this->log = $this->createMock(\phpbb\log\log_interface::class);
 
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$this->lang = new \phpbb\language\language($lang_loader);
@@ -110,6 +114,7 @@ class page_main_controller_test extends \phpbb_database_test_case
 			))
 			->getMock();
 		$phpbb_extension_manager = new \phpbb_mock_extension_manager($phpbb_root_path);
+		$lang_loader->set_extension_manager($phpbb_extension_manager);
 		$this->page_operator = new \phpbb\pages\operators\page(
 			$cache,
 			$entity_factory,
@@ -131,7 +136,8 @@ class page_main_controller_test extends \phpbb_database_test_case
 			$this->controller_helper,
 			$this->lang,
 			$this->template,
-			$this->user
+			$this->user,
+			$this->log
 		);
 	}
 
@@ -165,6 +171,99 @@ class page_main_controller_test extends \phpbb_database_test_case
 		self::assertInstanceOf('\Symfony\Component\HttpFoundation\Response', $response);
 		self::assertEquals($status_code, $response->getStatusCode());
 		self::assertEquals($page_content, $response->getContent());
+	}
+
+	/**
+	* Verify that an available custom template renders the page.
+	*/
+	public function test_display_uses_available_custom_template()
+	{
+		$db = $this->new_dbal();
+		$db->sql_query("UPDATE phpbb_pages SET page_template = 'pages_custom.html' WHERE page_route = 'page_1'");
+		$this->user->data['is_registered'] = true;
+		$this->template->expects(self::once())->method('get_source_file_for_handle')->with('pages_custom.html')->willReturn('pages_custom.html');
+		$this->log->expects(self::never())->method('add');
+
+		$response = $this->get_controller()->display('page_1');
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('pages_custom.html', $response->getContent());
+	}
+
+	/**
+	* Provide the empty result and exception cases for a missing template source.
+	*
+	* @return array
+	*/
+	public static function missing_template_lookup_data()
+	{
+		return array(
+			'loader error' => array(true),
+			'empty source file' => array(false),
+		);
+	}
+
+	/**
+	* @dataProvider missing_template_lookup_data
+	*/
+	public function test_display_falls_back_when_the_selected_template_is_missing($throw)
+	{
+		$db = $this->new_dbal();
+		$db->sql_query("UPDATE phpbb_pages SET page_template = 'pages_custom.html' WHERE page_route = 'page_1'");
+		$this->user->data['is_registered'] = true;
+		$this->log->expects(self::never())->method('add');
+		$template_names = array();
+		$this->template->expects(self::exactly(2))
+			->method('get_source_file_for_handle')
+			->willReturnCallback(static function ($name) use ($throw, &$template_names) {
+				$template_names[] = $name;
+				if ($name === 'pages_custom.html')
+				{
+					if ($throw)
+					{
+						throw new \Twig\Error\LoaderError('Template not found in /private/board/styles');
+					}
+					return '';
+				}
+				return 'pages_default.html';
+			});
+
+		$response = $this->get_controller()->display('page_1');
+		self::assertSame(array('pages_custom.html', 'pages_default.html'), $template_names);
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('pages_default.html', $response->getContent());
+	}
+
+	/**
+	* Verify that the plain-text error response omits loader details when error rendering also fails.
+	*/
+	public function test_display_hides_loader_details_when_both_page_and_error_templates_are_missing()
+	{
+		$this->user->data['is_registered'] = true;
+		$this->user->data['user_id'] = 2;
+		$this->user->ip = '127.0.0.1';
+		$this->user->style = array('style_name' => 'prosilver');
+		$this->template->expects(self::once())
+			->method('get_source_file_for_handle')
+			->with('pages_default.html')
+			->willThrowException(new \Twig\Error\LoaderError('Template "<missing>" not found in /private/board/styles'));
+		$this->controller_helper->expects(self::once())
+			->method('message')
+			->with('PAGE_RENDER_UNAVAILABLE', array(), 'INFORMATION', 500)
+			->willThrowException(new \Twig\Error\LoaderError('Error template missing in /private/board/styles'));
+		$this->log->expects(self::once())
+			->method('add')
+			->with('critical', 2, '127.0.0.1', 'ACP_PAGES_TEMPLATE_ERROR_LOG', false, array(
+				'page_1',
+				'pages_default.html',
+				'prosilver',
+				'Template &quot;&lt;missing&gt;&quot; not found in /private/board/styles',
+			));
+
+		$response = $this->get_controller()->display('page_1');
+		self::assertSame(500, $response->getStatusCode());
+		self::assertSame('text/plain; charset=UTF-8', $response->headers->get('Content-Type'));
+		self::assertSame('This page is temporarily unavailable.', $response->getContent());
 	}
 
 	/**

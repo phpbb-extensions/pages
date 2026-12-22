@@ -10,7 +10,12 @@
 
 namespace phpbb\pages\controller;
 
+use Symfony\Component\HttpFoundation\Response;
+use Twig\Error\Error as TwigError;
+use Twig\Error\LoaderError;
 use phpbb\exception\http_exception;
+use phpbb\log\log_interface;
+use phpbb\pages\entity\page_interface;
 
 /**
 * Main controller
@@ -35,18 +40,22 @@ class main_controller implements main_interface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var log_interface */
+	protected $log;
+
 	/**
 	* Constructor
 	*
 	* @param \phpbb\auth\auth            $auth          Authentication object
-	* @param \phpbb\pages\operators\page $page_operator Pages operator
+	* @param \phpbb\pages\operators\page_interface $page_operator Pages operator
 	* @param \phpbb\controller\helper    $helper        Controller helper object
 	* @param \phpbb\language\language    $lang          Language object
 	* @param \phpbb\template\template    $template      Template object
 	* @param \phpbb\user                 $user          User object
+	* @param log_interface $log Board log
 	* @access public
 	*/
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\pages\operators\page $page_operator, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\template\template $template, \phpbb\user $user)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\pages\operators\page_interface $page_operator, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\template\template $template, \phpbb\user $user, log_interface $log)
 	{
 		$this->auth = $auth;
 		$this->page_operator = $page_operator;
@@ -54,13 +63,14 @@ class main_controller implements main_interface
 		$this->lang = $lang;
 		$this->template = $template;
 		$this->user = $user;
+		$this->log = $log;
 	}
 
 	/**
 	* Display the page
 	*
 	* @param string $route The route name for a page
-	* @return \Symfony\Component\HttpFoundation\Response A Symfony Response object
+	* @return Response A Symfony Response object
 	* @throws http_exception
 	* @access public
 	*/
@@ -88,16 +98,86 @@ class main_controller implements main_interface
 			'U_VIEW_FORUM'	=> $this->helper->route('phpbb_pages_dynamic_route_' . $page->get_id()),
 		));
 
-		// Send all data to the template file
-		// We do not use @phpbb_pages to allow templates from outside the extension
-		return $this->helper->render($page->get_template(), $page_title);
+		$template = $page->get_template();
+		try
+		{
+			$template = $this->resolve_template($template);
+			if ($template === page_interface::DEFAULT_TEMPLATE)
+			{
+				$this->require_template($template);
+			}
+
+			return $this->helper->render($template, $page_title);
+		}
+		catch (TwigError $exception)
+		{
+			$style_name = htmlspecialchars_decode($this->user->style['style_name'] ?? '', ENT_QUOTES);
+			$details = array_map(static function ($value) {
+				return utf8_encode_ncr(htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+			}, array($page->get_route(), $template, $style_name, $exception->getMessage()));
+			$this->log->add('critical', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_TEMPLATE_ERROR_LOG', false, $details);
+
+			return $this->render_error_page();
+		}
+	}
+
+	/**
+	 * Return a generic HTTP 500 response, with a plain-text fallback if error rendering fails.
+	 *
+	 * @return Response
+	 */
+	private function render_error_page(): Response
+	{
+		try
+		{
+			return $this->helper->message('PAGE_RENDER_UNAVAILABLE', array(), 'INFORMATION', 500);
+		}
+		catch (\Throwable $exception)
+		{
+			// Send the generic message even if phpBB cannot render its error page.
+			return new Response($this->lang->lang('PAGE_RENDER_UNAVAILABLE'), 500, array('Content-Type' => 'text/plain; charset=UTF-8'));
+		}
+	}
+
+	/**
+	* Choose the default when the visitor's style cannot load a custom template.
+	*/
+	private function resolve_template(string $template): string
+	{
+		if ($template === page_interface::DEFAULT_TEMPLATE)
+		{
+			return $template;
+		}
+
+		try
+		{
+			$this->require_template($template);
+			return $template;
+		}
+		catch (LoaderError $exception)
+		{
+			return page_interface::DEFAULT_TEMPLATE;
+		}
+	}
+
+	/**
+	* Verify the visitor's style has a source file for the template.
+	*
+	* @throws LoaderError If the loader cannot resolve the template.
+	*/
+	private function require_template(string $template): void
+	{
+		if ($this->template->get_source_file_for_handle($template) === '')
+		{
+			throw new LoaderError('No source file found for template "' . $template . '".');
+		}
 	}
 
 	/**
 	* Load the page data
 	*
 	* @param string $route The route name for a page
-	* @return \phpbb\pages\entity\page_interface $entity The entity object
+	* @return page_interface $entity The entity object
 	* @throws http_exception
 	* @access public
 	*/

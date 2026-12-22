@@ -35,6 +35,9 @@ services:
             - '@template'
             - '@user'
             - '@pagination'
+            - '@config'
+            - '@path_helper'
+            - '@text_formatter.data_access'
             - '@dispatcher'
             - '%core.root_path%'
             - '%core.php_ext%'
@@ -55,6 +58,7 @@ services:
             - '@language'
             - '@template'
             - '@user'
+            - '@log'
 
     phpbb.pages.icon_storage:
         class: phpbb\pages\storage\icon_storage
@@ -79,6 +83,7 @@ services:
         class: phpbb\pages\textformatter\litedown
         arguments:
             - '@service_container'
+            - '@event_dispatcher'
 
     phpbb.pages.text_formatter.cache:
         class: phpbb\pages\textformatter\cache
