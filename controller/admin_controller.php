@@ -46,6 +46,18 @@ class admin_controller implements admin_interface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var \phpbb\pagination */
+	protected $pagination;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\path_helper */
+	protected $path_helper;
+
+	/** @var \phpbb\textformatter\data_access */
+	protected $text_formatter_data;
+
 	/** @var ContainerInterface */
 	protected $container;
 
@@ -73,13 +85,17 @@ class admin_controller implements admin_interface
 	 * @param \phpbb\request\request                $request          Request object
 	 * @param \phpbb\template\template              $template         Template object
 	 * @param \phpbb\user                           $user             User object
-	 * @param ContainerInterface                    $phpbb_container  Service container interface
+	 * @param \phpbb\pagination                     $pagination       Pagination service
+	 * @param \phpbb\config\config                  $config           Board configuration
+	 * @param \phpbb\path_helper                    $path_helper      Board path helper
+	 * @param \phpbb\textformatter\data_access      $text_formatter_data Text formatter data access
+	 * @param ContainerInterface                    $phpbb_container  Service container for fresh page entities
 	 * @param \phpbb\event\dispatcher_interface     $phpbb_dispatcher Event dispatcher
 	 * @param string                                $root_path        phpBB root path
 	 * @param string                                $php_ext          phpEx
 	 * @access public
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page_interface $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page_interface $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, \phpbb\pagination $pagination, \phpbb\config\config $config, \phpbb\path_helper $path_helper, \phpbb\textformatter\data_access $text_formatter_data, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
 	{
 		$this->cache = $cache;
 		$this->route_cache = $route_cache;
@@ -90,6 +106,10 @@ class admin_controller implements admin_interface
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
+		$this->pagination = $pagination;
+		$this->config = $config;
+		$this->path_helper = $path_helper;
+		$this->text_formatter_data = $text_formatter_data;
 		$this->container = $phpbb_container;
 		$this->dispatcher = $phpbb_dispatcher;
 		$this->root_path = $root_path;
@@ -106,8 +126,6 @@ class admin_controller implements admin_interface
 	{
 		add_form_key('phpbb_pages_purge_icons');
 
-		/* @var $pagination \phpbb\pagination */
-		$pagination = $this->container->get('pagination');
 		$start		= $this->request->variable('start', 0);
 		$total		= $this->page_operator->get_total_pages();
 		$limit		= 25;
@@ -141,7 +159,7 @@ class admin_controller implements admin_interface
 			));
 		}
 
-		$pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, $limit, $start);
+		$this->pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, $limit, $start);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
@@ -376,17 +394,16 @@ class admin_controller implements admin_interface
 	 */
 	private function get_preview_smilies(): array
 	{
-		$config = $this->container->get('config');
-		$path = rtrim($config['smilies_path'], '/');
+		$path = rtrim($this->config['smilies_path'], '/');
 		$segments = explode('/', $path);
 		if (!preg_match('#\A[\p{L}\p{N}_. -]+(?:/[\p{L}\p{N}_. -]+)*\z#u', $path) || array_intersect($segments, array('.', '..')))
 		{
 			return array();
 		}
 
-		$directory = $this->container->get('path_helper')->get_web_root_path() . url_helper::encode_url_path($path) . '/';
+		$directory = $this->path_helper->get_web_root_path() . url_helper::encode_url_path($path) . '/';
 		$urls = array();
-		foreach ($this->container->get('text_formatter.data_access')->get_smilies() as $smiley)
+		foreach ($this->text_formatter_data->get_smilies() as $smiley)
 		{
 			$file = $smiley['smiley_url'];
 			if (preg_match('/\A[\p{L}\p{N}_. -]+\.(?:avif|gif|jpe?g|png|svg|webp)\z/iu', $file))
@@ -605,8 +622,7 @@ class admin_controller implements admin_interface
 		$bbcode_help = $this->helper->route('phpbb_help_bbcode_controller');
 		$bbcode_enabled = $entity->content_bbcode_enabled();
 		$smilies_enabled = $entity->content_smilies_enabled();
-		$config = $this->container->get('config');
-		$route_url = generate_board_url() . '/' . (empty($config['enable_mod_rewrite']) ? 'app.' . $this->php_ext . '/' : '');
+		$route_url = generate_board_url() . '/' . (empty($this->config['enable_mod_rewrite']) ? 'app.' . $this->php_ext . '/' : '');
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(

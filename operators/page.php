@@ -340,7 +340,7 @@ class page implements page_interface
 	* @param array|null $installed_styles Installed style data, if already loaded
 	* @return array
 	*/
-	public function get_page_template_styles(?array $installed_styles = null)
+	public function get_page_template_styles($installed_styles = null)
 	{
 		$templates = array();
 		$templates_by_style = array();

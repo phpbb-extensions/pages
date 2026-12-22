@@ -54,10 +54,17 @@ class m13_link_order extends \phpbb\db\migration\migration
 	 */
 	public function seed_link_order()
 	{
+		$pages_table = $this->table_prefix . 'pages';
+		if (!$this->db_tools->sql_column_exists($pages_table, 'page_order'))
+		{
+			// An install using the current schema has no legacy order to copy.
+			return;
+		}
+
 		$links_table = $this->table_prefix . 'pages_pages_links';
 		$sql = 'SELECT ppl.page_id, ppl.page_link_id
 			FROM ' . $links_table . ' ppl
-			JOIN ' . $this->table_prefix . 'pages p ON p.page_id = ppl.page_id
+			JOIN ' . $pages_table . ' p ON p.page_id = ppl.page_id
 			ORDER BY ppl.page_link_id, p.page_order, ppl.page_id';
 		$result = $this->db->sql_query($sql);
 		$links = $this->db->sql_fetchrowset($result);

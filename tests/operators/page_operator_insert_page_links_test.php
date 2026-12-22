@@ -125,13 +125,18 @@ class page_operator_insert_page_links_test extends page_operator_base
 
 			$tools->perform_schema_changes($seed->update_schema());
 			$seed->seed_link_order();
+			self::assertFalse($cleanup->effectively_installed());
 			$tools->perform_schema_changes($cleanup->update_schema());
 
 			self::assertFalse($tools->sql_column_exists($pages, 'page_order'));
-			$result = $this->db->sql_query('SELECT page_id FROM ' . $links . ' ORDER BY page_link_id, link_order');
-			$ordered = array_column($this->db->sql_fetchrowset($result), 'page_id');
+			self::assertTrue($cleanup->effectively_installed());
+			$seed->seed_link_order();
+
+			$result = $this->db->sql_query('SELECT page_id, link_order FROM ' . $links . ' ORDER BY page_link_id, link_order');
+			$rows = $this->db->sql_fetchrowset($result);
 			$this->db->sql_freeresult($result);
-			self::assertSame(array($second, $third, $first, $second, $first), array_map('intval', $ordered));
+			self::assertSame(array($second, $third, $first, $second, $first), array_map('intval', array_column($rows, 'page_id')));
+			self::assertSame(array(1, 2, 3, 1, 2), array_map('intval', array_column($rows, 'link_order')));
 		}
 		finally
 		{
