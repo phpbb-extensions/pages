@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Fotrad – efter teamlänken',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Snabblänkar – överst i menyn',
 	'QUICK_LINK_MENU_AFTER'				=> 'Snabblänkar – nederst i menyn',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigeringsfält',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Fotrad',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Snabblänkar',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Andra platser',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Före FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Efter FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Före brödsmulorna',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Efter brödsmulorna',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Före tidszonen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Efter tidszonen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Före teamlänken',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Efter teamlänken',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Överst i menyn',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Nederst i menyn',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Före upphovsrättsmeddelandet',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Efter upphovsrättsmeddelandet',
 ));

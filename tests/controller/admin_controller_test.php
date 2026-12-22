@@ -249,7 +249,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('', $this->assigned_vars['PAGES_ROUTE']);
 		self::assertCount(2, $this->blocks['page_template_options']);
 		self::assertSame('Pages & child style, prosilver', $this->assigned_vars['PAGE_TEMPLATE_STYLES']);
-		self::assertCount(2, $this->blocks['page_link_options']);
+		self::assertCount(2, $this->blocks['page_link_groups'][0]['OPTIONS']);
 		self::assertSame(1, admin_test_state::$custom_bbcodes_displayed);
 	}
 
@@ -405,8 +405,8 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('https://board.example.com/forum/', $this->assigned_vars['PAGES_ROUTE_URL']);
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->assigned_vars['U_VIEW_PAGE']);
-		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
-		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_groups'][0]['OPTIONS'][0]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_groups'][0]['OPTIONS'][1]['S_SELECTED']);
 		self::assertSame(0, $this->assigned_vars['S_PARSE_BBCODE_CHECKED']);
 	}
 
@@ -435,8 +435,8 @@ class admin_controller_test extends \phpbb_database_test_case
 		$method->setAccessible(true);
 		$method->invoke($this->controller, 1);
 
-		self::assertTrue($this->blocks['page_link_options'][0]['S_SELECTED']);
-		self::assertTrue($this->blocks['page_link_options'][1]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_groups'][0]['OPTIONS'][0]['S_SELECTED']);
+		self::assertTrue($this->blocks['page_link_groups'][0]['OPTIONS'][1]['S_SELECTED']);
 	}
 
 	public function test_add_page_rejects_invalid_form_and_entity_values()

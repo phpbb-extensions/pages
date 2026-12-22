@@ -156,4 +156,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Sidefod – efter linket til holdet',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Hurtige links – øverst i menuen',
 	'QUICK_LINK_MENU_AFTER'				=> 'Hurtige links – nederst i menuen',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigationslinje',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Sidefod',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Hurtige links',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Andre placeringer',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Før OSS',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Efter OSS',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Før brødkrummerne',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Efter brødkrummerne',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Før tidszonen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Efter tidszonen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Før linket til holdet',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Efter linket til holdet',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Øverst i menuen',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Nederst i menuen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Før ophavsretsangivelsen',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Efter ophavsretsangivelsen',
 ));

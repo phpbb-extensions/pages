@@ -350,17 +350,29 @@ TWIG
 		$this->login();
 		$this->admin_login();
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=add&sid={$this->sid}");
+		self::assertSame(array('Navigation bar', 'Quick links', 'Footer'), $crawler->filter('#page_links .pages-link-group-title')->each(function ($title) {
+			return $title->text();
+		}));
+		self::assertSame(array(
+			array('Before FAQ', 'After FAQ', 'Before breadcrumbs', 'After breadcrumbs'),
+			array('Top of menu', 'Bottom of menu'),
+			array('Before time zone', 'After time zone', 'Before team link', 'After team link', 'Before copyright', 'After copyright'),
+		), $crawler->filter('#page_links .pages-link-group')->each(function ($group) {
+			return $group->filter('label')->each(function ($label) {
+				return trim($label->text());
+			});
+		}));
 		$locations = $crawler->filter('#page_links label')->each(function ($label) {
 			return array('label' => trim($label->text()), 'id' => (int) $label->filter('input')->attr('value'));
 		});
 		$location_ids = array_column($locations, 'id', 'label');
-		$above_copyright = $this->lang('FOOTER_COPYRIGHT_BEFORE');
-		$above_privacy = $this->lang('FOOTER_COPYRIGHT_AFTER');
+		$above_copyright = $this->lang('ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE');
+		$above_privacy = $this->lang('ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER');
 		self::assertArrayHasKey($above_copyright, $location_ids);
 		self::assertArrayHasKey($above_privacy, $location_ids);
 
 		$route = $this->create_page('Community Guidelines', 'Public guidelines', array(
-			'page_links' => array($location_ids[$above_copyright], $location_ids[$above_privacy], $location_ids[$this->lang('NAV_BAR_LINKS_BEFORE')]),
+			'page_links' => array($location_ids[$above_copyright], $location_ids[$above_privacy], $location_ids[$this->lang('ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE')]),
 			'page_icon_font' => 'book',
 		));
 		$this->create_page('Member Guidelines', 'Member guidelines', array(

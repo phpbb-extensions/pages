@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Voettekst – na de teamlink',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Snelle links – bovenaan het menu',
 	'QUICK_LINK_MENU_AFTER'				=> 'Snelle links – onderaan het menu',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigatiebalk',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Voettekst',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Snelle links',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Andere locaties',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Vóór de FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Na de FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Vóór de broodkruimels',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Na de broodkruimels',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Vóór de tijdzone',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Na de tijdzone',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Vóór de teamlink',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Na de teamlink',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Bovenaan het menu',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Onderaan het menu',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Vóór de copyrightvermelding',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Na de copyrightvermelding',
 ));

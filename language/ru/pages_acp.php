@@ -156,4 +156,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Подвал – после ссылки «Наша команда»',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Ссылки – вверху меню',
 	'QUICK_LINK_MENU_AFTER'				=> 'Ссылки – внизу меню',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Панель навигации',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Подвал',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Ссылки',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Другие места',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Перед FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'После FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Перед цепочкой навигации',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'После цепочки навигации',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Перед часовым поясом',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'После часового пояса',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Перед ссылкой «Наша команда»',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'После ссылки «Наша команда»',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Вверху меню',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Внизу меню',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Перед уведомлением об авторских правах',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'После уведомления об авторских правах',
 ));

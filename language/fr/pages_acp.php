@@ -157,4 +157,22 @@ $lang = array_merge($lang, [
 	'FOOTER_TEAMS_AFTER'				=> 'Pied de page – après le lien de l’équipe',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Accès rapide – en haut du menu',
 	'QUICK_LINK_MENU_AFTER'				=> 'Accès rapide – en bas du menu',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Barre de navigation',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Pied de page',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Accès rapide',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Autres emplacements',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Avant la FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Après la FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Avant le fil d’Ariane',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Après le fil d’Ariane',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Avant le fuseau horaire',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Après le fuseau horaire',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Avant le lien de l’équipe',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Après le lien de l’équipe',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'En haut du menu',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'En bas du menu',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Avant la mention de droits d’auteur',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Après la mention de droits d’auteur',
 ]);

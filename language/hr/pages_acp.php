@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Podnožje – iza poveznice na tim',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Link(o)Bir – na vrhu izbornika',
 	'QUICK_LINK_MENU_AFTER'				=> 'Link(o)Bir – na dnu izbornika',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigacija',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Podnožje',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Link(o)Bir',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Ostala mjesta',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Ispred ČPP-a',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Iza ČPP-a',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Ispred navigacijskog puta',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Iza navigacijskog puta',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Ispred vremenske zone',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Iza vremenske zone',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Ispred poveznice na tim',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Iza poveznice na tim',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Na vrhu izbornika',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Na dnu izbornika',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Ispred obavijesti o autorskim pravima',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Iza obavijesti o autorskim pravima',
 ));

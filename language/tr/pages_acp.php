@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Sayfa altı – takım bağlantısından sonra',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Hızlı bağlantılar – menünün en üstünde',
 	'QUICK_LINK_MENU_AFTER'				=> 'Hızlı bağlantılar – menünün en altında',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Gezinme çubuğu',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Sayfa altı',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Hızlı bağlantılar',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Diğer konumlar',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'SSS bağlantısından önce',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'SSS bağlantısından sonra',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Gezinme yolundan önce',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Gezinme yolundan sonra',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Saat diliminden önce',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Saat diliminden sonra',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Takım bağlantısından önce',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Takım bağlantısından sonra',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Menünün en üstünde',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Menünün en altında',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Telif hakkı bildiriminden önce',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Telif hakkı bildiriminden sonra',
 ));

@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'الشريط السفلي – بعد رابط فريق الموقع',
 	'QUICK_LINK_MENU_BEFORE'			=> 'الروابط السريعة – أعلى القائمة',
 	'QUICK_LINK_MENU_AFTER'				=> 'الروابط السريعة – أسفل القائمة',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'شريط التنقل',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'الشريط السفلي',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'الروابط السريعة',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'مواقع أخرى',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'قبل الأسئلة الشائعة',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'بعد الأسئلة الشائعة',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'قبل مسار التنقل',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'بعد مسار التنقل',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'قبل المنطقة الزمنية',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'بعد المنطقة الزمنية',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'قبل رابط فريق الموقع',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'بعد رابط فريق الموقع',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'أعلى القائمة',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'أسفل القائمة',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'قبل حقوق النشر',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'بعد حقوق النشر',
 ));

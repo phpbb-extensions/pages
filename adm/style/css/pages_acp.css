@@ -584,9 +584,20 @@ html .pages-acp .pages-segments > label > input[type="radio"] {
 	color: #4d6072;
 }
 
+.pages-link-group + .pages-link-group {
+	border-top: 1px solid var(--pages-border);
+}
+
+.pages-link-group-title {
+	font-size: 12px;
+	font-weight: 700;
+	padding: 7px 10px 3px;
+}
+
 .pages-link-options label {
 	font-size: 12px;
 	padding: 7px 10px;
+	padding-inline-start: 16px;
 }
 
 .pages-link-options label + label {

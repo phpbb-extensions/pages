@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Rodapé – depois da ligação à equipa',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Ligações rápidas – no topo do menu',
 	'QUICK_LINK_MENU_AFTER'				=> 'Ligações rápidas – no fim do menu',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Barra de navegação',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Rodapé',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Ligações rápidas',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Outras localizações',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Antes das FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Depois das FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Antes do caminho de navegação',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Depois do caminho de navegação',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Antes do fuso horário',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Depois do fuso horário',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Antes da ligação à equipa',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Depois da ligação à equipa',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'No topo do menu',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'No fim do menu',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Antes do aviso de direitos de autor',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Depois do aviso de direitos de autor',
 ));

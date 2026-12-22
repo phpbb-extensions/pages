@@ -157,4 +157,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Patička – za odkazem „Tým“',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Rychlé odkazy – nahoře v nabídce',
 	'QUICK_LINK_MENU_AFTER'				=> 'Rychlé odkazy – dole v nabídce',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigační panel',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Patička',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Rychlé odkazy',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Další umístění',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Před odkazem FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Za odkazem FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Před drobečkovou navigací',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Za drobečkovou navigací',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Před časovou zónou',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Za časovou zónou',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Před odkazem „Tým“',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Za odkazem „Tým“',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Nahoře v nabídce',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Dole v nabídce',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Před upozorněním na autorská práva',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Za upozorněním na autorská práva',
 ));

@@ -152,4 +152,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Pätička – za odkazom „Tím“',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Rýchle odkazy – v hornej časti ponuky',
 	'QUICK_LINK_MENU_AFTER'				=> 'Rýchle odkazy – v dolnej časti ponuky',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Navigačný panel',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Pätička',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Rýchle odkazy',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Ďalšie umiestnenia',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Pred odkazom FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Za odkazom FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Pred omrvinkovou navigáciou',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Za omrvinkovou navigáciou',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Pred časovou zónou',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Za časovou zónou',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Pred odkazom „Tím“',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Za odkazom „Tím“',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'V hornej časti ponuky',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'V dolnej časti ponuky',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Pred upozornením na autorské práva',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Za upozornením na autorské práva',
 ));

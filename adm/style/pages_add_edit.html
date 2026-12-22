@@ -217,8 +217,13 @@
 					<dl>
 						<dt><span id="page_links_label" class="pages-field-label">{{ lang('ACP_PAGES_FORM_LINKS') }}</span><span id="page_links_help">{{ lang('ACP_PAGES_FORM_LINK_LOCATIONS_HELP') }}</span></dt>
 						<dd id="page_links" class="pages-link-options" role="group" aria-labelledby="page_links_label" aria-describedby="page_links_help">
-							{% for option in page_link_options %}
-								<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
+							{% for group in page_link_groups %}
+								<div class="pages-link-group" role="group" aria-labelledby="page_link_group_{{ loop.index }}">
+									<div class="pages-link-group-title" id="page_link_group_{{ loop.index }}">{{ group.LABEL }}</div>
+									{% for option in group.OPTIONS %}
+										<label><input type="checkbox" class="radio" name="page_links[]" value="{{ option.VALUE }}"{% if option.S_SELECTED %} checked{% endif %} /> {{ option.LABEL }}</label>
+									{% endfor %}
+								</div>
 							{% endfor %}
 						</dd>
 					</dl>

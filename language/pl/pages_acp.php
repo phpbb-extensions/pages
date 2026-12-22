@@ -156,4 +156,22 @@ $lang = array_merge($lang, array(
 	'FOOTER_TEAMS_AFTER'				=> 'Stopka – po linku do zespołu administracyjnego',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Szybkie linki – na górze menu',
 	'QUICK_LINK_MENU_AFTER'				=> 'Szybkie linki – na dole menu',
+
+	// Grouped link locations in the page editor
+	'ACP_PAGES_LINK_GROUP_NAVIGATION'					=> 'Pasek nawigacji',
+	'ACP_PAGES_LINK_GROUP_FOOTER'						=> 'Stopka',
+	'ACP_PAGES_LINK_GROUP_QUICK_LINKS'					=> 'Szybkie linki',
+	'ACP_PAGES_LINK_GROUP_OTHER'						=> 'Inne lokalizacje',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE'		=> 'Przed FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_AFTER'			=> 'Po FAQ',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_BEFORE'		=> 'Przed ścieżką nawigacji',
+	'ACP_PAGES_LINK_OPTION_NAV_BAR_CRUMBS_AFTER'		=> 'Po ścieżce nawigacji',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_BEFORE'		=> 'Przed strefą czasową',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TIMEZONE_AFTER'		=> 'Po strefie czasowej',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_BEFORE'			=> 'Przed linkiem do zespołu administracyjnego',
+	'ACP_PAGES_LINK_OPTION_FOOTER_TEAMS_AFTER'			=> 'Po linku do zespołu administracyjnego',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_BEFORE'		=> 'Na górze menu',
+	'ACP_PAGES_LINK_OPTION_QUICK_LINK_MENU_AFTER'		=> 'Na dole menu',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE'		=> 'Przed informacją o prawach autorskich',
+	'ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER'		=> 'Po informacji o prawach autorskich',
 ));

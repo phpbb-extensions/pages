@@ -772,20 +772,50 @@ class admin_controller implements admin_interface
 		// Get all page links assigned to the page (if it's being edited)
 		if ($current === null)
 		{
-			$current = $page_id ? array_column($this->page_operator->get_page_links(array($page_id)), 'page_link_id') : array();
+			$current = $page_id ? array_column($this->page_operator->get_page_links([$page_id]), 'page_link_id') : [];
 		}
 
-		// Get all link location names and identifiers
-		$link_locations = $this->page_operator->get_link_locations();
+		$groups = [
+			'ACP_PAGES_LINK_GROUP_NAVIGATION'	=> ['NAV_BAR_LINKS_BEFORE', 'NAV_BAR_LINKS_AFTER', 'NAV_BAR_CRUMBS_BEFORE', 'NAV_BAR_CRUMBS_AFTER'],
+			'ACP_PAGES_LINK_GROUP_QUICK_LINKS'	=> ['QUICK_LINK_MENU_BEFORE', 'QUICK_LINK_MENU_AFTER'],
+			'ACP_PAGES_LINK_GROUP_FOOTER'		=> ['FOOTER_TIMEZONE_BEFORE', 'FOOTER_TIMEZONE_AFTER', 'FOOTER_TEAMS_BEFORE', 'FOOTER_TEAMS_AFTER', 'FOOTER_COPYRIGHT_BEFORE', 'FOOTER_COPYRIGHT_AFTER'],
+		];
+		$known_locations = array_fill_keys(array_merge(...array_values($groups)), []);
+		$other_options = [];
 
-		// Set the options list template vars
-		foreach ($link_locations as $link)
+		foreach ($this->page_operator->get_link_locations() as $link)
 		{
-			$this->template->assign_block_vars('page_link_options', array(
+			$location = $link['page_link_location'];
+			$is_known = isset($known_locations[$location]);
+			$option = [
 				'VALUE'			=> $link['page_link_id'],
-				'LABEL'			=> $this->lang->lang($link['page_link_location']),
+				'LABEL'			=> $this->lang->lang($is_known ? 'ACP_PAGES_LINK_OPTION_' . $location : $location),
 				'S_SELECTED'	=> in_array($link['page_link_id'], $current),
-			));
+			];
+			if ($is_known)
+			{
+				$known_locations[$location][] = $option;
+			}
+			else
+			{
+				$other_options[] = $option;
+			}
+		}
+
+		$group_options = [];
+		foreach ($groups as $group => $locations)
+		{
+			$matching_locations = array_intersect_key($known_locations, array_flip($locations));
+			$group_options[$group] = array_merge(...array_values($matching_locations));
+		}
+		$group_options['ACP_PAGES_LINK_GROUP_OTHER'] = $other_options;
+
+		foreach (array_filter($group_options) as $group => $options)
+		{
+			$this->template->assign_block_vars('page_link_groups', [
+				'LABEL'		=> $this->lang->lang($group),
+				'OPTIONS'	=> $options,
+			]);
 		}
 	}
 }
