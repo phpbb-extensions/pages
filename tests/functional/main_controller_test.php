@@ -301,7 +301,7 @@ TWIG
 	}
 
 	/**
-	 * Test each breadcrumb list maintains its own position sequence
+	 * Test breadcrumb list positions and shortcut group dividers
 	 */
 	public function test_breadcrumb_positions()
 	{
@@ -311,7 +311,7 @@ TWIG
 		$this->create_page('First Breadcrumb Page', 'First breadcrumb page', array(
 			'page_links' => array(3),
 		));
-		$this->create_page('Second Breadcrumb Page', 'Second breadcrumb page', array(
+		$route = $this->create_page('Second Breadcrumb Page', 'Second breadcrumb page', array(
 			'page_links' => array(3),
 		));
 		$this->create_page('Third Breadcrumb Page', 'Third breadcrumb page', array(
@@ -321,7 +321,7 @@ TWIG
 			'page_links' => array(4),
 		));
 
-		$crawler = self::request('GET', "index.php?sid={$this->sid}");
+		$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
 		$page_positions = $crawler->filter('#nav-breadcrumbs > li.icon-pages')->each(function ($node) {
 			return $node->filter('meta[itemprop="position"]')->each(function ($position) {
 				return (int) $position->attr('content');
@@ -333,5 +333,13 @@ TWIG
 
 		self::assertSame(array(array(1), array(1), array(1), array(1)), $page_positions);
 		self::assertSame(range(1, count($core_positions)), $core_positions);
+
+		$shortcuts = $crawler->filter('#nav-breadcrumbs > li.icon-pages');
+		self::assertSame(1, $shortcuts->filter('.pages-breadcrumb-divider-after')->count());
+		self::assertSame(1, $shortcuts->filter('.pages-breadcrumb-divider-before')->count());
+		self::assertStringContainsString('Second Breadcrumb Page', $shortcuts->filter('.pages-breadcrumb-divider-after')->text());
+		self::assertStringContainsString('Third Breadcrumb Page', $shortcuts->filter('.pages-breadcrumb-divider-before')->text());
+		self::assertSame('Second Breadcrumb Page', $crawler->filter('#nav-breadcrumbs > li.breadcrumbs:not(.icon-pages) .crumb')->last()->text());
+	}
 	}
 }

@@ -1,3 +1,35 @@
+#nav-breadcrumbs > .pages-breadcrumb-divider-before,
+#nav-breadcrumbs > .pages-breadcrumb-divider-after {
+	position: relative;
+}
+
+#nav-breadcrumbs > .pages-breadcrumb-divider-before {
+	margin-inline-start: 8px;
+}
+
+#nav-breadcrumbs > .pages-breadcrumb-divider-after {
+	margin-inline-end: 15px;
+}
+
+.pages-breadcrumb-divider-before::before,
+.pages-breadcrumb-divider-after::after {
+	content: '';
+	position: absolute;
+	inset-block: 0;
+	margin-block: auto;
+	height: 1em;
+	border-inline-start: 1px solid currentColor;
+	opacity: .35;
+}
+
+.pages-breadcrumb-divider-before::before {
+	inset-inline-start: -8px;
+}
+
+.pages-breadcrumb-divider-after::after {
+	inset-inline-end: -8px;
+}
+
 .pages-link-icon {
 	display: inline-block;
 	position: relative;
