@@ -40,16 +40,35 @@ class litedown
 	 */
 	public function parse($text, $allow_bbcode, $allow_urls, $allow_smilies, $decode_entities = true)
 	{
+		// Apply the same per-message formatter policy as the regular Pages parser.
+		// Otherwise listeners can inherit options from an earlier parse in this request.
+		$options = $this->container->get('dispatcher')->trigger_event('core.message_parser_check_message', array(
+			'allow_bbcode' => (bool) $allow_bbcode,
+			'allow_magic_url' => (bool) $allow_urls,
+			'allow_smilies' => (bool) $allow_smilies,
+			'allow_img_bbcode' => true,
+			'allow_flash_bbcode' => true,
+			'allow_quote_bbcode' => true,
+			'allow_url_bbcode' => true,
+			'update_this_message' => true,
+			'mode' => 'phpbb_pages',
+			'message' => $text,
+			'bbcode_bitfield' => '',
+			'bbcode_uid' => '',
+			'return' => false,
+			'warn_msg' => array(),
+		));
+
 		/** @var \phpbb\textformatter\s9e\parser $parser */
 		$parser = $this->container->get('phpbb.pages.text_formatter.parser');
 
-		$allow_bbcode ? $parser->enable_bbcodes() : $parser->disable_bbcodes();
-		$allow_urls ? $parser->enable_magic_url() : $parser->disable_magic_url();
-		$allow_smilies ? $parser->enable_smilies() : $parser->disable_smilies();
-		$parser->enable_bbcode('img');
-		$parser->enable_bbcode('flash');
-		$parser->enable_bbcode('quote');
-		$parser->enable_bbcode('url');
+		$options['allow_bbcode'] ? $parser->enable_bbcodes() : $parser->disable_bbcodes();
+		$options['allow_magic_url'] ? $parser->enable_magic_url() : $parser->disable_magic_url();
+		$options['allow_smilies'] ? $parser->enable_smilies() : $parser->disable_smilies();
+		foreach (array('img', 'flash', 'quote', 'url') as $bbcode)
+		{
+			$options['allow_' . $bbcode . '_bbcode'] ? $parser->enable_bbcode($bbcode) : $parser->disable_bbcode($bbcode);
+		}
 		$parser->set_vars(array(
 			'max_font_size'  => 0,
 			'max_img_height' => 0,
@@ -58,7 +77,7 @@ class litedown
 			'max_urls'       => 0,
 		));
 
-		return $parser->parse($decode_entities ? html_entity_decode($text, ENT_QUOTES) : $text);
+		return $parser->parse($decode_entities ? html_entity_decode($options['message'], ENT_QUOTES) : $options['message']);
 	}
 
 	/**

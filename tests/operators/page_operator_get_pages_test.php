@@ -26,7 +26,6 @@ class page_operator_get_pages_test extends page_operator_base
 				[
 					[
 						'page_id' => 1,
-						'page_order' => 1,
 						'page_description' => 'description_1',
 						'page_description_display' => 0,
 						'page_route' => 'page_1',
@@ -39,7 +38,6 @@ class page_operator_get_pages_test extends page_operator_base
 					],
 					[
 						'page_id' => 2,
-						'page_order' => 2,
 						'page_description' => 'description_2',
 						'page_description_display' => 0,
 						'page_route' => 'page_2',
@@ -52,7 +50,6 @@ class page_operator_get_pages_test extends page_operator_base
 					],
 					[
 						'page_id' => 3,
-						'page_order' => 3,
 						'page_description' => 'description_3',
 						'page_description_display' => 0,
 						'page_route' => 'page_3',
@@ -65,7 +62,6 @@ class page_operator_get_pages_test extends page_operator_base
 					],
 					[
 						'page_id' => 4,
-						'page_order' => 4,
 						'page_description' => 'description_4',
 						'page_description_display' => 0,
 						'page_route' => 'page_4',
@@ -84,7 +80,6 @@ class page_operator_get_pages_test extends page_operator_base
 				[
 					[
 						'page_id' => 3,
-						'page_order' => 3,
 						'page_description' => 'description_3',
 						'page_description_display' => 0,
 						'page_route' => 'page_3',
@@ -116,7 +111,6 @@ class page_operator_get_pages_test extends page_operator_base
 		// Map the fields to the getters
 		$map = [
 			'page_id'					=> 'get_id',
-			'page_order' 				=> 'get_order',
 			'page_description'			=> 'get_description',
 			'page_description_display'	=> 'get_description_display',
 			'page_route'				=> 'get_route',

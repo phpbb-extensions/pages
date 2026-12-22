@@ -47,4 +47,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>增加了一个单页</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>修改了一个单页</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>删除了一个单页</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG'	=> '<strong>页面链接顺序已更新</strong><br />» %s',
+	'ACP_PAGES_TEMPLATE_ERROR_LOG'	=> '<strong>页面模板错误</strong><br />页面: %1$s<br />模板: %2$s<br />样式: %3$s<br />%4$s',
 ));

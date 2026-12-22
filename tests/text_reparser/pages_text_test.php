@@ -66,6 +66,11 @@ class pages_text_test extends \phpbb_textreparser_test_row_based_plugin
 		self::assertSame($text, $this->get_rows(array(2))[0]['text']);
 	}
 
+	/**
+	* Provide email link cases for reparsing with and without automatic links enabled.
+	*
+	* @return array
+	*/
 	public static function automatic_email_data()
 	{
 		$plain = '<t>Write to admin@example.com for help.</t>';

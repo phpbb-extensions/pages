@@ -39,4 +39,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'Den anmodede side “%s” er ikke tilgængelig.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Denne side er midlertidigt utilgængelig.',
 ));

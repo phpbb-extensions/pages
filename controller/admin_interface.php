@@ -26,6 +26,13 @@ interface admin_interface
 	public function display_pages();
 
 	/**
+	* Display or update the order of links within a location.
+	*
+	* @return void
+	*/
+	public function order_links();
+
+	/**
 	* Add a page
 	*
 	* @return void
@@ -41,6 +48,13 @@ interface admin_interface
 	* @access public
 	*/
 	public function edit_page($page_id);
+
+	/**
+	* Render draft page content without saving.
+	*
+	* @return void
+	*/
+	public function preview_page();
 
 	/**
 	* Delete a page

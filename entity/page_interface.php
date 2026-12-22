@@ -17,6 +17,8 @@ namespace phpbb\pages\entity;
 */
 interface page_interface
 {
+	public const DEFAULT_TEMPLATE = 'pages_default.html';
+
 	/**
 	* Load the data from the database for a page
 	*
@@ -57,7 +59,7 @@ interface page_interface
 	* Save the current settings to the database
 	*
 	* This must be called before closing or any changes will not be saved!
-	* If adding a page (saving for the first time), you must call insert() or an exeception will be thrown
+	* If adding a page (saving for the first time), you must call insert() or an exception will be thrown
 	*
 	* @return page_interface $this object for chaining calls; load()->set()->save()
 	* @access public
@@ -143,24 +145,6 @@ interface page_interface
 	* @throws \InvalidArgumentException
 	*/
 	public function set_route($route);
-
-	/**
-	* Get order
-	*
-	* @return int order
-	* @access public
-	*/
-	public function get_order();
-
-	/**
-	* Set order
-	*
-	* @param int $order Page sort order
-	* @return page_interface $this object for chaining calls; load()->set()->save()
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function set_order($order);
 
 	/**
 	* Get page template

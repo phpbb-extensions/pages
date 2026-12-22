@@ -47,4 +47,6 @@ $lang = array_merge($lang, [
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>Page ajoutée</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>Page modifiée</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>Page supprimée</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG'	=> '<strong>Ordre des liens vers les pages mis à jour</strong><br />» %s',
+	'ACP_PAGES_TEMPLATE_ERROR_LOG'	=> '<strong>Erreur de modèle de page</strong><br />Page: %1$s<br />Modèle: %2$s<br />Style: %3$s<br />%4$s',
 ]);

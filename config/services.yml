@@ -55,6 +55,7 @@ services:
             - '@language'
             - '@template'
             - '@user'
+            - '@log'
 
     phpbb.pages.icon_storage:
         class: phpbb\pages\storage\icon_storage

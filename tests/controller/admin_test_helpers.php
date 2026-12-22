@@ -40,6 +40,11 @@ function display_custom_bbcodes()
 	admin_test_state::$custom_bbcodes_displayed++;
 }
 
+function header($header)
+{
+	// Controller tests capture the JSON payload without sending HTTP headers.
+}
+
 namespace phpbb\pages\acp;
 
 function confirm_box($check, $title = '', $hidden = '')

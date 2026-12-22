@@ -35,7 +35,6 @@ class page_operator_add_page_test extends page_operator_base
 			->set_description('description_added')
 			->set_description_display(0)
 			->set_content('message_added')
-			->set_order(5)
 			->set_page_display(1)
 			->set_page_display_to_guests(1)
 			->set_page_title_switch(0)

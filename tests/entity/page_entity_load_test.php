@@ -28,7 +28,6 @@ class page_entity_load_test extends page_entity_base
 				1, '',
 				array(
 					'page_id' => 1,
-					'page_order' => 1,
 					'page_route' => 'page_1',
 					'page_title' => 'title_1',
 					'page_description' => 'description_1',
@@ -44,7 +43,6 @@ class page_entity_load_test extends page_entity_base
 				2, '',
 				array(
 					'page_id' => 2,
-					'page_order' => 2,
 					'page_route' => 'page_2',
 					'page_title' => 'title_2',
 					'page_description' => 'description_2',
@@ -60,7 +58,6 @@ class page_entity_load_test extends page_entity_base
 				0, 'page_3',
 				array(
 					'page_id' => 3,
-					'page_order' => 1,
 					'page_route' => 'page_3',
 					'page_title' => 'title_3',
 					'page_description' => 'description_3',
@@ -76,7 +73,6 @@ class page_entity_load_test extends page_entity_base
 				0, 'page_4',
 				array(
 					'page_id' => 4,
-					'page_order' => 2,
 					'page_route' => 'page_4',
 					'page_title' => 'title_4',
 					'page_description' => 'description_4',
@@ -110,7 +106,6 @@ class page_entity_load_test extends page_entity_base
 		// Map the fields to the getters
 		$map = array(
 			'page_id'					=> 'get_id',
-			'page_order' 				=> 'get_order',
 			'page_description'			=> 'get_description',
 			'page_description_display'	=> 'get_description_display',
 			'page_route'				=> 'get_route',

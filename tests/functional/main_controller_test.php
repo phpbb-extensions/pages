@@ -15,6 +15,91 @@ namespace phpbb\pages\tests\functional;
 */
 class main_controller_test extends pages_functional_base
 {
+	/**
+	* Verify style-specific template fallback and logging of loader details without exposing them to visitors.
+	*/
+	public function test_template_fallback_is_per_style_and_loader_errors_are_private()
+	{
+		global $phpbb_root_path;
+
+		$this->login();
+		$this->admin_login();
+		$style_path = uniqid('pages_template_style_');
+		$style_name = $style_path . ' & template';
+		$style_dir = $phpbb_root_path . 'styles/' . $style_path;
+		$template_dir = $style_dir . '/template';
+		$template = 'pages_visitor_style.html';
+		$broken_template = 'pages_visitor_broken.html';
+		$error_template = 'message_body.html';
+		self::assertTrue(mkdir($template_dir, 0777, true));
+
+		try
+		{
+			file_put_contents($template_dir . '/' . $template, "{% include 'overall_header.html' %}<p class=\"visitor-template\">{{ PAGE_CONTENT }}</p>{% include 'overall_footer.html' %}");
+			file_put_contents($template_dir . '/' . $broken_template, "{% include 'pages_fixture_missing_partial.html' %}");
+
+			$result = $this->db->sql_query("SELECT style_id FROM " . STYLES_TABLE . " WHERE style_path = 'prosilver'");
+			$parent_id = (int) $this->db->sql_fetchfield('style_id', false, $result);
+			$this->db->sql_freeresult($result);
+			$this->db->sql_query('INSERT INTO ' . STYLES_TABLE . ' ' . $this->db->sql_build_array('INSERT', array(
+				'style_name' => htmlspecialchars($style_name, ENT_COMPAT),
+				'style_path' => $style_path,
+				'style_active' => 1,
+				'style_parent_id' => $parent_id,
+				'style_parent_tree' => 'prosilver',
+			)));
+			$style_id = (int) $this->db->sql_nextid();
+
+			$content = 'Same page on both styles';
+			$route = $this->create_page('Visitor style fallback', $content, array('page_template' => $template));
+			$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
+			self::assertSame($content, trim($crawler->filter('.pages-content')->text()));
+
+			$crawler = self::request('GET', "app.php/{$route}?style={$style_id}&sid={$this->sid}");
+			self::assertSame($content, trim($crawler->filter('.visitor-template')->text()));
+
+			$route = $this->create_page('Visitor with missing partial', $content, array('page_template' => $broken_template));
+			$error_url = "app.php/{$route}?style={$style_id}&sid={$this->sid}";
+			$crawler = self::request('GET', $error_url, array(), false);
+			self::assert_response_html(500);
+			self::assertSame($this->lang('PAGE_RENDER_UNAVAILABLE'), trim($crawler->filter('#message p')->text()));
+			self::assertStringNotContainsString('pages_fixture_missing_partial.html', self::get_content());
+			self::assertStringNotContainsString(realpath($style_dir), self::get_content());
+
+			file_put_contents($template_dir . '/' . $error_template, "{% include 'pages_fixture_missing_error_partial.html' %}");
+			self::request('GET', $error_url, array(), false);
+			self::assertSame(500, self::$client->getResponse()->getStatus());
+			self::assertSame($this->lang('PAGE_RENDER_UNAVAILABLE'), self::get_content());
+
+			$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=critical&sid={$this->sid}");
+			$log = $crawler->filter('#main')->text();
+			self::assertStringContainsString('Page template error', $log);
+			self::assertStringContainsString($route, $log);
+			self::assertStringContainsString($broken_template, $log);
+			self::assertStringContainsString($style_name, $log);
+			self::assertStringContainsString('pages_fixture_missing_partial.html', $log);
+		}
+		finally
+		{
+			if (isset($style_id))
+			{
+				$this->db->sql_query('DELETE FROM ' . STYLES_TABLE . ' WHERE style_id = ' . $style_id);
+			}
+			foreach (array($template, $broken_template, $error_template) as $filename)
+			{
+				if (is_file($template_dir . '/' . $filename))
+				{
+					unlink($template_dir . '/' . $filename);
+				}
+			}
+			rmdir($template_dir);
+			rmdir($style_dir);
+		}
+	}
+
+	/**
+	* Verify that the public page and navigation use the custom template and icon assets.
+	*/
 	public function test_custom_icon_and_style_template_assets()
 	{
 		global $phpbb_root_path;
@@ -75,6 +160,19 @@ TWIG
 					'page_route' => $route,
 					'page_template' => "$name.html",
 				));
+			}
+
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			foreach (array_keys($icons) as $path)
+			{
+				if (pathinfo($path, PATHINFO_EXTENSION) === 'svg')
+				{
+					self::assertCount(1, $crawler->filter('.pages-page-title > .pages-link-icon:first-child > .pages-link-icon-mask'));
+				}
+				else
+				{
+					self::assertCount(1, $crawler->filter('.pages-page-title > .pages-link-icon:first-child > img[src$="images/pages/' . $path . '"]'));
+				}
 			}
 
 			$route = substr($name, strlen('pages_')) . '_png';
@@ -203,7 +301,7 @@ TWIG
 	}
 
 	/**
-	 * Test each breadcrumb list maintains its own position sequence
+	 * Test breadcrumb list positions and shortcut group dividers
 	 */
 	public function test_breadcrumb_positions()
 	{
@@ -212,22 +310,18 @@ TWIG
 
 		$this->create_page('First Breadcrumb Page', 'First breadcrumb page', array(
 			'page_links' => array(3),
-			'page_order' => 1,
 		));
-		$this->create_page('Second Breadcrumb Page', 'Second breadcrumb page', array(
+		$route = $this->create_page('Second Breadcrumb Page', 'Second breadcrumb page', array(
 			'page_links' => array(3),
-			'page_order' => 2,
 		));
 		$this->create_page('Third Breadcrumb Page', 'Third breadcrumb page', array(
 			'page_links' => array(4),
-			'page_order' => 3,
 		));
 		$this->create_page('Fourth Breadcrumb Page', 'Fourth breadcrumb page', array(
 			'page_links' => array(4),
-			'page_order' => 4,
 		));
 
-		$crawler = self::request('GET', "index.php?sid={$this->sid}");
+		$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
 		$page_positions = $crawler->filter('#nav-breadcrumbs > li.icon-pages')->each(function ($node) {
 			return $node->filter('meta[itemprop="position"]')->each(function ($position) {
 				return (int) $position->attr('content');
@@ -239,5 +333,77 @@ TWIG
 
 		self::assertSame(array(array(1), array(1), array(1), array(1)), $page_positions);
 		self::assertSame(range(1, count($core_positions)), $core_positions);
+
+		$shortcuts = $crawler->filter('#nav-breadcrumbs > li.icon-pages');
+		self::assertSame(1, $shortcuts->filter('.pages-breadcrumb-divider-after')->count());
+		self::assertSame(1, $shortcuts->filter('.pages-breadcrumb-divider-before')->count());
+		self::assertStringContainsString('Second Breadcrumb Page', $shortcuts->filter('.pages-breadcrumb-divider-after')->text());
+		self::assertStringContainsString('Third Breadcrumb Page', $shortcuts->filter('.pages-breadcrumb-divider-before')->text());
+		self::assertSame('Second Breadcrumb Page', $crawler->filter('#nav-breadcrumbs > li.breadcrumbs:not(.icon-pages) .crumb')->last()->text());
+	}
+
+	public function test_policy_footer_links()
+	{
+		$crawler = self::request('GET', 'index.php');
+		self::assertCount(0, $crawler->filter('.pages-policy-links'));
+
+		$this->login();
+		$this->admin_login();
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=add&sid={$this->sid}");
+		self::assertSame(array('Navigation bar', 'Quick links', 'Footer'), $crawler->filter('#page_links .pages-link-group-title')->each(function ($title) {
+			return $title->text();
+		}));
+		self::assertSame(array(
+			array('Before FAQ', 'After FAQ', 'Before breadcrumbs', 'After breadcrumbs'),
+			array('Top of menu', 'Bottom of menu'),
+			array('Before time zone', 'After time zone', 'Before team link', 'After team link', 'Before copyright', 'After copyright'),
+		), $crawler->filter('#page_links .pages-link-group')->each(function ($group) {
+			return $group->filter('label')->each(function ($label) {
+				return trim($label->text());
+			});
+		}));
+		$locations = $crawler->filter('#page_links label')->each(function ($label) {
+			return array('label' => trim($label->text()), 'id' => (int) $label->filter('input')->attr('value'));
+		});
+		$location_ids = array_column($locations, 'id', 'label');
+		$above_copyright = $this->lang('ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_BEFORE');
+		$above_privacy = $this->lang('ACP_PAGES_LINK_OPTION_FOOTER_COPYRIGHT_AFTER');
+		self::assertArrayHasKey($above_copyright, $location_ids);
+		self::assertArrayHasKey($above_privacy, $location_ids);
+
+		$route = $this->create_page('Community Guidelines', 'Public guidelines', array(
+			'page_links' => array($location_ids[$above_copyright], $location_ids[$above_privacy], $location_ids[$this->lang('ACP_PAGES_LINK_OPTION_NAV_BAR_LINKS_BEFORE')]),
+			'page_icon_font' => 'book',
+		));
+		$this->create_page('Member Guidelines', 'Member guidelines', array(
+			'page_links' => array($location_ids[$above_privacy]),
+			'page_guest_display' => false,
+		));
+
+		$crawler = self::request('GET', "index.php?sid={$this->sid}");
+		$rows = $crawler->filter('#page-footer .pages-policy-links');
+		self::assertCount(2, $rows);
+		self::assertSame('Community Guidelines', $rows->first()->filter('.footer-link-text')->text());
+		self::assertCount(1, $rows->first()->filter('a'));
+		self::assertCount(1, $crawler->filter('.pages-policy-links:first-child + .footer-row .footer-copyright'));
+		$links = $rows->last()->filter('a');
+		self::assertSame(array('Community Guidelines', 'Member Guidelines'), $links->each(function ($link) {
+			return $link->filter('.footer-link-text')->text();
+		}));
+		self::assertStringContainsString($route, $links->first()->attr('href'));
+		self::assertCount(0, $rows->filter('.icon, .pages-link-icon'));
+		self::assertCount(1, $crawler->filter('#nav-main .fa-book'));
+		self::assertCount(1, $crawler->filter('.pages-policy-links > span[aria-hidden="true"]'));
+		self::assertSame(array('Privacy', 'Terms'), $crawler->filter('.pages-policy-links + .footer-row .footer-link-text')->each(function ($link) {
+			return $link->text();
+		}));
+
+		$this->logout();
+		$crawler = self::request('GET', 'index.php');
+		$links = $crawler->filter('.pages-policy-links a .footer-link-text');
+		self::assertSame(array('Community Guidelines', 'Community Guidelines'), $links->each(function ($link) {
+			return $link->text();
+		}));
+		self::assertCount(0, $crawler->filter('.pages-policy-links > span[aria-hidden="true"]'));
 	}
 }

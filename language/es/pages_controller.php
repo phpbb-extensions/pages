@@ -40,4 +40,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'La página solicitada “%s” no está disponible.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Esta página no está disponible temporalmente.',
 ));

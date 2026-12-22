@@ -21,6 +21,11 @@ class icon_storage
 	/** @var string */
 	private $root;
 
+	/**
+	 * Resolve the page icon storage directory for this board.
+	 *
+	 * @param string $root_path Board root path with a trailing slash
+	 */
 	public function __construct($root_path)
 	{
 		$this->root = $root_path . self::DIRECTORY;
@@ -95,6 +100,12 @@ class icon_storage
 		return $paths;
 	}
 
+	/**
+	 * Check whether a style or icon name is a single, non-hidden path component.
+	 *
+	 * @param string $name Directory or file name
+	 * @return bool
+	 */
 	private function is_path_component($name)
 	{
 		return $name !== '' && $name[0] !== '.' && !preg_match('~[/\\\\:\x00-\x1f\x7f]~', $name);

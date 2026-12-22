@@ -24,7 +24,6 @@ class page implements page_interface
 	 *    page_description
 	 *    page_description_display
 	 *    page_route
-	 *    page_order
 	 *    page_content
 	 *    page_content_bbcode_uid
 	 *    page_content_bbcode_bitfield
@@ -140,7 +139,6 @@ class page implements page_interface
 		$fields = array(
 			// column						=> data type (see settype())
 			'page_id'						=> 'integer',
-			'page_order'					=> 'set_order', // call set_order()
 			'page_title'					=> 'set_title', // call set_title()
 			'page_description'				=> 'set_description', // call set_description()
 			'page_description_display'		=> 'set_description_display', // call set_description_display()
@@ -194,7 +192,7 @@ class page implements page_interface
 
 		foreach ($validate_unsigned as $field)
 		{
-			// If the data is less than 0, it's not unsigned and we'll throw an exception
+			// If the data is less than 0, it's not unsigned, and we'll throw an exception
 			if ($this->data[$field] < 0)
 			{
 				throw new \InvalidArgumentException('PAGE_FIELD_NOT_UNSIGNED:' . $field);
@@ -235,7 +233,7 @@ class page implements page_interface
 	* Save the current settings to the database
 	*
 	* This must be called before closing or any changes will not be saved!
-	* If adding a page (saving for the first time), you must call insert() or an exeception will be thrown
+	* If adding a page (saving for the first time), you must call insert() or an exception will be thrown
 	*
 	* @return page_interface $this object for chaining calls; load()->set()->save()
 	* @access public
@@ -460,51 +458,6 @@ class page implements page_interface
 	}
 
 	/**
-	* Get order
-	*
-	* @return int order
-	* @access public
-	*/
-	public function get_order()
-	{
-		return isset($this->data['page_order']) ? (int) $this->data['page_order'] : 0;
-	}
-
-	/**
-	* Set order
-	*
-	* @param int $order Page sort order
-	* @return page_interface $this object for chaining calls; load()->set()->save()
-	* @access public
-	* @throws \InvalidArgumentException
-	*/
-	public function set_order($order)
-	{
-		// Enforce an integer
-		$order = (int) $order;
-
-		/*
-		* If the data is out of range we'll throw an exception. We use 16777215 as a
-		* maximum because it matches the MySQL unsigned mediumint maximum value which
-		* is the lowest amongst the DBMS supported by phpBB.
-		*/
-		if ($order < 0)
-		{
-			throw new \InvalidArgumentException('TOO_SMALL');
-		}
-
-		if ($order > 16777215)
-		{
-			throw new \InvalidArgumentException('TOO_LARGE');
-		}
-
-		// Set the route on our data array
-		$this->data['page_order'] = $order;
-
-		return $this;
-	}
-
-	/**
 	* Get page template
 	*
 	* @return string page template
@@ -512,7 +465,7 @@ class page implements page_interface
 	*/
 	public function get_template()
 	{
-		return !empty($this->data['page_template']) ? (string) $this->data['page_template'] : 'pages_default.html';
+		return !empty($this->data['page_template']) ? (string) $this->data['page_template'] : self::DEFAULT_TEMPLATE;
 	}
 
 	/**
@@ -614,6 +567,9 @@ class page implements page_interface
 	* @param bool $censor_text True to censor the text (Default: true)
 	* @return string
 	* @access public
+	*
+	* @noinspection PhpVarTagWithoutVariableNameInspection
+	* @noinspection PassingByReferenceCorrectnessInspection
 	*/
 	public function get_content_for_display($censor_text = true)
 	{
@@ -624,6 +580,7 @@ class page implements page_interface
 		$options = isset($this->data['page_content_bbcode_options']) ? (int) $this->data['page_content_bbcode_options'] : 0;
 
 		$content_html_enabled = $this->content_html_enabled();
+		/** @noinspection PhpUnusedLocalVariableInspection */
 		$route = $this->get_route();
 
 		// Generate for display

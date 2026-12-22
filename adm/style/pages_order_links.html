@@ -1,0 +1,86 @@
+{% include 'overall_header.html' %}
+
+{% INCLUDECSS '@phpbb_pages/css/pages_acp.css' %}
+
+<a id="maincontent"></a>
+
+{% INCLUDEJS '@phpbb_pages/js/order_links.js' %}
+
+<header class="pages-header pages-header-subpage">
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+	<h1 id="pages-order-title">{{ lang('ACP_PAGES_ORDER_LINKS') }}</h1>
+	{% if order_locations %}<p>{{ lang('ACP_PAGES_ORDER_LINKS_HELP') }}</p>{% endif %}
+</header>
+
+<div class="pages-acp">
+
+	{% if ORDER_ERROR %}
+		<div class="errorbox pages-error" role="alert">
+			<h3>{{ lang('WARNING') }}</h3>
+			<p>{{ ORDER_ERROR }}</p>
+		</div>
+	{% endif %}
+
+	{% if order_locations %}
+		<nav class="pages-location-nav" aria-label="{{ lang('ACP_PAGES_FORM_LINKS')|e('html') }}">
+			<ul>
+				{% for location in order_locations %}
+					<li>
+						{% if location.S_SELECTED %}
+							<strong class="pages-button pages-button-primary" aria-current="page">{{ location.LABEL }}</strong>
+						{% else %}
+							<a class="pages-button pages-button-secondary" href="{{ location.U_ORDER }}">{{ location.LABEL }}</a>
+						{% endif %}
+					</li>
+				{% endfor %}
+			</ul>
+		</nav>
+
+		<form id="pages_order_links" class="pages-card pages-list" method="post" action="{{ U_ACTION }}">
+			<div class="pages-table-scroll" role="region" aria-labelledby="pages-order-title" tabindex="0">
+				<table class="pages-table not-responsive pages-table-with-order" role="table">
+					<thead role="rowgroup">
+						<tr role="row">
+							<th role="columnheader" scope="col">{{ lang('ACP_PAGES_ORDER') }}</th>
+							<th role="columnheader" scope="col">{{ lang('ACP_PAGES_TITLE') }}</th>
+							<th role="columnheader" scope="col">{{ lang('ACP_PAGES_ROUTE') }}</th>
+							<th role="columnheader" scope="col">{{ lang('ACTION') }}</th>
+						</tr>
+					</thead>
+					<tbody role="rowgroup">
+						{% for page in order_pages %}
+							<tr role="row" data-page-id="{{ page.ID }}">
+								<td role="cell" class="pages-order-position">{{ loop.index }}</td>
+								<td role="cell" class="pages-table-title" id="order-page-{{ page.ID }}">
+									<strong class="pages-page-title">{% include '@phpbb_pages/page_link_icon.html' with {link: page, inline_gif: true} %}<span class="pages-page-title-text">{{ page.TITLE }}</span></strong>
+								</td>
+								<td role="cell" class="pages-table-route" data-label="{{ lang('ACP_PAGES_ROUTE')|e('html_attr') }}"><code>{{ page.ROUTE }}</code></td>
+								<td role="cell" class="actions">
+									<div class="pages-action-group">
+										<button class="pages-order-move" type="submit" name="move_up" value="{{ page.ID }}" aria-label="{{ lang('MOVE_UP')|e('html') }}" aria-describedby="order-page-{{ page.ID }}"{% if loop.first %} disabled{% endif %}{% if page.S_FOCUS_UP %} autofocus{% endif %}>{{ ICON_MOVE_UP }}</button>
+										<button class="pages-order-move" type="submit" name="move_down" value="{{ page.ID }}" aria-label="{{ lang('MOVE_DOWN')|e('html') }}" aria-describedby="order-page-{{ page.ID }}"{% if loop.last %} disabled{% endif %}{% if page.S_FOCUS_DOWN %} autofocus{% endif %}>{{ ICON_MOVE_DOWN }}</button>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr role="row">
+								<td role="cell" colspan="4" class="pages-empty"><i class="icon fa-file" aria-hidden="true"></i>{{ lang('ACP_PAGES_EMPTY') }}</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			<div class="pages-form-actions">
+				<div role="status"><p id="pages-order-unsaved"{% if not S_ORDER_CHANGED %} hidden{% endif %}>{{ lang('ACP_PAGES_ORDER_UNSAVED') }}</p></div>
+				<input class="pages-button pages-button-primary" type="submit" name="save_order" value="{{ lang('ACP_PAGES_ORDER_SAVE')|e('html') }}"{% if not S_ORDER_CHANGED %} disabled{% endif %} />
+				<input type="hidden" name="ordered_pages" value="{{ ORDER_DRAFT }}" />
+				<input type="hidden" name="original_order" value="{{ ORDER_ORIGINAL }}" />
+				{{ S_FORM_TOKEN }}
+			</div>
+		</form>
+	{% else %}
+		<p class="pages-card pages-empty">{{ lang('ACP_PAGES_ORDER_EMPTY') }}</p>
+	{% endif %}
+</div>
+
+{% include 'overall_footer.html' %}

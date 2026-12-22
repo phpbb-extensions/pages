@@ -46,4 +46,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>Seite hinzugefügt</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>Seite bearbeitet</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>Seite gelöscht</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG'	=> '<strong>Reihenfolge der Seitenverknüpfungen aktualisiert</strong><br />» %s',
+	'ACP_PAGES_TEMPLATE_ERROR_LOG'	=> '<strong>Fehler in der Seitenvorlage</strong><br />Seite: %1$s<br />Vorlage: %2$s<br />Style: %3$s<br />%4$s',
 ));

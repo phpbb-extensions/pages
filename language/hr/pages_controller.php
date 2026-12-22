@@ -40,4 +40,5 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'PAGE_NOT_AVAILABLE'		=> 'Tražena stranica “%s” je nedostupna.',
+	'PAGE_RENDER_UNAVAILABLE'	=> 'Ova stranica je privremeno nedostupna.',
 ));

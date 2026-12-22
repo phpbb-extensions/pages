@@ -10,6 +10,7 @@
 
 namespace phpbb\pages\event;
 
+use phpbb\pages\url_helper;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -26,7 +27,7 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\language\language */
 	protected $lang;
 
-	/** @var \phpbb\pages\operators\page */
+	/** @var \phpbb\pages\operators\page_interface */
 	protected $page_operator;
 
 	/** @var \phpbb\routing\router */
@@ -45,19 +46,19 @@ class listener implements EventSubscriberInterface
 	protected $viewonline_pages;
 
 	/**
-	* Constructor
-	*
-	* @param \phpbb\auth\auth            $auth            Authentication object
-	* @param \phpbb\controller\helper    $helper          Controller helper object
-	* @param \phpbb\language\language    $lang            Language object
-	* @param \phpbb\pages\operators\page $page_operator   Pages operator object
-	* @param \phpbb\routing\router        $router          Router object
-	* @param \phpbb\template\template    $template        Template object
-	* @param \phpbb\user                 $user            User object
-	* @param string                      $php_ext         phpEx
-	* @access public
-	*/
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\pages\operators\page $page_operator, \phpbb\routing\router $router, \phpbb\template\template $template, \phpbb\user $user, $php_ext)
+	 * Constructor
+	 *
+	 * @param \phpbb\auth\auth                      $auth          Authentication object
+	 * @param \phpbb\controller\helper              $helper        Controller helper object
+	 * @param \phpbb\language\language              $lang          Language object
+	 * @param \phpbb\pages\operators\page_interface $page_operator Pages operator object
+	 * @param \phpbb\routing\router                 $router        Router object
+	 * @param \phpbb\template\template              $template      Template object
+	 * @param \phpbb\user                           $user          User object
+	 * @param string                                $php_ext       phpEx
+	 * @access public
+	 */
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\pages\operators\page_interface $page_operator, \phpbb\routing\router $router, \phpbb\template\template $template, \phpbb\user $user, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->helper = $helper;
@@ -128,7 +129,7 @@ class listener implements EventSubscriberInterface
 				'LINK_DESC'  => $row['page_description'] && $row['page_description_display'] ? $row['page_description'] : '',
 				'ICON_FONT'  => $row['page_icon_font'],
 				'ICON_LINK'  => !$row['page_icon_font'] ? $this->page_operator->get_page_icon($row['page_route']) : '',
-				'ICON_PATH'  => implode('/', array_map('rawurlencode', explode('/', $icon_path))),
+				'ICON_PATH'  => url_helper::encode_url_path($icon_path),
 			));
 
 			// Set a boolean switch to enable the chosen template event

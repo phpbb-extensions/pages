@@ -47,4 +47,6 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ADDED_LOG'	=> '<strong>Sayfa eklendi</strong><br />» %s',
 	'ACP_PAGES_EDITED_LOG'	=> '<strong>Sayfa düzenlendi</strong><br />» %s',
 	'ACP_PAGES_DELETED_LOG'	=> '<strong>Sayfa silindi</strong><br />» %s',
+	'ACP_PAGES_LINK_ORDER_LOG'	=> '<strong>Sayfa bağlantısı sırası güncellendi</strong><br />» %s',
+	'ACP_PAGES_TEMPLATE_ERROR_LOG'	=> '<strong>Sayfa şablonu hatası</strong><br />Sayfa: %1$s<br />Şablon: %2$s<br />Stil: %3$s<br />%4$s',
 ));
