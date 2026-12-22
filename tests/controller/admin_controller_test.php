@@ -134,15 +134,15 @@ class admin_controller_test extends \phpbb_database_test_case
 			);
 		};
 
-		$operator_container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
-		$operator_container->method('get')
+		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
+		$container->method('get')
 			->with('phpbb.pages.entity')
 			->willReturnCallback($entity_factory);
 		$icon_storage = $this->createMock(\phpbb\pages\storage\icon_storage::class);
 		$icon_storage->method('get_icons')->willReturn(array());
 		$this->page_operator = new \phpbb\pages\operators\page(
 			$cache,
-			$operator_container,
+			$container,
 			$this->db,
 			$extension_manager,
 			$icon_storage,
@@ -160,16 +160,6 @@ class admin_controller_test extends \phpbb_database_test_case
 		$text_formatter_data = $this->createMock(\phpbb\textformatter\data_access::class);
 		$text_formatter_data->method('get_smilies')->willReturnCallback(function () {
 			return $this->smilies;
-		});
-		$services = array(
-			'config' => $config,
-			'pagination' => $pagination,
-			'path_helper' => $path_helper,
-			'text_formatter.data_access' => $text_formatter_data,
-		);
-		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
-		$container->method('get')->willReturnCallback(function ($service) use ($services, $entity_factory) {
-			return $services[$service] ?? $entity_factory();
 		});
 
 		$this->request = $this->createMock(\phpbb\request\request::class);
@@ -219,6 +209,10 @@ class admin_controller_test extends \phpbb_database_test_case
 			$this->request,
 			$this->template,
 			$user,
+			$pagination,
+			$config,
+			$path_helper,
+			$text_formatter_data,
 			$container,
 			$phpbb_dispatcher,
 			$phpbb_root_path,
