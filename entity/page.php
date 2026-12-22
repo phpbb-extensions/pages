@@ -303,8 +303,8 @@ class page implements page_interface
 			throw new \InvalidArgumentException('ACP_PAGES_VALIDATION_REQUIRED');
 		}
 
-		// Limit both the displayed and stored title lengths to the column size.
-		if (truncate_string($title, 200, 200) !== $title)
+		// Check the length of the encoded value against the database column size.
+		if (utf8_strlen($title) > 200)
 		{
 			throw new \InvalidArgumentException('TOO_LONG');
 		}
@@ -341,8 +341,8 @@ class page implements page_interface
 
 		$description = $this->encode_unicode_for_storage($description);
 
-		// Limit both the displayed and stored description lengths to the column size.
-		if (truncate_string($description, 255, 255) !== $description)
+		// Check the length of the encoded value against the database column size.
+		if (utf8_strlen($description) > 255)
 		{
 			throw new \InvalidArgumentException('TOO_LONG');
 		}
