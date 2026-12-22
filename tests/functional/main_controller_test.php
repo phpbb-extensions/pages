@@ -341,5 +341,57 @@ TWIG
 		self::assertStringContainsString('Third Breadcrumb Page', $shortcuts->filter('.pages-breadcrumb-divider-before')->text());
 		self::assertSame('Second Breadcrumb Page', $crawler->filter('#nav-breadcrumbs > li.breadcrumbs:not(.icon-pages) .crumb')->last()->text());
 	}
+
+	public function test_policy_footer_links()
+	{
+		$crawler = self::request('GET', 'index.php');
+		self::assertCount(0, $crawler->filter('.pages-policy-links'));
+
+		$this->login();
+		$this->admin_login();
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&action=add&sid={$this->sid}");
+		$locations = $crawler->filter('#page_links label')->each(function ($label) {
+			return array('label' => trim($label->text()), 'id' => (int) $label->filter('input')->attr('value'));
+		});
+		$location_ids = array_column($locations, 'id', 'label');
+		$above_copyright = $this->lang('FOOTER_COPYRIGHT_BEFORE');
+		$above_privacy = $this->lang('FOOTER_COPYRIGHT_AFTER');
+		self::assertArrayHasKey($above_copyright, $location_ids);
+		self::assertArrayHasKey($above_privacy, $location_ids);
+
+		$route = $this->create_page('Community Guidelines', 'Public guidelines', array(
+			'page_links' => array($location_ids[$above_copyright], $location_ids[$above_privacy], $location_ids[$this->lang('NAV_BAR_LINKS_BEFORE')]),
+			'page_icon_font' => 'book',
+		));
+		$this->create_page('Member Guidelines', 'Member guidelines', array(
+			'page_links' => array($location_ids[$above_privacy]),
+			'page_guest_display' => false,
+		));
+
+		$crawler = self::request('GET', "index.php?sid={$this->sid}");
+		$rows = $crawler->filter('#page-footer .pages-policy-links');
+		self::assertCount(2, $rows);
+		self::assertSame('Community Guidelines', $rows->first()->filter('.footer-link-text')->text());
+		self::assertCount(1, $rows->first()->filter('a'));
+		self::assertCount(1, $crawler->filter('.pages-policy-links:first-child + .footer-row .footer-copyright'));
+		$links = $rows->last()->filter('a');
+		self::assertSame(array('Community Guidelines', 'Member Guidelines'), $links->each(function ($link) {
+			return $link->filter('.footer-link-text')->text();
+		}));
+		self::assertStringContainsString($route, $links->first()->attr('href'));
+		self::assertCount(0, $rows->filter('.icon, .pages-link-icon'));
+		self::assertCount(1, $crawler->filter('#nav-main .fa-book'));
+		self::assertCount(1, $crawler->filter('.pages-policy-links > span[aria-hidden="true"]'));
+		self::assertSame(array('Privacy', 'Terms'), $crawler->filter('.pages-policy-links + .footer-row .footer-link-text')->each(function ($link) {
+			return $link->text();
+		}));
+
+		$this->logout();
+		$crawler = self::request('GET', 'index.php');
+		$links = $crawler->filter('.pages-policy-links a .footer-link-text');
+		self::assertSame(array('Community Guidelines', 'Community Guidelines'), $links->each(function ($link) {
+			return $link->text();
+		}));
+		self::assertCount(0, $crawler->filter('.pages-policy-links > span[aria-hidden="true"]'));
 	}
 }

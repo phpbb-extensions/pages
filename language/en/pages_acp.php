@@ -154,6 +154,8 @@ $lang = array_merge($lang, array(
 	'FOOTER_TIMEZONE_AFTER'				=> 'Footer - after time zone',
 	'FOOTER_TEAMS_BEFORE'				=> 'Footer - before team link',
 	'FOOTER_TEAMS_AFTER'				=> 'Footer - after team link',
+	'FOOTER_COPYRIGHT_BEFORE'			=> 'Footer – before copyright',
+	'FOOTER_COPYRIGHT_AFTER'			=> 'Footer – after copyright',
 	'QUICK_LINK_MENU_BEFORE'			=> 'Quick links – top of menu',
 	'QUICK_LINK_MENU_AFTER'				=> 'Quick links – bottom of menu',
 ));
