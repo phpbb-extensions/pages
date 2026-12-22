@@ -196,7 +196,7 @@
 								<span id="pages-font-awesome-icons" class="pages-icon-options" role="listbox" aria-labelledby="page_icon_font_label" hidden data-stylesheet="{{ T_FONT_AWESOME_LINK|e('html') }}"></span>
 							</div>
 							<div id="pages-icon-preview" class="pages-icon-preview" hidden data-icons="{{ PAGES_ICON_PREVIEWS|e('html') }}" data-root="{{ ROOT_PATH|e('html') }}">
-								<strong class="pages-preview-label">{{ lang('PREVIEW') }}</strong>
+								<strong class="pages-preview-label">{{ lang('PREVIEW') ~ lang('COLON') }}</strong>
 								<span class="pages-icon-image" aria-hidden="true">
 									<i class="icon" hidden></i>
 									<span class="pages-icon-default" hidden>{% include '@phpbb_pages/page_link_icon_default.html' %}</span>
