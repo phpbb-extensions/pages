@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\event;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class event_listener_viewonline_test extends event_listener_base
 {
 	/**
@@ -129,9 +131,8 @@ class event_listener_viewonline_test extends event_listener_base
 
 	/**
 	* Test the viewonline_page event
-	*
-	* @dataProvider viewonline_page_data
 	*/
+	#[DataProvider('viewonline_page_data')]
 	public function test_viewonline_page($on_page, $row, $location_url, $location, $expected_location_url, $expected_location)
 	{
 		$this->controller_helper->expects(self::atMost(1))
@@ -171,9 +172,8 @@ class event_listener_viewonline_test extends event_listener_base
 
 	/**
 	* Test page visibility is enforced for viewonline locations
-	*
-	* @dataProvider viewonline_page_visibility_data
 	*/
+	#[DataProvider('viewonline_page_visibility_data')]
 	public function test_viewonline_page_visibility($is_registered, $is_admin, $page_display, $page_display_to_guests, $is_visible)
 	{
 		$this->user->data['is_registered'] = $is_registered;

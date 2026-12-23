@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to titles on page entity
 */
@@ -42,9 +44,8 @@ class page_entity_title_test extends page_entity_base
 
 	/**
 	* Test setting title
-	*
-	* @dataProvider title_test_data
 	*/
+	#[DataProvider('title_test_data')]
 	public function test_title($title, $expected)
 	{
 		// Setup the entity class
@@ -86,9 +87,8 @@ class page_entity_title_test extends page_entity_base
 
 	/**
 	* Test setting invalid data on the title which should throw an exception
-	*
-	* @dataProvider title_fails_test_data
 	*/
+	#[DataProvider('title_fails_test_data')]
 	public function test_title_fails($title, $expected_message)
 	{
 		$this->expectException(\InvalidArgumentException::class);

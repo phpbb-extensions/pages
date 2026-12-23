@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to descriptions on page entity
 */
@@ -43,9 +45,8 @@ class page_entity_description_test extends page_entity_base
 
 	/**
 	* Test setting description
-	*
-	* @dataProvider description_test_data
 	*/
+	#[DataProvider('description_test_data')]
 	public function test_description($description, $expected)
 	{
 		// Setup the entity class
@@ -83,9 +84,8 @@ class page_entity_description_test extends page_entity_base
 
 	/**
 	* Test setting invalid data on the description which should throw an exception
-	*
-	* @dataProvider description_fails_test_data
 	*/
+	#[DataProvider('description_fails_test_data')]
 	public function test_description_fails($description)
 	{
 		$this->expectException(\InvalidArgumentException::class);

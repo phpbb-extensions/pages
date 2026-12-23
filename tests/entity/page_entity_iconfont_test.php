@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to icon font on page entity
 */
@@ -36,9 +38,8 @@ class page_entity_iconfont_test extends page_entity_base
 
 	/**
 	* Test setting icon font
-	*
-	* @dataProvider icon_font_test_data
 	*/
+	#[DataProvider('icon_font_test_data')]
 	public function test_icon_font($input, $expected)
 	{
 		// Setup the entity class
@@ -76,9 +77,8 @@ class page_entity_iconfont_test extends page_entity_base
 
 	/**
 	* Test setting invalid icon font which should throw an exception
-	*
-	* @dataProvider icon_font_fails_test_data
 	*/
+	#[DataProvider('icon_font_fails_test_data')]
 	public function test_icon_font_fails($input)
 	{
 		$this->expectException(\InvalidArgumentException::class);

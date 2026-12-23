@@ -10,9 +10,9 @@
 
 namespace phpbb\pages\tests\functional;
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class pages_functional_base extends \phpbb_functional_test_case
 {
 	/**

@@ -10,9 +10,10 @@
 
 namespace phpbb\pages\tests\functional;
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class viewonline_test extends pages_functional_base
 {
 	/**
@@ -50,9 +51,8 @@ class viewonline_test extends pages_functional_base
 	*
 	* We use a second function here, so we get a new session and can login
 	* without having to log out "admin" first.
-	*
-	* @depends test_viewonline_setup
 	*/
+	#[Depends('test_viewonline_setup')]
 	public function test_viewonline_check($page_title)
 	{
 		// Create user1 and send them to the Viewonline

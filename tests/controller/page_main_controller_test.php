@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_main_controller_test extends \phpbb_database_test_case
 {
 	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\auth\auth */
@@ -156,9 +158,8 @@ class page_main_controller_test extends \phpbb_database_test_case
 
 	/**
 	* Test controller display
-	*
-	* @dataProvider display_data
 	*/
+	#[DataProvider('display_data')]
 	public function test_display($route, $status_code, $page_content, $user_id, $is_registered, $is_bot)
 	{
 		$this->user->data['user_id'] = $user_id;
@@ -203,9 +204,7 @@ class page_main_controller_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider missing_template_lookup_data
-	*/
+	#[DataProvider('missing_template_lookup_data')]
 	public function test_display_falls_back_when_the_selected_template_is_missing($throw)
 	{
 		$db = $this->new_dbal();
@@ -284,9 +283,8 @@ class page_main_controller_test extends \phpbb_database_test_case
 
 	/**
 	 * Test controller display throws 404 exceptions
-	 *
-	 * @dataProvider display_fails_data
 	 */
+	#[DataProvider('display_fails_data')]
 	public function test_display_fails($route, $status_code, $page_content, $user_id, $is_registered, $is_bot)
 	{
 		$this->user->data['user_id'] = $user_id;

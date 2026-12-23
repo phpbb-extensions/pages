@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to templates on page entity
 */
@@ -38,9 +40,8 @@ class page_entity_template_test extends page_entity_base
 
 	/**
 	* Test setting template
-	*
-	* @dataProvider template_test_data
 	*/
+	#[DataProvider('template_test_data')]
 	public function test_template($template, $expected)
 	{
 		// Setup the entity class
@@ -82,9 +83,8 @@ class page_entity_template_test extends page_entity_base
 
 	/**
 	* Test setting invalid data on the template which should throw an exception
-	*
-	* @dataProvider template_fails_test_data
 	*/
+	#[DataProvider('template_fails_test_data')]
 	public function test_template_fails($template)
 	{
 		$this->expectException(\InvalidArgumentException::class);

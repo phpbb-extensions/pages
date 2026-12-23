@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\event;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class show_page_links_test extends \phpbb_database_test_case
 {
 	/**
@@ -44,9 +46,8 @@ class show_page_links_test extends \phpbb_database_test_case
 
 	/**
 	* Test the show_page_links event
-	*
-	* @dataProvider show_page_links_data
 	*/
+	#[DataProvider('show_page_links_data')]
 	public function test_show_page_links($user_id, $is_registered, $is_bot, $is_admin, array $expected_pages)
 	{
 		global $phpbb_root_path, $phpEx;

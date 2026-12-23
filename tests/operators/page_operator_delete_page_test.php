@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_operator_delete_page_test extends page_operator_base
 {
 	/**
@@ -29,9 +31,8 @@ class page_operator_delete_page_test extends page_operator_base
 
 	/**
 	* Test deleting pages
-	*
-	* @dataProvider delete_page_test_data
 	*/
+	#[DataProvider('delete_page_test_data')]
 	public function test_delete_page($page_id)
 	{
 		// Setup the operator class
@@ -73,9 +74,8 @@ class page_operator_delete_page_test extends page_operator_base
 
 	/**
 	* Test deleting non-existent pages which should throw an exception
-	*
-	* @dataProvider delete_page_fails_data
 	*/
+	#[DataProvider('delete_page_fails_data')]
 	public function test_delete_page_fails($page_id)
 	{
 		$this->expectException(\OutOfBoundsException::class);

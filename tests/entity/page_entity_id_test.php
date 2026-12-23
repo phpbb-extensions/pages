@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to ids on page entity
 */
@@ -46,9 +48,8 @@ class page_entity_id_test extends page_entity_base
 
 	/**
 	* Test getting id
-	*
-	* @dataProvider id_test_data
 	*/
+	#[DataProvider('id_test_data')]
 	public function test_id($data, $expected)
 	{
 		// Setup the entity class

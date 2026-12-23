@@ -14,6 +14,7 @@ require_once __DIR__ . '/admin_test_helpers.php';
 
 use phpbb\pages\controller\admin_controller;
 use phpbb\pages\controller\admin_test_state;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class admin_controller_test extends \phpbb_database_test_case
 {
@@ -257,9 +258,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider order_draft_data
-	*/
+	#[DataProvider('order_draft_data')]
 	public function test_order_draft($variables, $post, $valid_form, $draft, $focused_page, $error)
 	{
 		$this->variables = $variables + array('location_id' => $post ? 1 : 0, 'original_order' => '1,2');
@@ -595,9 +594,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider invalid_preview_smilies_paths
-	 */
+	#[DataProvider('invalid_preview_smilies_paths')]
 	public function test_preview_smilies_rejects_invalid_directory($path)
 	{
 		global $config;

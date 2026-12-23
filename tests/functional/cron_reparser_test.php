@@ -11,10 +11,9 @@
 namespace functional;
 
 use phpbb\pages\tests\functional\pages_functional_base;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group functional
- */
+#[Group('functional')]
 class cron_reparser_test extends pages_functional_base
 {
 	/**

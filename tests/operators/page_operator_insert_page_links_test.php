@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_operator_insert_page_links_test extends page_operator_base
 {
 	/**
@@ -29,9 +31,8 @@ class page_operator_insert_page_links_test extends page_operator_base
 
 	/**
 	* Test inserting page links
-	*
-	* @dataProvider insert_page_links_test_data
 	*/
+	#[DataProvider('insert_page_links_test_data')]
 	public function test_insert_page_links($page_id, $data)
 	{
 		// Setup the operator class
@@ -161,9 +162,8 @@ class page_operator_insert_page_links_test extends page_operator_base
 
 	/**
 	* Test inserting page links fails
-	*
-	* @dataProvider insert_page_links_fails_test_data
 	*/
+	#[DataProvider('insert_page_links_fails_test_data')]
 	public function test_insert_page_links_fails($page_id, $data)
 	{
 		$this->expectException(\OutOfBoundsException::class);

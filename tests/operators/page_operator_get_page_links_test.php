@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_operator_get_page_links_test extends page_operator_base
 {
 	/**
@@ -118,9 +120,8 @@ class page_operator_get_page_links_test extends page_operator_base
 
 	/**
 	* Test getting page links from the database
-	*
-	* @dataProvider get_page_links_test_data
 	*/
+	#[DataProvider('get_page_links_test_data')]
 	public function test_get_page_links($page_ids, $expected)
 	{
 		// Setup the operator class
@@ -166,9 +167,8 @@ class page_operator_get_page_links_test extends page_operator_base
 
 	/**
 	* Test getting non-existent page links from the database
-	*
-	* @dataProvider get_page_links_fails_test_data
 	*/
+	#[DataProvider('get_page_links_fails_test_data')]
 	public function test_get_page_links_fails($page_ids, $expected)
 	{
 		// Setup the operator class

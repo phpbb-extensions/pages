@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_routing_loader_test extends \phpbb_database_test_case
 {
 	/**
@@ -80,11 +82,10 @@ class page_routing_loader_test extends \phpbb_database_test_case
 	}
 
 	/**
-	 * @dataProvider page_loader_data
-	 *
 	 * @param int    $id       Id of a Page
 	 * @param string $expected Expected route of a Page
 	 */
+	#[DataProvider('page_loader_data')]
 	public function test_page_loader($id, $expected)
 	{
 		// Get a route instance

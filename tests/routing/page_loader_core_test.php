@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\routing;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_loader_core_test extends \phpbb_database_test_case
 {
 	protected static function setup_extensions()
@@ -51,9 +53,7 @@ class page_loader_core_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider route_data
-	 */
+	#[DataProvider('route_data')]
 	public function test_routes_have_correct_paths($id, $expected)
 	{
 		$collection = $this->loader->load_routes();
@@ -71,9 +71,7 @@ class page_loader_core_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider route_metadata_data
-	 */
+	#[DataProvider('route_metadata_data')]
 	public function test_routes_have_viewonline_metadata($id, $title, $display, $display_to_guests)
 	{
 		$route = $this->loader->load_routes()->get('phpbb_pages_dynamic_route_' . $id);

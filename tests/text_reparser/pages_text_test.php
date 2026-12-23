@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\text_reparser;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 include_once __DIR__ . '/../../../../../../tests/text_reparser/plugins/test_row_based_plugin.php';
 
 class pages_text_test extends \phpbb_textreparser_test_row_based_plugin
@@ -46,9 +48,7 @@ class pages_text_test extends \phpbb_textreparser_test_row_based_plugin
 		);
 	}
 
-	/**
-	 * @dataProvider literal_entities_data
-	 */
+	#[DataProvider('literal_entities_data')]
 	public function test_standard_reparse_preserves_literal_entities($text, $options, $allow_html)
 	{
 		$this->db->sql_query('UPDATE phpbb_pages SET ' . $this->db->sql_build_array('UPDATE', array(
@@ -83,9 +83,7 @@ class pages_text_test extends \phpbb_textreparser_test_row_based_plugin
 		);
 	}
 
-	/**
-	 * @dataProvider automatic_email_data
-	 */
+	#[DataProvider('automatic_email_data')]
 	public function test_standard_reparse_uses_saved_parse_links_option($text, $options, $expected)
 	{
 		$this->db->sql_query('UPDATE phpbb_pages SET ' . $this->db->sql_build_array('UPDATE', array(

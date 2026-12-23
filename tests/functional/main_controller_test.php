@@ -10,9 +10,10 @@
 
 namespace phpbb\pages\tests\functional;
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class main_controller_test extends pages_functional_base
 {
 	/**
@@ -286,8 +287,8 @@ TWIG
 	 * Test Page appears when using legacy /page/route URL paths
 	 *
 	 * @param string $route
-	 * @depends test_display
 	 */
+	#[Depends('test_display')]
 	public function test_display_legacy($route)
 	{
 		// Load the page

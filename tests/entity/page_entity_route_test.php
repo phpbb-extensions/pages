@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to routes on page entity
 */
@@ -38,9 +40,8 @@ class page_entity_route_test extends page_entity_base
 
 	/**
 	* Test setting route
-	*
-	* @dataProvider route_test_data
 	*/
+	#[DataProvider('route_test_data')]
 	public function test_route($route, $expected)
 	{
 		// Setup the entity class
@@ -116,9 +117,8 @@ class page_entity_route_test extends page_entity_base
 
 	/**
 	* Test setting invalid data on the route which should throw an exception
-	*
-	* @dataProvider route_fails_test_data
 	*/
+	#[DataProvider('route_fails_test_data')]
 	public function test_route_fails($route)
 	{
 		$this->expectException(\InvalidArgumentException::class);
@@ -132,9 +132,8 @@ class page_entity_route_test extends page_entity_base
 
 	/**
 	* Test setting a route already registered by phpBB or an extension
-	*
-	* @dataProvider registered_route_data
 	*/
+	#[DataProvider('registered_route_data')]
 	public function test_registered_route_fails($id, $route)
 	{
 		$entity = $this->get_page_entity();
@@ -176,9 +175,8 @@ class page_entity_route_test extends page_entity_base
 
 	/**
 	* Test setting unique routes
-	*
-	* @dataProvider unique_route_test_data
 	*/
+	#[DataProvider('unique_route_test_data')]
 	public function test_unique_route($id, $route, $expected)
 	{
 		// Setup the entity class
@@ -218,9 +216,8 @@ class page_entity_route_test extends page_entity_base
 
 	/**
 	* Test setting non-unique data on the route which should throw an exception
-	*
-	* @dataProvider unique_route_test_fails_data
 	*/
+	#[DataProvider('unique_route_test_fails_data')]
 	public function test_unique_route_fails($id, $route)
 	{
 		$this->expectException(\InvalidArgumentException::class);

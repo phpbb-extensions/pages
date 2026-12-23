@@ -13,6 +13,7 @@ namespace phpbb\pages\tests\acp;
 require_once __DIR__ . '/../controller/admin_test_helpers.php';
 
 use phpbb\pages\controller\admin_test_state;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class pages_module_test extends \phpbb_test_case
 {
@@ -71,9 +72,7 @@ class pages_module_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider action_data
-	 */
+	#[DataProvider('action_data')]
 	public function test_main_dispatches_actions($action, $method, $expected_title, $expected_template)
 	{
 		$this->variables = array('action' => $action, 'page_id' => 7);

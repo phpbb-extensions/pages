@@ -10,9 +10,9 @@
 
 namespace phpbb\pages\tests\functional;
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class admin_controller_test extends pages_functional_base
 {
 	/**

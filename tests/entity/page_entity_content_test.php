@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests related to the content on page entity
 */
@@ -65,9 +67,8 @@ class page_entity_content_test extends page_entity_base
 	*
 	* This function automatically handles different options for parsing the
 	* content and tests them all
-	*
-	* @dataProvider content_test_data
 	*/
+	#[DataProvider('content_test_data')]
 	public function test_content($content)
 	{
 		// Setup the entity class
@@ -233,9 +234,8 @@ class page_entity_content_test extends page_entity_base
 
 	/**
 	* Test setting html content
-	*
-	* @dataProvider html_content_test_data
 	*/
+	#[DataProvider('html_content_test_data')]
 	public function test_html_content($content)
 	{
 		// Content will come from either $request->variable or the database.

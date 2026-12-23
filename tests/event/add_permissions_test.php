@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\event;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class add_permissions_test extends event_listener_base
 {
 	/**
@@ -40,9 +42,8 @@ class add_permissions_test extends event_listener_base
 
 	/**
 	 * Test the add_permissions event
-	 *
-	 * @dataProvider add_permissions_test_data
 	 */
+	#[DataProvider('add_permissions_test_data')]
 	public function test_add_permissions($data, $expected)
 	{
 		$data = new \phpbb\event\data(array(

@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_operator_get_link_locations_test extends page_operator_base
 {
 	/**
@@ -37,9 +39,8 @@ class page_operator_get_link_locations_test extends page_operator_base
 
 	/**
 	* Test getting link locations from the database
-	*
-	* @dataProvider get_link_locations_test_data
 	*/
+	#[DataProvider('get_link_locations_test_data')]
 	public function test_get_link_locations($expected)
 	{
 		// Setup the operator class

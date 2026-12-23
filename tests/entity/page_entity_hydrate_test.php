@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\entity;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 * Tests for hydrating a page entity
 */
@@ -37,9 +39,8 @@ class page_entity_hydrate_test extends page_entity_base
 
 	/**
 	* Test hydrating stored data
-	*
-	* @dataProvider hydrate_test_data
 	*/
+	#[DataProvider('hydrate_test_data')]
 	public function test_hydrate($data)
 	{
 		// Setup the entity class
@@ -160,9 +161,8 @@ class page_entity_hydrate_test extends page_entity_base
 
 	/**
 	* Test hydrating invalid rows
-	*
-	* @dataProvider hydrate_test_fail_data
 	*/
+	#[DataProvider('hydrate_test_fail_data')]
 	public function test_hydrate_fail($data)
 	{
 		$this->expectException(\InvalidArgumentException::class);

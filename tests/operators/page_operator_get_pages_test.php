@@ -10,6 +10,8 @@
 
 namespace phpbb\pages\tests\operators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class page_operator_get_pages_test extends page_operator_base
 {
 	/**
@@ -97,9 +99,8 @@ class page_operator_get_pages_test extends page_operator_base
 
 	/**
 	* Test getting pages from the database
-	*
-	* @dataProvider get_pages_test_data
 	*/
+	#[DataProvider('get_pages_test_data')]
 	public function test_get_pages($start, $limit, $expected)
 	{
 		// Set up the operator class
