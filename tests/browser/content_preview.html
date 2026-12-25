@@ -53,6 +53,7 @@ window.addEventListener('load', async () => {
 	].join('');
 	const smilies = ['approved.gif', 'redirect.gif', 'wrong.gif'].map(name => './smilies/' + name);
 	const assetRequests = [];
+	let failPreview = false;
 	const readDraft = () => {
 		const template = document.createElement('template');
 		template.innerHTML = frame.srcdoc;
@@ -72,6 +73,9 @@ window.addEventListener('load', async () => {
 
 	window.fetch = async (url, options) => {
 		if (options.method === 'POST') {
+			if (failPreview) {
+				return {ok: false};
+			}
 			return {ok: true, json: async () => ({success: true, content: rendered, smilies})};
 		}
 		assetRequests.push({options, pathname: url.pathname});
@@ -138,6 +142,16 @@ window.addEventListener('load', async () => {
 		const responsiveTop = draft.querySelector('#responsive-top .pages-media-placeholder');
 		assert(responsiveTop.style.position === 'absolute' && responsiveTop.parentElement.style.paddingTop === '75%', 'Top-padding responsive layout was lost');
 		assert(draft.querySelector('#audio .pages-audio-placeholder'), 'Audio did not get a compact placeholder');
+
+		failPreview = true;
+		document.querySelector('.pages-parser-options').dispatchEvent(new Event('change'));
+		assert(frame.hidden && !frame.hasAttribute('srcdoc'), 'Old preview remained while refreshing');
+		const retry = document.getElementById('pages-content-preview-retry');
+		await waitFor(() => !retry.hidden);
+		assert(frame.hidden && !frame.hasAttribute('srcdoc'), 'Old preview remained after a failed refresh');
+		failPreview = false;
+		retry.click();
+		await waitFor(() => !frame.hidden);
 
 		result.value = 'PASS';
 	} catch (error) {
