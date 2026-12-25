@@ -293,6 +293,17 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertEquals(array(1, 2), array_column($this->page_operator->get_page_links(array(), 1), 'page_id'));
 	}
 
+	public function test_order_links_ignores_empty_location_labels()
+	{
+		// Some DBAL drivers return an empty string for a missing location in the left join.
+		$this->db->sql_query("UPDATE phpbb_pages_links SET page_link_location = '' WHERE page_link_id = 1");
+
+		$this->controller->order_links();
+
+		self::assertArrayNotHasKey('order_locations', $this->blocks);
+		self::assertArrayNotHasKey('order_pages', $this->blocks);
+	}
+
 	/**
 	* Verify that saving a link order updates and logs the selected location.
 	*/
