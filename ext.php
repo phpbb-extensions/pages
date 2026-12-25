@@ -21,44 +21,6 @@ namespace phpbb\pages;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Create the page icon directories and clear the icon cache after migrations finish.
-	 *
-	 * @param mixed $old_state State from the previous enable step
-	 * @return bool State for the next step, or false when enabling is complete
-	 * @throws \phpbb\db\migration\exception If an icon directory cannot be created
-	 */
-	public function enable_step($old_state)
-	{
-		$state = parent::enable_step($old_state);
-		if ($state !== false)
-		{
-			return $state;
-		}
-
-		$db = $this->container->get('dbal.conn');
-		$result = $db->sql_query('SELECT style_path FROM ' . STYLES_TABLE);
-		$styles = array_column($db->sql_fetchrowset($result), 'style_path');
-		$db->sql_freeresult($result);
-
-		$assets = new \phpbb\pages\storage\icon_storage($this->container->getParameter('core.root_path'));
-		try
-		{
-			$assets->create_directories($this->container->get('filesystem'), $styles);
-		}
-		catch (\phpbb\filesystem\exception\filesystem_exception $e)
-		{
-			// Report the affected path through the ACP extension enable screen.
-			$language = $this->container->get('language');
-			$message = sprintf('%s (%s)', $language->lang($e->getMessage()), htmlspecialchars($e->get_filename(), ENT_QUOTES));
-			throw new \phpbb\db\migration\exception($message);
-		}
-
-		$this->container->get('cache.driver')->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
-
-		return false;
-	}
-
-	/**
 	 * Check whether the extension can be enabled.
 	 * The current phpBB version should meet or exceed
 	 * the minimum version required by this extension:
@@ -71,5 +33,24 @@ class ext extends \phpbb\extension\base
 	public function is_enableable()
 	{
 		return phpbb_version_compare(PHPBB_VERSION, '4.0.0-dev', '>=');
+	}
+
+	/**
+	 * Clear the icon cache when enabling the Pages extension.
+	 *
+	 * @param mixed $old_state State from the previous enable step
+	 * @return bool State for the next step, or false when enabling is complete
+	 */
+	public function enable_step($old_state)
+	{
+		$state = parent::enable_step($old_state);
+		if ($state !== false)
+		{
+			return $state;
+		}
+
+		$this->container->get('cache.driver')->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
+
+		return false;
 	}
 }

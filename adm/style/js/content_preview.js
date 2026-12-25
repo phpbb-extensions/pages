@@ -227,6 +227,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			body.set(parser.name, parser.value);
 		}
 
+		frame.hidden = true;
+		frame.removeAttribute('srcdoc');
 		status.textContent = status.dataset.loading;
 		retry.hidden = true;
 		try {

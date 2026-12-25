@@ -176,7 +176,7 @@ class admin_controller implements admin_interface
 		$groups = array();
 		foreach ($this->page_operator->get_page_links(array(), 0, false) as $link)
 		{
-			if ($link['page_link_location'] !== null)
+			if (!empty($link['page_link_location']))
 			{
 				$groups[$link['page_link_id']][$link['page_id']] = $link;
 			}

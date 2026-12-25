@@ -11,6 +11,7 @@
 namespace phpbb\pages\tests;
 
 use phpbb\pages\operators\page;
+use phpbb\pages\migrations\v30x\m16_icon_directories;
 use Symfony\Component\DependencyInjection\Container;
 
 class ext_test extends \phpbb_test_case
@@ -21,7 +22,7 @@ class ext_test extends \phpbb_test_case
 	private $cache;
 
 	/**
-	* Prepare an isolated board root, icon cache, and style query for extension enable tests.
+	* Prepare an isolated board root and icon cache.
 	*/
 	protected function setUp(): void
 	{
@@ -35,17 +36,7 @@ class ext_test extends \phpbb_test_case
 
 		$this->cache = new \phpbb_mock_cache(array(page::ICON_CACHE_KEY => array('cached icon')));
 		$this->container = new Container();
-		$this->container->setParameter('core.root_path', $this->root . '/');
-		$this->container->set('filesystem', $this->filesystem);
 		$this->container->set('cache.driver', $this->cache);
-
-		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
-		$db->expects(self::once())->method('sql_query')
-			->with('SELECT style_path FROM ' . STYLES_TABLE)->willReturn('styles');
-		$db->expects(self::once())->method('sql_fetchrowset')
-			->with('styles')->willReturn(array(array('style_path' => 'custom_style')));
-		$db->expects(self::once())->method('sql_freeresult')->with('styles');
-		$this->container->set('dbal.conn', $db);
 	}
 
 	/**
@@ -58,9 +49,9 @@ class ext_test extends \phpbb_test_case
 	}
 
 	/**
-	* Verify that enabling creates icon folders, preserves existing icons, and clears the cache after migrations finish.
+	* Verify that enabling clears the icon cache after migrations without provisioning directories.
 	*/
-	public function test_enable_creates_icon_folders_after_migrations()
+	public function test_enable_clears_icon_cache_after_migrations()
 	{
 		$extension = $this->get_extension(false, true);
 		$directory = $this->root . '/images/pages';
@@ -69,43 +60,57 @@ class ext_test extends \phpbb_test_case
 		self::assertDirectoryDoesNotExist($directory);
 		self::assertSame(array('cached icon'), $this->cache->get(page::ICON_CACHE_KEY));
 
-		$this->filesystem->mkdir($directory . '/all');
-		$existing_icon = $directory . '/all/pages_existing.svg';
-		file_put_contents($existing_icon, '<svg/>');
-
 		self::assertFalse($extension->enable_step(true));
-		self::assertDirectoryExists($directory . '/all');
-		self::assertDirectoryExists($directory . '/prosilver');
-		self::assertDirectoryExists($directory . '/custom_style');
-		self::assertSame('<svg/>', file_get_contents($existing_icon));
+		self::assertFalse(is_dir($directory));
 		self::assertFalse($this->cache->get(page::ICON_CACHE_KEY));
 	}
 
-	/**
-	* Verify that a directory creation failure reports the affected path and preserves the icon cache.
-	*/
-	public function test_enable_reports_the_failed_directory_and_keeps_the_cache()
+	public function test_icon_migration_creates_directories_and_preserves_existing_files()
 	{
-		$extension = $this->get_extension(true);
-		$blocked_directory = $this->root . '/images/pages/prosilver';
-		$this->filesystem->mkdir(dirname($blocked_directory));
-		touch($blocked_directory);
+		$directory = $this->root . '/images/pages';
+		$this->filesystem->mkdir($directory . '/all');
+		$existing_icon = $directory . '/all/pages_existing.svg';
+		$existing_index = $directory . '/all/index.htm';
+		file_put_contents($existing_icon, '<svg/>');
+		file_put_contents($existing_index, '<html></html>');
 
-		$language = $this->createMock(\phpbb\language\language::class);
-		$language->expects(self::once())->method('lang')
-			->with('FILESYSTEM_CANNOT_CREATE_DIRECTORY')->willReturn('Unable to create directory');
-		$this->container->set('language', $language);
+		$this->run_icon_migration();
 
-		try
-		{
-			$extension->enable_step(false);
-			self::fail('Expected the extension to report the failed directory.');
-		}
-		catch (\phpbb\db\migration\exception $e)
-		{
-			self::assertSame('Unable to create directory (' . $blocked_directory . ')', $e->getMessage());
-			self::assertSame(array('cached icon'), $this->cache->get(page::ICON_CACHE_KEY));
-		}
+		self::assertSame('', file_get_contents($directory . '/index.htm'));
+		self::assertSame('', file_get_contents($directory . '/prosilver/index.htm'));
+		self::assertSame('', file_get_contents($directory . '/custom_style/index.htm'));
+		self::assertSame('<svg/>', file_get_contents($existing_icon));
+		self::assertSame('<html></html>', file_get_contents($existing_index));
+	}
+
+	public function test_icon_migration_completes_when_storage_is_unavailable()
+	{
+		touch($this->root . '/images');
+
+		$this->run_icon_migration();
+
+		self::assertFileExists($this->root . '/images');
+		self::assertFalse(is_dir($this->root . '/images/pages'));
+	}
+
+	private function run_icon_migration(): void
+	{
+		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
+		$db->expects(self::once())->method('sql_query')
+			->with('SELECT style_path FROM test_styles')->willReturn('styles');
+		$db->expects(self::once())->method('sql_fetchrowset')
+			->with('styles')->willReturn(array(array('style_path' => 'custom_style')));
+		$db->expects(self::once())->method('sql_freeresult')->with('styles');
+
+		$migration = new m16_icon_directories(
+			new \phpbb\config\config(array()),
+			$db,
+			$this->createMock(\phpbb\db\tools\tools_interface::class),
+			$this->root . '/',
+			'php',
+			'test_'
+		);
+		$migration->create_icon_directories();
 	}
 
 	/**
