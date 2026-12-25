@@ -62,6 +62,12 @@ class icon_storage
 			{
 				throw new filesystem_exception($e->getMessage(), $directory, array(), $e);
 			}
+
+			$index = $directory . '/index.htm';
+			if (!file_exists($index) && !is_link($index))
+			{
+				$filesystem->touch($index);
+			}
 		}
 	}
 
