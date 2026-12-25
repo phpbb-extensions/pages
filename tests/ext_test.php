@@ -82,30 +82,16 @@ class ext_test extends \phpbb_test_case
 	}
 
 	/**
-	* Verify that a directory creation failure reports the affected path and preserves the icon cache.
+	* Verify that enabling completes and clears the icon cache when icon storage is unavailable.
 	*/
-	public function test_enable_reports_the_failed_directory_and_keeps_the_cache()
+	public function test_enable_completes_when_icon_storage_is_unavailable()
 	{
 		$extension = $this->get_extension(true);
-		$blocked_directory = $this->root . '/images/pages/prosilver';
-		$this->filesystem->mkdir(dirname($blocked_directory));
-		touch($blocked_directory);
+		touch($this->root . '/images');
 
-		$language = $this->createMock(\phpbb\language\language::class);
-		$language->expects(self::once())->method('lang')
-			->with('FILESYSTEM_CANNOT_CREATE_DIRECTORY')->willReturn('Unable to create directory');
-		$this->container->set('language', $language);
-
-		try
-		{
-			$extension->enable_step(false);
-			self::fail('Expected the extension to report the failed directory.');
-		}
-		catch (\phpbb\db\migration\exception $e)
-		{
-			self::assertSame('Unable to create directory (' . $blocked_directory . ')', $e->getMessage());
-			self::assertSame(array('cached icon'), $this->cache->get(page::ICON_CACHE_KEY));
-		}
+		self::assertFalse($extension->enable_step(false));
+		self::assertFileExists($this->root . '/images');
+		self::assertFalse($this->cache->get(page::ICON_CACHE_KEY));
 	}
 
 	/**

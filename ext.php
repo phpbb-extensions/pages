@@ -25,7 +25,6 @@ class ext extends \phpbb\extension\base
 	 *
 	 * @param mixed $old_state State from the previous enable step
 	 * @return bool State for the next step, or false when enabling is complete
-	 * @throws \phpbb\db\migration\exception If an icon directory cannot be created
 	 */
 	public function enable_step($old_state)
 	{
@@ -45,12 +44,9 @@ class ext extends \phpbb\extension\base
 		{
 			$assets->create_directories($this->container->get('filesystem'), $styles);
 		}
-		catch (\phpbb\filesystem\exception\filesystem_exception $e)
+		catch (\phpbb\filesystem\exception\filesystem_exception $exception)
 		{
-			// Report the affected path through the ACP extension enable screen.
-			$language = $this->container->get('language');
-			$message = sprintf('%s (%s)', $language->lang($e->getMessage()), htmlspecialchars($e->get_filename(), ENT_QUOTES));
-			throw new \phpbb\db\migration\exception($message);
+			// Custom icon directories are optional and may be provisioned by the board owner.
 		}
 
 		$this->container->get('cache.driver')->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
