@@ -30,8 +30,8 @@ class viewonline_test extends pages_functional_base
 		// Create a test page
 		$route = $this->create_page($page_title, $page_content);
 
-		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
-		self::assertStringContainsString($page_title, $crawler->filter('#main')->text());
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&q=" . rawurlencode($route));
+		self::assertSame($page_title, trim($crawler->filter('.pages-page-title')->text()));
 
 		// Viewonline displays only the newest session for each registered user.
 		// Session timestamps have one-second resolution, so ensure this page visit
