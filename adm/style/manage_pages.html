@@ -17,6 +17,20 @@
 
 <div class="pages-acp">
 
+	<form class="pages-card pages-filter-card" method="post" action="{{ U_ACTION }}">
+		<label class="pages-search-field">
+			<i class="icon fa-search" aria-hidden="true"></i>
+			<input type="search" name="q" value="{{ S_SEARCH_QUERY|e('html_attr') }}" aria-label="{{ lang('SEARCH')|e('html_attr') }}" placeholder="{{ lang('SEARCH')|e('html_attr') }}" autocomplete="off">
+		</label>
+		<select name="status" aria-label="{{ lang('ACP_PAGES_STATUS')|e('html_attr') }}">
+			{% for status, label in PAGE_STATUS_OPTIONS %}
+				<option value="{{ status }}"{% if S_STATUS_FILTER == status %} selected{% endif %}>{{ lang(label) }}</option>
+			{% endfor %}
+		</select>
+		<button type="submit" class="pages-button pages-button-secondary">{{ lang('ACP_PAGES_FILTER') }}</button>
+		{% if S_FILTERS_ACTIVE %}<a class="pages-clear-filters" href="{{ U_ACTION }}">{{ lang('RESET') }}</a>{% endif %}
+	</form>
+
 	<div class="pages-card pages-list">
 		<div class="pages-table-scroll" role="region" aria-labelledby="pages-manage-title" tabindex="0">
 			<table class="pages-table not-responsive" role="table">
@@ -41,13 +55,7 @@
 							<td role="cell" class="pages-table-route" data-label="{{ lang('ACP_PAGES_ROUTE')|e('html_attr') }}"><code>{{ page.PAGES_ROUTE }}</code></td>
 							<td role="cell" data-label="{{ lang('ACP_PAGES_TEMPLATE')|e('html_attr') }}"><code>{{ page.PAGES_TEMPLATE }}</code></td>
 							<td role="cell">
-								{% if page.S_PAGES_DISPLAY and page.S_PAGES_GUEST_DISPLAY %}
-									<span class="pages-status pages-status-published">{{ lang('ACP_PAGES_PUBLISHED') }}</span>
-								{% elseif page.S_PAGES_DISPLAY %}
-									<span class="pages-status pages-status-members">{{ lang('ACP_PAGES_PUBLISHED_NO_GUEST') }}</span>
-								{% else %}
-									<span class="pages-status pages-status-private">{{ lang('ACP_PAGES_PRIVATE') }}</span>
-								{% endif %}
+								<span class="pages-status pages-status-{{ page.STATUS }}">{{ lang(PAGE_STATUS_OPTIONS[page.STATUS]) }}</span>
 							</td>
 							<td role="cell" class="pages-table-view"><a href="{{ page.U_PAGES_ROUTE }}">{{ lang('ACP_PAGES_VIEW') }} <i class="icon fa-external-link fa-fw" aria-hidden="true"></i></a></td>
 							<td role="cell" class="actions">
@@ -59,7 +67,7 @@
 						</tr>
 					{% else %}
 						<tr role="row">
-							<td role="cell" colspan="7" class="pages-empty"><i class="icon fa-file" aria-hidden="true"></i>{{ lang('ACP_PAGES_EMPTY') }}</td>
+							<td role="cell" colspan="7" class="pages-empty"><i class="icon fa-file" aria-hidden="true"></i>{{ lang(S_FILTERS_ACTIVE ? 'ACP_PAGES_FILTER_EMPTY' : 'ACP_PAGES_EMPTY') }}</td>
 						</tr>
 					{% endfor %}
 				</tbody>

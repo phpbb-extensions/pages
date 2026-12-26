@@ -127,6 +127,10 @@ class admin_controller_test extends pages_functional_base
 
 		// Confirm new page appears in Pages list
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
+		$crawler = self::submit($filters, array('q' => '😀 中文 кириллица', 'status' => 'published'));
+		self::assertCount(1, $crawler->filter('.pages-page-title'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
 		$title = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title');
 		self::assertSame($page_title, $title->text());
 		$icon = $title->children()->first();

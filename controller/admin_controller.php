@@ -11,6 +11,7 @@
 namespace phpbb\pages\controller;
 
 use phpbb\pages\url_helper;
+use phpbb\pages\entity\page_interface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -19,6 +20,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class admin_controller implements admin_interface
 {
 	private const PREVIEW_MAX_BYTES = 256 * 1024;
+	private const PAGE_STATUS_OPTIONS = [
+		'all' => 'ACP_PAGES_ALL_STATUSES',
+		'published' => 'ACP_PAGES_PUBLISHED',
+		'members' => 'ACP_PAGES_PUBLISHED_NO_GUEST',
+		'private' => 'ACP_PAGES_PRIVATE',
+	];
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -126,13 +134,34 @@ class admin_controller implements admin_interface
 	{
 		add_form_key('phpbb_pages_purge_icons');
 
-		$start		= $this->request->variable('start', 0);
-		$total		= $this->page_operator->get_total_pages();
-		$limit		= 10;
-		$start		= (int) $this->pagination->validate_start($start, $limit, $total);
-		$start		-= $start % $limit;
+		$status = $this->request->variable('status', 'all');
+		$status = isset(self::PAGE_STATUS_OPTIONS[$status]) ? $status : 'all';
+		$query = trim(htmlspecialchars_decode($this->request->variable('q', '', true), ENT_COMPAT));
+		$filters_active = $status !== 'all' || $query !== '';
+		$pagination_url = $this->u_action;
+		$limit = 10;
 
-		$entities = $this->page_operator->get_pages($limit, $start);
+		if ($filters_active)
+		{
+			$matches = $this->get_filtered_pages($status, $query);
+			$total = count($matches);
+			if ($status !== 'all')
+			{
+				$pagination_url .= '&amp;status=' . $status;
+			}
+			if ($query !== '')
+			{
+				$pagination_url .= '&amp;q=' . rawurlencode($query);
+			}
+		}
+		else
+		{
+			$total = $this->page_operator->get_total_pages();
+		}
+
+		$start = (int) $this->pagination->validate_start($this->request->variable('start', 0), $limit, $total);
+		$start -= $start % $limit;
+		$entities = $filters_active ? array_slice($matches, $start, $limit) : $this->page_operator->get_pages($limit, $start);
 
 		// Process each page entity for display
 		/* @var $entity \phpbb\pages\entity\page */
@@ -151,8 +180,7 @@ class admin_controller implements admin_interface
 				'ICON_FONT'			=> $icon_font,
 				'ICON_PATH'			=> url_helper::encode_url_path($icon_path),
 
-				'S_PAGES_DISPLAY'		=> $entity->get_page_display(),
-				'S_PAGES_GUEST_DISPLAY'	=> $entity->get_page_display_to_guests(),
+				'STATUS'				=> $this->get_page_status($entity),
 
 				'U_DELETE'			=> "{$this->u_action}&amp;action=delete&amp;page_id=" . $entity->get_id(),
 				'U_EDIT'			=> "{$this->u_action}&amp;action=edit&amp;page_id=" . $entity->get_id(),
@@ -160,14 +188,55 @@ class admin_controller implements admin_interface
 			));
 		}
 
-		$this->pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, $limit, $start);
+		$this->pagination->generate_template_pagination($pagination_url, 'pagination', 'start', $total, $limit, $start);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'U_ACTION'		=> $this->u_action,
 			'U_ADD_PAGE'	=> "{$this->u_action}&amp;action=add",
 			'U_ORDER_LINKS'	=> "{$this->u_action}&amp;action=order_links",
+			'PAGE_STATUS_OPTIONS' => self::PAGE_STATUS_OPTIONS,
+			'S_STATUS_FILTER' => $status,
+			'S_SEARCH_QUERY' => $query,
+			'S_FILTERS_ACTIVE' => $filters_active,
 		));
+	}
+
+	/**
+	 * Match decoded page content and metadata before paginating the list.
+	 */
+	private function get_filtered_pages(string $status, string $query): array
+	{
+		$query = utf8_strtolower($query);
+		return array_filter($this->page_operator->get_pages(), function (page_interface $page) use ($status, $query) {
+			if ($status !== 'all' && $this->get_page_status($page) !== $status)
+			{
+				return false;
+			}
+			if ($query === '')
+			{
+				return true;
+			}
+
+			$search_text = implode("\n", [
+				$page->get_title(),
+				$page->get_description(),
+				$page->get_route(),
+				$page->get_content_for_edit(),
+			]);
+			$search_text = htmlspecialchars_decode(utf8_decode_ncr($search_text), ENT_COMPAT);
+			return strpos(utf8_strtolower($search_text), $query) !== false;
+		});
+	}
+
+	private function get_page_status(page_interface $page): string
+	{
+		if (!$page->get_page_display())
+		{
+			return 'private';
+		}
+
+		return $page->get_page_display_to_guests() ? 'published' : 'members';
 	}
 
 	/**

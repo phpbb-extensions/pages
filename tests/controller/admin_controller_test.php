@@ -152,9 +152,6 @@ class admin_controller_test extends \phpbb_database_test_case
 			'phpbb_pages_pages_links'
 		);
 
-		$pagination = $this->getMockBuilder(\phpbb\pagination::class)
-			->disableOriginalConstructor()
-			->getMock();
 		$path_helper = $this->createMock(\phpbb\path_helper::class);
 		$path_helper->method('get_web_root_path')->willReturn('./../');
 		$text_formatter_data = $this->createMock(\phpbb\textformatter\data_access::class);
@@ -194,6 +191,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$helper->method('route')->willReturnCallback(function ($route) {
 			return '/' . $route;
 		});
+		$pagination = new \phpbb\pagination($this->template, $user, $helper, $phpbb_dispatcher);
 		$this->log = $this->createMock(\phpbb\log\log::class);
 		$this->route_cache = $this->getMockBuilder(\phpbb\pages\routing\route_cache::class)
 			->disableOriginalConstructor()
@@ -230,6 +228,35 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('title_1', $this->blocks['pages'][0]['PAGES_TITLE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->blocks['pages'][0]['U_PAGES_ROUTE']);
 		self::assertSame('adm.php?i=pages&amp;action=add', $this->assigned_vars['U_ADD_PAGE']);
+	}
+
+	public function test_display_pages_filters_before_paginating()
+	{
+		$rows = array();
+		for ($id = 1; $id <= 12; $id++)
+		{
+			$rows[] = array(
+				'page_title' => 'Filter sample ' . $id,
+				'page_route' => 'filter_sample_' . $id,
+				'page_content' => '<t>Staff &amp; updates</t>',
+				'page_display' => 1,
+				'page_display_to_guests' => $id === 11 ? 1 : 0,
+			);
+		}
+		$this->db->sql_multi_insert('phpbb_pages', $rows);
+		$this->variables = array(
+			'status' => 'members',
+			'q' => 'STAFF &amp; UPDATES',
+			'start' => 10,
+		);
+		$this->controller->display_pages();
+
+		self::assertSame(array('Filter sample 12'), array_column($this->blocks['pages'], 'PAGES_TITLE'));
+		self::assertSame('members', $this->blocks['pages'][0]['STATUS']);
+		self::assertEquals(2, $this->assigned_vars['CURRENT_PAGE']);
+		self::assertEquals(2, $this->assigned_vars['TOTAL_PAGES']);
+		self::assertSame('STAFF & UPDATES', $this->assigned_vars['S_SEARCH_QUERY']);
+		self::assertSame('adm.php?i=pages&amp;status=members&amp;q=STAFF%20%26%20UPDATES', $this->blocks['pagination'][0]['PAGE_URL']);
 	}
 
 	public function test_add_page_initial_form_uses_real_entity()
