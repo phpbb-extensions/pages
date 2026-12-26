@@ -128,9 +128,10 @@ class admin_controller implements admin_interface
 
 		$start		= $this->request->variable('start', 0);
 		$total		= $this->page_operator->get_total_pages();
-		$limit		= 25;
+		$limit		= 10;
+		$start		= (int) $this->pagination->validate_start($start, $limit, $total);
+		$start		-= $start % $limit;
 
-		// Grab all the pages from the db
 		$entities = $this->page_operator->get_pages($limit, $start);
 
 		// Process each page entity for display

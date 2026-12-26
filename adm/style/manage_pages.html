@@ -17,12 +17,6 @@
 
 <div class="pages-acp">
 
-	{% if pagination %}
-	<div class="pagination top-pagination">
-		{% include 'pagination.html' %}
-	</div>
-	{% endif %}
-
 	<div class="pages-card pages-list">
 		<div class="pages-table-scroll" role="region" aria-labelledby="pages-manage-title" tabindex="0">
 			<table class="pages-table not-responsive" role="table">
@@ -71,13 +65,24 @@
 				</tbody>
 			</table>
 		</div>
-	</div>
 
-	{% if pagination %}
-	<div class="pagination">
-		{% include 'pagination.html' %}
+		{% if pagination %}
+		<nav class="pages-table-pagination" aria-label="{{ lang('ACP_PAGES_MANAGE') }}">
+			<a href="#" onclick="jumpto(); return false;" title="{{ lang('JUMP_TO_PAGE_CLICK') }}">{{ PAGE_NUMBER }}</a>
+			<div class="pages-page-links">
+				{% for page in pagination %}
+					{% if page.S_IS_CURRENT %}
+						<span class="pages-button pages-button-primary" aria-current="page">{{ page.PAGE_NUMBER }}</span>
+					{% elseif page.S_IS_ELLIPSIS %}
+						<span class="pages-page-ellipsis">{{ lang('ELLIPSIS') }}</span>
+					{% else %}
+						<a class="pages-button pages-button-secondary" href="{{ page.PAGE_URL }}"{% if not (page.S_IS_PREV or page.S_IS_NEXT) %} aria-label="{{ lang('PAGE_TITLE_NUMBER', page.PAGE_NUMBER) }}"{% endif %}>{{ page.S_IS_PREV ? lang('PREVIOUS') : (page.S_IS_NEXT ? lang('NEXT') : page.PAGE_NUMBER) }}</a>
+					{% endif %}
+				{% endfor %}
+			</div>
+		</nav>
+		{% endif %}
 	</div>
-	{% endif %}
 
 	<form id="pages_purge_icons" method="post" action="{{ U_ACTION }}">
 		<section class="pages-card pages-cache-card" aria-labelledby="pages-cache-title">

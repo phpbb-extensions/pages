@@ -764,6 +764,44 @@ html .pages-acp .pages-segments > label > input[type="radio"] {
 	overflow-x: auto;
 }
 
+
+.pages-table-pagination {
+	align-items: center;
+	background: var(--pages-surface-alt);
+	border-top: 1px solid var(--pages-border);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	padding: 10px 12px;
+}
+
+.pages-table-pagination > a {
+	color: var(--pages-accent-dark);
+	font-size: 12px;
+}
+
+.pages-page-links {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.pages-page-links .pages-button {
+	box-sizing: border-box;
+	min-width: 34px;
+	padding-inline: 8px;
+}
+
+.pages-page-links [aria-current="page"] {
+	cursor: default;
+}
+
+.pages-page-ellipsis {
+	padding-inline: 4px;
+}
+
 .pages-table {
 	--pages-action-size: 29px;
 	--pages-action-gap: 4px;
