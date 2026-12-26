@@ -108,6 +108,7 @@ class main_controller_test extends pages_functional_base
 		$this->admin_login();
 
 		$name = uniqid('pages_fixture_');
+		$route_prefix = substr($name, strlen('pages_'));
 		$style = $phpbb_root_path . 'styles/prosilver/';
 		$images = $phpbb_root_path . 'images/pages/';
 		$event = $phpbb_root_path . 'ext/phpbb/pages/styles/prosilver/template/event/phpbb_pages_after_page_content.html';
@@ -162,7 +163,7 @@ TWIG
 				));
 			}
 
-			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+			$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&q=" . rawurlencode($route_prefix));
 			foreach (array_keys($icons) as $path)
 			{
 				if (pathinfo($path, PATHINFO_EXTENSION) === 'svg')
@@ -175,7 +176,7 @@ TWIG
 				}
 			}
 
-			$route = substr($name, strlen('pages_')) . '_png';
+			$route = $route_prefix . '_png';
 			$crawler = self::request('GET', "app.php/{$route}?sid={$this->sid}");
 			$body = $crawler->filter('#page-body')->text();
 			self::assertStringContainsString('Custom style partial', $body);
