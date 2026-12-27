@@ -311,7 +311,7 @@
 	color: var(--pages-text);
 	min-width: 0;
 	max-width: 100%;
-	padding: 6px 9px;
+	padding: 5px 9px;
 }
 
 .pages-form-card dd > :is(input[type="text"], select),
@@ -772,6 +772,7 @@ html .pages-acp .pages-segments > label > input[type="radio"] {
 	max-width: 420px;
 	min-width: 0;
 	position: relative;
+	padding: 0;
 }
 
 .pages-search-field .icon {
