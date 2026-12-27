@@ -37,6 +37,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class admin_controller implements admin_interface
 {
 	private const PREVIEW_MAX_BYTES = 256 * 1024;
+	private const SEARCH_BATCH_SIZE = 16;
 
 	private const PAGE_STATUS_OPTIONS = [
 		'all' => 'ACP_PAGES_ALL_STATUSES',
@@ -178,7 +179,7 @@ class admin_controller implements admin_interface
 		{
 			$total = $this->page_operator->get_total_pages($status);
 			$start = (int) $this->pagination->validate_start($start, $limit, $total);
-			$pages = $this->page_operator->get_pages($limit, $start, $status);
+			$pages = array_map([$this, 'get_list_page_data'], $this->page_operator->get_pages($limit, $start, $status));
 		}
 		else
 		{
@@ -186,26 +187,16 @@ class admin_controller implements admin_interface
 			$start = (int) $this->pagination->validate_start($start, $limit, $total);
 		}
 
-		$list_url = $pagination_url . ($start ? '&amp;start=' . $start : '');
-		/** @var page_interface[] $pages */
-		foreach ($pages as $entity)
+		$list_url = $this->get_list_url($status, $query, $start);
+		foreach ($pages as $page)
 		{
-			$route = $entity->get_route();
-			$icon_font = $entity->get_icon_font();
-			$icon_path = $icon_font ? '' : $this->page_operator->get_page_icon_path($route);
+			$icon_path = $page['ICON_FONT'] ? '' : $this->page_operator->get_page_icon_path($page['PAGES_ROUTE']);
 
-			// Set output block vars for display in the template
-			$this->template->assign_block_vars('pages', array(
-				'PAGES_TITLE'		=> $entity->get_title(),
-				'PAGES_DESCRIPTION'	=> $entity->get_description(),
-				'PAGES_ROUTE'		=> $route,
-				'PAGES_TEMPLATE'	=> $entity->get_template(),
-				'ICON_FONT'			=> $icon_font,
+			$this->template->assign_block_vars('pages', $page + array(
 				'ICON_PATH'			=> url_helper::encode_url_path($icon_path),
-				'STATUS'			=> $this->get_page_status($entity),
-				'U_DELETE'			=> $list_url . '&amp;action=delete&amp;page_id=' . $entity->get_id(),
-				'U_EDIT'			=> $this->u_action . '&amp;action=edit&amp;page_id=' . $entity->get_id(),
-				'U_PAGES_ROUTE'		=> $this->helper->route('phpbb_pages_dynamic_route_' . $entity->get_id()),
+				'U_DELETE'			=> $list_url . '&amp;action=delete&amp;page_id=' . $page['ID'],
+				'U_EDIT'			=> $list_url . '&amp;action=edit&amp;page_id=' . $page['ID'],
+				'U_PAGES_ROUTE'		=> $this->helper->route('phpbb_pages_dynamic_route_' . $page['ID']),
 			));
 		}
 
@@ -362,7 +353,7 @@ class admin_controller implements admin_interface
 	{
 		/** @var page_interface $entity */
 		$entity = $this->container->get('phpbb.pages.entity');
-		$this->add_edit_page_data($entity);
+		$this->add_edit_page_data($entity, $this->u_action);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
@@ -381,6 +372,8 @@ class admin_controller implements admin_interface
 	 */
 	public function edit_page($page_id)
 	{
+		[$status, $query] = $this->get_list_filters();
+		$list_url = $this->get_list_url($status, $query, $this->request->variable('start', 0));
 		try
 		{
 			/** @var page_interface $entity */
@@ -388,17 +381,17 @@ class admin_controller implements admin_interface
 		}
 		catch (\OutOfBoundsException | \InvalidArgumentException $e)
 		{
-			trigger_error($this->lang->lang('ACP_PAGES_EDIT_ERRORED') . adm_back_link($this->u_action), E_USER_WARNING);
+			trigger_error($this->lang->lang('ACP_PAGES_EDIT_ERRORED') . adm_back_link($list_url), E_USER_WARNING);
 			return;
 		}
 
-		$this->add_edit_page_data($entity);
+		$this->add_edit_page_data($entity, $list_url);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'S_EDIT_PAGE'	=> true,
 			'U_VIEW_PAGE'	=> $this->helper->route('phpbb_pages_dynamic_route_' . $entity->get_id()),
-			'U_ACTION'		=> "{$this->u_action}&amp;page_id={$page_id}&amp;action=edit",
+			'U_ACTION'		=> $list_url . "&amp;page_id={$page_id}&amp;action=edit",
 		));
 	}
 
@@ -471,11 +464,12 @@ class admin_controller implements admin_interface
 	 * Process page data to be added or edited
 	 *
 	 * @param page_interface $entity Page being created or edited
+	 * @param string $list_url ACP list URL with the current list context
 	 * @return void
 	 * @access protected
 	 * @throws \OutOfBoundsException
 	 */
-	protected function add_edit_page_data($entity)
+	protected function add_edit_page_data($entity, string $list_url)
 	{
 		$errors = array();
 		$submit = $this->request->is_set_post('submit');
@@ -611,7 +605,7 @@ class admin_controller implements admin_interface
 				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, time(), array(utf8_encode_ncr($entity->get_title())));
 				$this->route_cache->purge();
 
-				trigger_error($this->lang->lang($message) . adm_back_link($this->u_action));
+				trigger_error($this->lang->lang($message) . adm_back_link($list_url));
 			}
 		}
 
@@ -684,7 +678,7 @@ class admin_controller implements admin_interface
 			'S_BBCODE_IMG'		=> true,
 			'S_LINKS_ALLOWED'	=> true,
 
-			'U_BACK'			=> $this->u_action,
+			'U_BACK'			=> $list_url,
 		));
 
 		// Build custom bbcodes array
@@ -724,8 +718,7 @@ class admin_controller implements admin_interface
 		if ($this->request->is_ajax())
 		{
 			[$status, $query] = $this->get_list_filters();
-			$start = $this->request->variable('start', 0);
-			$list_url = $this->get_list_url($status, $query) . ($start > 0 ? '&amp;start=' . $start : '');
+			$list_url = $this->get_list_url($status, $query, $this->request->variable('start', 0));
 			$response = new json_response();
 			$response->send(array(
 				'MESSAGE_TITLE'	=> $this->lang->lang('INFORMATION'),
@@ -865,7 +858,15 @@ class admin_controller implements admin_interface
 		return [$status, $query];
 	}
 
-	private function get_list_url(string $status, string $query): string
+	/**
+	 * Build the ACP list URL with its active filters and page offset.
+	 *
+	 * @param string $status Visibility filter
+	 * @param string $query Search text
+	 * @param int $start Page offset, or zero for the first page
+	 * @return string ACP list URL with HTML-escaped separators
+	 */
+	private function get_list_url(string $status, string $query, int $start = 0): string
 	{
 		$url = $this->u_action;
 		if ($status !== 'all')
@@ -876,13 +877,40 @@ class admin_controller implements admin_interface
 		{
 			$url .= '&amp;q=' . rawurlencode($query);
 		}
+		if ($start > 0)
+		{
+			$url .= '&amp;start=' . $start;
+		}
 		return $url;
 	}
 
 	/**
-	 * Count text matches in bounded batches and keep one page of results.
+	 * Extract the metadata needed by the ACP list.
 	 *
-	 * @return array{0: page_interface[], 1: int}
+	 * @param page_interface $page Page entity
+	 * @return array List row fields
+	 */
+	private function get_list_page_data(page_interface $page): array
+	{
+		return [
+			'ID' => $page->get_id(),
+			'PAGES_TITLE' => $page->get_title(),
+			'PAGES_DESCRIPTION' => $page->get_description(),
+			'PAGES_ROUTE' => $page->get_route(),
+			'PAGES_TEMPLATE' => $page->get_template(),
+			'ICON_FONT' => $page->get_icon_font(),
+			'STATUS' => $this->get_page_status($page),
+		];
+	}
+
+	/**
+	 * Search page bodies in small batches and retain only matching list metadata.
+	 *
+	 * @param string $status Visibility filter
+	 * @param string $query Search text
+	 * @param int $start Requested page offset
+	 * @param int $limit Number of results per page
+	 * @return array{0: array[], 1: int} List rows and total match count
 	 */
 	private function search_pages(string $status, string $query, int $start, int $limit): array
 	{
@@ -891,9 +919,8 @@ class admin_controller implements admin_interface
 		$pages = [];
 		$normalized_query = utf8_strtolower($query);
 
-		do
+		while ($batch = $this->page_operator->get_pages(self::SEARCH_BATCH_SIZE, 0, $status, $after_id))
 		{
-			$batch = $this->page_operator->get_pages($limit, 0, $status, $after_id);
 			foreach ($batch as $page)
 			{
 				$after_id = $page->get_id();
@@ -916,12 +943,12 @@ class admin_controller implements admin_interface
 				}
 				if ($total - $start < $limit)
 				{
-					$pages[] = $page;
+					$pages[] = $this->get_list_page_data($page);
 				}
 				$total++;
 			}
+			unset($batch, $page, $search_text);
 		}
-		while (count($batch) === $limit);
 
 		return [$pages, $total];
 	}

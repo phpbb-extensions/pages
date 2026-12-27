@@ -233,14 +233,14 @@ class admin_controller_test extends \phpbb_database_test_case
 	public function test_display_pages_filters_before_paginating()
 	{
 		$rows = array();
-		for ($id = 1; $id <= 12; $id++)
+		for ($id = 1; $id <= 18; $id++)
 		{
 			$rows[] = array(
 				'page_title' => 'Filter sample ' . $id,
 				'page_route' => 'filter_sample_' . $id,
-				'page_content' => '<t>Staff &amp; updates</t>',
+				'page_content' => $id > 6 ? '<t>Staff &amp; updates</t>' : '<t>Other content</t>',
 				'page_display' => 1,
-				'page_display_to_guests' => $id === 11 ? 1 : 0,
+				'page_display_to_guests' => $id === 17 ? 1 : 0,
 			);
 		}
 		$this->db->sql_multi_insert('phpbb_pages', $rows);
@@ -251,12 +251,13 @@ class admin_controller_test extends \phpbb_database_test_case
 		);
 		$this->controller->display_pages();
 
-		self::assertSame(array('Filter sample 12'), array_column($this->blocks['pages'], 'PAGES_TITLE'));
+		self::assertSame(array('Filter sample 18'), array_column($this->blocks['pages'], 'PAGES_TITLE'));
 		self::assertSame('members', $this->blocks['pages'][0]['STATUS']);
 		self::assertEquals(2, $this->assigned_vars['CURRENT_PAGE']);
 		self::assertEquals(2, $this->assigned_vars['TOTAL_PAGES']);
 		self::assertSame('STAFF & UPDATES', $this->assigned_vars['S_SEARCH_QUERY']);
 		self::assertSame('adm.php?i=pages&amp;status=members&amp;q=STAFF%20%26%20UPDATES', $this->blocks['pagination'][0]['PAGE_URL']);
+		self::assertStringContainsString('&amp;start=10&amp;action=edit', $this->blocks['pages'][0]['U_EDIT']);
 		$delete_url = $this->blocks['pages'][0]['U_DELETE'];
 		parse_str(parse_url(htmlspecialchars_decode($delete_url), PHP_URL_QUERY), $delete_params);
 		self::assertSame('10', $delete_params['start']);
@@ -273,12 +274,12 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertEquals(1, $this->assigned_vars['CURRENT_PAGE']);
 		self::assertEquals(1, $this->assigned_vars['TOTAL_PAGES']);
 		self::assertCount(10, $this->blocks['pages']);
-		self::assertSame('Filter sample 10', $this->blocks['pages'][9]['PAGES_TITLE']);
+		self::assertSame('Filter sample 16', $this->blocks['pages'][9]['PAGES_TITLE']);
 
 		$this->blocks = $this->assigned_vars = array();
 		$this->variables = array('status' => 'published');
 		$this->controller->display_pages();
-		self::assertContains('Filter sample 11', array_column($this->blocks['pages'], 'PAGES_TITLE'));
+		self::assertContains('Filter sample 17', array_column($this->blocks['pages'], 'PAGES_TITLE'));
 		self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
 	}
 
@@ -452,10 +453,14 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		global $config;
 		$config['enable_mod_rewrite'] = true;
+		$this->variables = array('status' => 'published', 'q' => 'Staff &amp; updates', 'start' => 10);
 
 		$this->controller->edit_page(1);
 
 		self::assertTrue($this->assigned_vars['S_EDIT_PAGE']);
+		$list_url = 'adm.php?i=pages&amp;status=published&amp;q=Staff%20%26%20updates&amp;start=10';
+		self::assertSame($list_url, $this->assigned_vars['U_BACK']);
+		self::assertSame($list_url . '&amp;page_id=1&amp;action=edit', $this->assigned_vars['U_ACTION']);
 		self::assertSame('title_1', $this->assigned_vars['PAGES_TITLE']);
 		self::assertSame('https://board.example.com/forum/', $this->assigned_vars['PAGES_ROUTE_URL']);
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
@@ -560,11 +565,12 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		$this->post['submit'] = true;
 		$this->variables = $this->valid_page_data('page-1-updated', 'Updated 😀 Кириллица page');
+		$this->variables += array('status' => 'published', 'q' => 'Staff &amp; updates', 'start' => 10);
 		$this->route_cache->expects(self::once())->method('purge');
 		$this->log->expects(self::once())
 			->method('add')
 			->with('admin', 2, '127.0.0.1', 'ACP_PAGES_EDITED_LOG', self::isType('int'), array('Updated &#128512; &#1050;&#1080;&#1088;&#1080;&#1083;&#1083;&#1080;&#1094;&#1072; page'));
-		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully updated.|back:adm.php?i=pages');
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully updated.|back:adm.php?i=pages&amp;status=published&amp;q=Staff%20%26%20updates&amp;start=10');
 
 		$this->controller->edit_page(1);
 	}

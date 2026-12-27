@@ -488,6 +488,30 @@ class admin_controller_test extends pages_functional_base
 		$this->assertContainsLang('ACL_A_PAGES', $crawler->text());
 	}
 
+	/**
+	 * Verify the edit form returns to the filtered list on cancel and save.
+	 */
+	public function test_edit_returns_to_filtered_list()
+	{
+		$query = 'Edit & "return" fixture';
+		$this->create_page('Edit return fixture', $query);
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&status=published&q=" . rawurlencode($query));
+		$edit = $crawler->filter('.pages-page-title')->link();
+		$crawler = self::$client->click($edit);
+		$crawler = self::$client->click($crawler->selectLink($this->lang('CANCEL'))->link());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+
+		$crawler = self::$client->click($crawler->filter('.pages-page-title')->link());
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form, array('page_title' => 'Updated edit return fixture'));
+		$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->filter('.successbox')->text());
+		$crawler = self::$client->click($crawler->filter('.successbox a')->link());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+		self::assertSame('Updated edit return fixture', $crawler->filter('.pages-page-title-text')->text());
+	}
+
 	public function test_ajax_delete_refreshes_filtered_list()
 	{
 		$query = 'Delete & "refresh" fixture';
