@@ -64,8 +64,21 @@ class admin_controller_test extends \phpbb_database_test_case
 		return array('phpbb/pages');
 	}
 
+	/**
+	* Load dedicated search data for pagination, Unicode, and query length cases.
+	*
+	* @return \PHPUnit\DbUnit\DataSet\IDataSet
+	*/
 	public function getDataSet()
 	{
+		switch ($this->getName(false))
+		{
+			case 'test_display_pages_filters_before_paginating':
+			case 'test_display_pages_searches_with_unicode_case_folding':
+			case 'test_display_pages_limits_encoded_search_query':
+				return $this->createXMLDataSet(__DIR__ . '/fixtures/admin_search.xml');
+		}
+
 		return $this->createXMLDataSet(__DIR__ . '/../operators/fixtures/page.xml');
 	}
 
@@ -232,18 +245,6 @@ class admin_controller_test extends \phpbb_database_test_case
 
 	public function test_display_pages_filters_before_paginating()
 	{
-		$rows = array();
-		for ($id = 1; $id <= 18; $id++)
-		{
-			$rows[] = array(
-				'page_title' => 'Filter sample ' . $id,
-				'page_route' => 'filter_sample_' . $id,
-				'page_content' => $id > 6 ? '<t>Staff &amp; updates</t>' : '<t>Other content</t>',
-				'page_display' => 1,
-				'page_display_to_guests' => $id === 17 ? 1 : 0,
-			);
-		}
-		$this->db->sql_multi_insert('phpbb_pages', $rows);
 		$this->variables = array(
 			'status' => 'members',
 			'q' => 'STAFF &amp; UPDATES',
@@ -292,13 +293,13 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		$cases = array(
 			'Greek final sigma' => array('Οδηγός', 'Σ'),
-			'German sharp S' => array('Straße', 'STRASSE'),
+			'German sharp S' => array('Straße directory', 'STRASSE DIRECTORY'),
 			'decomposed stored accent' => array("Cafe\u{0301}", 'CAFÉ'),
-			'Unicode padding' => array('Search sample', "\u{3000}Search sample\u{00A0}"),
+			'Unicode padding' => array('Padded search title', "\u{3000}Padded search title\u{00A0}"),
 		);
 		if (defined('MB_CASE_FOLD'))
 		{
-			$cases['capital sharp S'] = array('STRAẞE', 'strasse');
+			$cases['capital sharp S'] = array('STRAẞE guide', 'strasse guide');
 			$cases['Georgian uppercase'] = array('Ა', 'ა');
 		}
 		return $cases;
@@ -313,14 +314,6 @@ class admin_controller_test extends \phpbb_database_test_case
 	*/
 	public function test_display_pages_searches_with_unicode_case_folding($title, $query)
 	{
-		$this->db->sql_multi_insert('phpbb_pages', array(
-			array(
-				'page_title' => $title,
-				'page_route' => 'unicode_search',
-				'page_content' => '<t>Sample content</t>',
-				'page_display' => 1,
-			),
-		));
 		$this->variables = array('q' => $query);
 
 		$this->controller->display_pages();
@@ -354,14 +347,6 @@ class admin_controller_test extends \phpbb_database_test_case
 	*/
 	public function test_display_pages_limits_encoded_search_query($query, $too_long)
 	{
-		$this->db->sql_multi_insert('phpbb_pages', array(
-			array(
-				'page_title' => 'Long search sample',
-				'page_route' => 'long_search',
-				'page_content' => '<t>' . $query . '</t>',
-				'page_display' => 1,
-			),
-		));
 		$this->variables = array('q' => $query);
 
 		$this->controller->display_pages();
