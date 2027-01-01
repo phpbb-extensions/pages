@@ -60,6 +60,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Todos los estados',
 	'ACP_PAGES_FILTER'					=> 'Filtrar',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Ninguna página coincide con estos filtros',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'El texto de búsqueda es demasiado largo. Acórtelo y vuelva a intentarlo.',
 	'ACP_PAGES_PUBLISHED'				=> 'Publicada',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Publicada (sólo para miembros)',
 	'ACP_PAGES_PRIVATE'					=> 'Privada',

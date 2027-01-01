@@ -59,6 +59,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Alle statusser',
 	'ACP_PAGES_FILTER'					=> 'Filtrér',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Ingen sider matcher disse filtre',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'Søgeteksten er for lang. Gør den kortere, og prøv igen.',
 	'ACP_PAGES_PUBLISHED'				=> 'Udgivet',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Udgivet (kun medlemmer)',
 	'ACP_PAGES_PRIVATE'					=> 'Privat',

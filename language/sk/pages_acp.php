@@ -59,6 +59,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Všetky stavy',
 	'ACP_PAGES_FILTER'					=> 'Filtrovať',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Týmto filtrom nezodpovedajú žiadne stránky',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'Hľadaný text je príliš dlhý. Skráťte ho a skúste to znova.',
 	'ACP_PAGES_PUBLISHED'				=> 'Publikované',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Publikované (len pre členov)',
 	'ACP_PAGES_PRIVATE'					=> 'Súkromná',

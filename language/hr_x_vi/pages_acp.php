@@ -60,6 +60,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Svi statusi',
 	'ACP_PAGES_FILTER'					=> 'Filtrirajte',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Nijedna stranica ne odgovara ovim filtrima',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'Tekst pretrage je predug. Skratite ga i pokušajte ponovno.',
 	'ACP_PAGES_PUBLISHED'				=> 'Objavljeno (svi)',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Objavljeno (samo korisnici/e)',
 	'ACP_PAGES_PRIVATE'					=> 'Privatno',

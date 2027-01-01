@@ -60,6 +60,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Alla statusar',
 	'ACP_PAGES_FILTER'					=> 'Filtrera',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Inga sidor matchar dessa filter',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'Söktexten är för lång. Korta ned den och försök igen.',
 	'ACP_PAGES_PUBLISHED'				=> 'Publicerad',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Publicerad (endast för medlemmar)',
 	'ACP_PAGES_PRIVATE'					=> 'Privat',

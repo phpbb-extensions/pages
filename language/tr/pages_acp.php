@@ -60,6 +60,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> 'Tüm durumlar',
 	'ACP_PAGES_FILTER'					=> 'Filtrele',
 	'ACP_PAGES_FILTER_EMPTY'			=> 'Bu filtrelerle eşleşen sayfa yok',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> 'Arama metni çok uzun. Metni kısaltıp tekrar deneyin.',
 	'ACP_PAGES_PUBLISHED'				=> 'Yayınlandı',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> 'Yayınlandı (sadece üyeler)',
 	'ACP_PAGES_PRIVATE'					=> 'Özel',

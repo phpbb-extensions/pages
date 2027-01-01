@@ -60,6 +60,7 @@ $lang = array_merge($lang, array(
 	'ACP_PAGES_ALL_STATUSES'			=> '所有状态',
 	'ACP_PAGES_FILTER'					=> '筛选',
 	'ACP_PAGES_FILTER_EMPTY'			=> '没有符合这些筛选条件的单页',
+	'ACP_PAGES_SEARCH_QUERY_TOO_LONG'	=> '搜索文本过长。请缩短后重试。',
 	'ACP_PAGES_PUBLISHED'				=> '已发表',
 	'ACP_PAGES_PUBLISHED_NO_GUEST'		=> '已发表 （仅会员）',
 	'ACP_PAGES_PRIVATE'					=> '私有',
