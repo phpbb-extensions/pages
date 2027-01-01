@@ -17,6 +17,8 @@ use phpbb\pages\controller\admin_test_state;
 
 class admin_controller_test extends \phpbb_database_test_case
 {
+	private const SEARCH_LIST_URL = 'adm.php?i=-phpbb-pages-acp-pages_module&amp;mode=manage&amp;icat=42&amp;sid=0123456789abcdef0123456789abcdef';
+
 	/** @var admin_controller */
 	protected $controller;
 
@@ -329,11 +331,16 @@ class admin_controller_test extends \phpbb_database_test_case
 	*/
 	public static function search_query_length_data()
 	{
-		$prefix = str_repeat('漢', 227);
+		$base_query = parse_url(str_replace('&amp;', '&', self::SEARCH_LIST_URL), PHP_URL_QUERY);
+		$url_overhead = strlen($base_query . '&status=members&q=&start=' . PHP_INT_MAX . '&action=delete&page_id=' . PHP_INT_MAX);
+		$query_budget = 2048 - $url_overhead;
+		$prefix = str_repeat('漢', intdiv($query_budget, 9));
+		$suffix = 'abcdefghi';
 
 		return array(
-			'at the encoded byte limit' => array($prefix . 'abcde', false),
-			'one encoded byte over the limit' => array($prefix . 'abcdef', true),
+			'at the full query string limit' => array($prefix . substr($suffix, 0, $query_budget % 9), false),
+			'one byte over the full query string limit' => array($prefix . substr($suffix, 0, $query_budget % 9 + 1), true),
+			'at the old q-only limit' => array(str_repeat('漢', 227) . 'abcde', true),
 			'pasted CJK passage' => array(str_repeat('漢', 1000), true),
 		);
 	}
@@ -347,7 +354,8 @@ class admin_controller_test extends \phpbb_database_test_case
 	*/
 	public function test_display_pages_limits_encoded_search_query($query, $too_long)
 	{
-		$this->variables = array('q' => $query);
+		$this->controller->set_page_url(self::SEARCH_LIST_URL);
+		$this->variables = array('q' => $query, 'status' => 'members');
 
 		$this->controller->display_pages();
 
@@ -357,7 +365,17 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame($too_long, $this->assigned_vars['S_SEARCH_QUERY_TOO_LONG']);
 		if (!$too_long)
 		{
-			self::assertStringContainsString('&amp;q=' . rawurlencode($query) . '&amp;action=edit', $pages[0]['U_EDIT']);
+			$edit_query = parse_url(str_replace('&amp;', '&', $pages[0]['U_EDIT']), PHP_URL_QUERY);
+			self::assertLessThanOrEqual(2048, strlen($edit_query));
+			parse_str($edit_query, $params);
+			self::assertSame('edit', $params['action']);
+			self::assertSame('members', $params['status']);
+			self::assertSame($query, $params['q']);
+			self::assertSame('25', $params['page_id']);
+
+			$delete_query = parse_url(str_replace('&amp;', '&', $pages[0]['U_DELETE']), PHP_URL_QUERY);
+			$longest_query = str_replace('&page_id=25', '&page_id=' . PHP_INT_MAX, $delete_query) . '&start=' . PHP_INT_MAX;
+			self::assertSame(2048, strlen($longest_query));
 		}
 	}
 

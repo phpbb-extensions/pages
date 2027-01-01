@@ -38,7 +38,7 @@ class admin_controller implements admin_interface
 {
 	private const PREVIEW_MAX_BYTES = 256 * 1024;
 	private const SEARCH_BATCH_SIZE = 16;
-	private const SEARCH_QUERY_MAX_ENCODED_BYTES = 2048;
+	private const LIST_QUERY_STRING_MAX_BYTES = 2048;
 
 	private const PAGE_STATUS_OPTIONS = [
 		'all' => 'ACP_PAGES_ALL_STATUSES',
@@ -201,8 +201,8 @@ class admin_controller implements admin_interface
 
 			$this->template->assign_block_vars('pages', $page + array(
 				'ICON_PATH'			=> url_helper::encode_url_path($icon_path),
-				'U_DELETE'			=> $list_url . '&amp;action=delete&amp;page_id=' . $page['ID'],
-				'U_EDIT'			=> $list_url . '&amp;action=edit&amp;page_id=' . $page['ID'],
+				'U_DELETE'			=> $this->get_list_action_url($list_url, 'delete', $page['ID']),
+				'U_EDIT'			=> $this->get_list_action_url($list_url, 'edit', $page['ID']),
 				'U_PAGES_ROUTE'		=> $this->helper->route('phpbb_pages_dynamic_route_' . $page['ID']),
 			));
 		}
@@ -870,7 +870,11 @@ class admin_controller implements admin_interface
 		$query = htmlspecialchars_decode($this->request->variable('q', '', true), ENT_COMPAT);
 		$query = preg_replace('/\A\s+|\s+\z/u', '', $query) ?? '';
 		$encoded_query = rawurlencode($query);
-		return [$status, $query, strlen($encoded_query) <= self::SEARCH_QUERY_MAX_ENCODED_BYTES ? $encoded_query : ''];
+		// Budget for the longest row action, including the ACP base URL and pagination offset.
+		$list_url = $this->get_list_url($status, $encoded_query, PHP_INT_MAX);
+		$delete_url = $this->get_list_action_url($list_url, 'delete', PHP_INT_MAX);
+		$query_string = parse_url(str_replace('&amp;', '&', $delete_url), PHP_URL_QUERY);
+		return [$status, $query, strlen((string) $query_string) <= self::LIST_QUERY_STRING_MAX_BYTES ? $encoded_query : ''];
 	}
 
 	/**
@@ -897,6 +901,19 @@ class admin_controller implements admin_interface
 			$url .= '&amp;start=' . $start;
 		}
 		return $url;
+	}
+
+	/**
+	 * Build an ACP row action URL while preserving the list filters and offset.
+	 *
+	 * @param string $list_url ACP list URL with HTML-escaped separators
+	 * @param string $action Row action
+	 * @param int $page_id Page identifier
+	 * @return string Row action URL with HTML-escaped separators
+	 */
+	private function get_list_action_url(string $list_url, string $action, int $page_id): string
+	{
+		return $list_url . '&amp;action=' . $action . '&amp;page_id=' . $page_id;
 	}
 
 	/**

@@ -128,7 +128,10 @@ class admin_controller_test extends pages_functional_base
 		// Confirm new page appears in Pages list
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
 		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
-		$crawler = self::submit($filters, array('q' => '😀 中文 кириллица', 'status' => 'published'));
+		$query = '😀 中文 кириллица';
+		$crawler = self::submit($filters, array('q' => $query, 'status' => 'published'));
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
 		self::assertCount(1, $crawler->filter('.pages-page-title'));
 		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
 		$title = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title');
@@ -155,6 +158,7 @@ class admin_controller_test extends pages_functional_base
 		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
 		$crawler = self::submit($filters, array('q' => $query));
 
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
 		$this->assertContainsLang('ACP_PAGES_SEARCH_QUERY_TOO_LONG', $crawler->filter('.pages-notice-error[role=alert]')->text());
 		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
 		self::assertCount(0, $crawler->filter('.pages-page-title, .pages-table-pagination'));
