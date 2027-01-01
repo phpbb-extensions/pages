@@ -20,7 +20,7 @@
 	<form class="pages-card pages-filter-card" method="post" action="{{ U_ACTION }}">
 		<label class="pages-search-field">
 			<i class="icon fa-search" aria-hidden="true"></i>
-			<input type="search" name="q" value="{{ S_SEARCH_QUERY|e('html_attr') }}" aria-label="{{ lang('SEARCH')|e('html_attr') }}" placeholder="{{ lang('SEARCH')|e('html_attr') }}" autocomplete="off">
+			<input type="search" name="q" maxlength="160" value="{{ S_SEARCH_QUERY|e('html_attr') }}" aria-label="{{ lang('SEARCH')|e('html_attr') }}" placeholder="{{ lang('SEARCH')|e('html_attr') }}" autocomplete="off"{% if S_SEARCH_QUERY_TOO_LONG %} aria-invalid="true" aria-describedby="pages-search-error"{% endif %}>
 		</label>
 		<select name="status" aria-label="{{ lang('ACP_PAGES_STATUS')|e('html_attr') }}">
 			{% for status, label in PAGE_STATUS_OPTIONS %}
@@ -31,6 +31,9 @@
 		{% if S_FILTERS_ACTIVE %}<a class="pages-clear-filters" href="{{ U_ACTION }}">{{ lang('RESET') }}</a>{% endif %}
 	</form>
 
+	{% if S_SEARCH_QUERY_TOO_LONG %}
+		<div id="pages-search-error" class="pages-notice pages-notice-error" role="alert">{{ lang('ACP_PAGES_SEARCH_QUERY_TOO_LONG') }}</div>
+	{% else %}
 	<div class="pages-card pages-list">
 		<div class="pages-table-scroll" role="region" aria-labelledby="pages-manage-title" tabindex="0">
 			<table class="pages-table not-responsive" role="table">
@@ -91,6 +94,8 @@
 		</nav>
 		{% endif %}
 	</div>
+
+	{% endif %}
 
 	<form id="pages_purge_icons" method="post" action="{{ U_ACTION }}">
 		<section class="pages-card pages-cache-card" aria-labelledby="pages-cache-title">

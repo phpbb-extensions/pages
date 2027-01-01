@@ -143,6 +143,24 @@ class admin_controller_test extends pages_functional_base
 	}
 
 	/**
+	* Verify the field length limit and server rejection when a POST bypasses it.
+	*/
+	public function test_acp_search_rejects_an_oversized_post_query()
+	{
+		$query = str_repeat('漢', 1000);
+		$this->create_page('Long CJK search sample', $query);
+
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+		self::assertSame('160', $crawler->filter('input[name="q"]')->attr('maxlength'));
+		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
+		$crawler = self::submit($filters, array('q' => $query));
+
+		$this->assertContainsLang('ACP_PAGES_SEARCH_QUERY_TOO_LONG', $crawler->filter('.pages-notice-error[role=alert]')->text());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertCount(0, $crawler->filter('.pages-page-title, .pages-table-pagination'));
+	}
+
+	/**
 	* Verify that saving the order at one location changes its public links independently.
 	*/
 	public function test_acp_order_page_links_by_location()

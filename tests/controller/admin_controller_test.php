@@ -283,15 +283,32 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
 	}
 
+	/**
+	* Provide page titles and queries that should match after Unicode normalization and case folding.
+	*
+	* @return array Search cases keyed by description
+	*/
 	public static function unicode_search_data()
 	{
-		return array(
+		$cases = array(
 			'Greek final sigma' => array('Οδηγός', 'Σ'),
 			'German sharp S' => array('Straße', 'STRASSE'),
+			'decomposed stored accent' => array("Cafe\u{0301}", 'CAFÉ'),
+			'Unicode padding' => array('Search sample', "\u{3000}Search sample\u{00A0}"),
 		);
+		if (defined('MB_CASE_FOLD'))
+		{
+			$cases['capital sharp S'] = array('STRAẞE', 'strasse');
+			$cases['Georgian uppercase'] = array('Ა', 'ა');
+		}
+		return $cases;
 	}
 
 	/**
+	* Verify that Unicode equivalents and queries with surrounding whitespace find the stored page.
+	*
+	* @param string $title Stored page title
+	* @param string $query Search text
 	* @dataProvider unicode_search_data
 	*/
 	public function test_display_pages_searches_with_unicode_case_folding($title, $query)
@@ -308,7 +325,55 @@ class admin_controller_test extends \phpbb_database_test_case
 
 		$this->controller->display_pages();
 
-		self::assertSame(array($title), array_column($this->blocks['pages'] ?? array(), 'PAGES_TITLE'));
+		self::assertArrayHasKey('pages', $this->blocks);
+		self::assertSame(array($title), array_column($this->blocks['pages'], 'PAGES_TITLE'));
+	}
+
+	/**
+	* Provide queries at and above the URL-encoded byte limit.
+	*
+	* @return array Search length cases keyed by description
+	*/
+	public static function search_query_length_data()
+	{
+		$prefix = str_repeat('漢', 227);
+
+		return array(
+			'at the encoded byte limit' => array($prefix . 'abcde', false),
+			'one encoded byte over the limit' => array($prefix . 'abcdef', true),
+			'pasted CJK passage' => array(str_repeat('漢', 1000), true),
+		);
+	}
+
+	/**
+	* Verify the encoded query limit before matching and generating edit links.
+	*
+	* @param string $query Search text
+	* @param bool $too_long Whether the encoded query exceeds the limit
+	* @dataProvider search_query_length_data
+	*/
+	public function test_display_pages_limits_encoded_search_query($query, $too_long)
+	{
+		$this->db->sql_multi_insert('phpbb_pages', array(
+			array(
+				'page_title' => 'Long search sample',
+				'page_route' => 'long_search',
+				'page_content' => '<t>' . $query . '</t>',
+				'page_display' => 1,
+			),
+		));
+		$this->variables = array('q' => $query);
+
+		$this->controller->display_pages();
+
+		$pages = $this->blocks['pages'] ?? array();
+		self::assertSame($too_long ? array() : array('Long search sample'), array_column($pages, 'PAGES_TITLE'));
+		self::assertSame($query, $this->assigned_vars['S_SEARCH_QUERY']);
+		self::assertSame($too_long, $this->assigned_vars['S_SEARCH_QUERY_TOO_LONG']);
+		if (!$too_long)
+		{
+			self::assertStringContainsString('&amp;q=' . rawurlencode($query) . '&amp;action=edit', $pages[0]['U_EDIT']);
+		}
 	}
 
 	public function test_add_page_initial_form_uses_real_entity()
@@ -656,9 +721,10 @@ class admin_controller_test extends \phpbb_database_test_case
 	public function test_delete_page_reports_missing_page()
 	{
 		$this->ajax = true;
+		$this->variables = array('status' => 'published', 'q' => 'Search &amp; filter', 'start' => 10);
 		$this->log->expects(self::never())->method('add');
 		$this->route_cache->expects(self::never())->method('purge');
-		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages');
+		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages&amp;status=published&amp;q=Search%20%26%20filter&amp;start=10');
 
 		$this->controller->delete_page(9999);
 	}

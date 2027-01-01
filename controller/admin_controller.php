@@ -38,6 +38,7 @@ class admin_controller implements admin_interface
 {
 	private const PREVIEW_MAX_BYTES = 256 * 1024;
 	private const SEARCH_BATCH_SIZE = 16;
+	private const SEARCH_QUERY_MAX_ENCODED_BYTES = 2048;
 
 	private const PAGE_STATUS_OPTIONS = [
 		'all' => 'ACP_PAGES_ALL_STATUSES',
@@ -170,12 +171,18 @@ class admin_controller implements admin_interface
 	{
 		add_form_key('phpbb_pages_purge_icons');
 
-		[$status, $query] = $this->get_list_filters();
-		$pagination_url = $this->get_list_url($status, $query);
+		[$status, $query, $encoded_query] = $this->get_list_filters();
+		$query_too_long = $query !== '' && $encoded_query === '';
+		$pagination_url = $this->get_list_url($status, $encoded_query);
 		$limit = 10;
 		$start = $this->request->variable('start', 0);
 		$start = max(0, $start - $start % $limit);
-		if ($query === '')
+		if ($query_too_long)
+		{
+			$pages = [];
+			$total = $start = 0;
+		}
+		else if ($query === '')
 		{
 			$total = $this->page_operator->get_total_pages($status);
 			$start = (int) $this->pagination->validate_start($start, $limit, $total);
@@ -187,7 +194,7 @@ class admin_controller implements admin_interface
 			$start = (int) $this->pagination->validate_start($start, $limit, $total);
 		}
 
-		$list_url = $this->get_list_url($status, $query, $start);
+		$list_url = $this->get_list_url($status, $encoded_query, $start);
 		foreach ($pages as $page)
 		{
 			$icon_path = $page['ICON_FONT'] ? '' : $this->page_operator->get_page_icon_path($page['PAGES_ROUTE']);
@@ -210,6 +217,7 @@ class admin_controller implements admin_interface
 			'PAGE_STATUS_OPTIONS' => self::PAGE_STATUS_OPTIONS,
 			'S_STATUS_FILTER' => $status,
 			'S_SEARCH_QUERY' => $query,
+			'S_SEARCH_QUERY_TOO_LONG' => $query_too_long,
 			'S_FILTERS_ACTIVE' => $status !== 'all' || $query !== '',
 		));
 	}
@@ -372,8 +380,8 @@ class admin_controller implements admin_interface
 	 */
 	public function edit_page($page_id)
 	{
-		[$status, $query] = $this->get_list_filters();
-		$list_url = $this->get_list_url($status, $query, $this->request->variable('start', 0));
+		[$status, , $encoded_query] = $this->get_list_filters();
+		$list_url = $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
 		try
 		{
 			/** @var page_interface $entity */
@@ -696,6 +704,8 @@ class admin_controller implements admin_interface
 	*/
 	public function delete_page($page_id)
 	{
+		[$status, , $encoded_query] = $this->get_list_filters();
+		$list_url = $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
 		try
 		{
 			/** @var page_interface $entity */
@@ -707,7 +717,7 @@ class admin_controller implements admin_interface
 		catch (\OutOfBoundsException | \InvalidArgumentException $e)
 		{
 			// Display an error message if delete failed
-			trigger_error($this->lang->lang('ACP_PAGES_DELETE_ERRORED') . adm_back_link($this->u_action), E_USER_WARNING);
+			trigger_error($this->lang->lang('ACP_PAGES_DELETE_ERRORED') . adm_back_link($list_url), E_USER_WARNING);
 			return;
 		}
 
@@ -717,8 +727,6 @@ class admin_controller implements admin_interface
 		// If AJAX was used, show user a result message
 		if ($this->request->is_ajax())
 		{
-			[$status, $query] = $this->get_list_filters();
-			$list_url = $this->get_list_url($status, $query, $this->request->variable('start', 0));
 			$response = new json_response();
 			$response->send(array(
 				'MESSAGE_TITLE'	=> $this->lang->lang('INFORMATION'),
@@ -850,32 +858,39 @@ class admin_controller implements admin_interface
 		}
 	}
 
+	/**
+	 * Read the visibility and search filters. Omit the encoded value for oversized queries.
+	 *
+	 * @return array{string, string, string} Visibility, search text, and encoded search text
+	 */
 	private function get_list_filters(): array
 	{
 		$status = $this->request->variable('status', 'all');
 		$status = isset(self::PAGE_STATUS_OPTIONS[$status]) ? $status : 'all';
-		$query = trim(htmlspecialchars_decode($this->request->variable('q', '', true), ENT_COMPAT));
-		return [$status, $query];
+		$query = htmlspecialchars_decode($this->request->variable('q', '', true), ENT_COMPAT);
+		$query = preg_replace('/\A\s+|\s+\z/u', '', $query) ?? '';
+		$encoded_query = rawurlencode($query);
+		return [$status, $query, strlen($encoded_query) <= self::SEARCH_QUERY_MAX_ENCODED_BYTES ? $encoded_query : ''];
 	}
 
 	/**
 	 * Build the ACP list URL with its active filters and page offset.
 	 *
 	 * @param string $status Visibility filter
-	 * @param string $query Search text
+	 * @param string $encoded_query URL-encoded search text, or an empty string if omitted
 	 * @param int $start Page offset, or zero for the first page
 	 * @return string ACP list URL with HTML-escaped separators
 	 */
-	private function get_list_url(string $status, string $query, int $start = 0): string
+	private function get_list_url(string $status, string $encoded_query, int $start = 0): string
 	{
 		$url = $this->u_action;
 		if ($status !== 'all')
 		{
 			$url .= '&amp;status=' . $status;
 		}
-		if ($query !== '')
+		if ($encoded_query !== '')
 		{
-			$url .= '&amp;q=' . rawurlencode($query);
+			$url .= '&amp;q=' . $encoded_query;
 		}
 		if ($start > 0)
 		{
@@ -904,6 +919,23 @@ class admin_controller implements admin_interface
 	}
 
 	/**
+	 * Normalize Unicode text and fold case for substring matching.
+	 *
+	 * @param string $text UTF-8 search query or searchable page text
+	 * @return string Normalized, case-folded text
+	 */
+	private function fold_search_text(string $text): string
+	{
+		$text = utf8_normalize_nfc($text);
+		if (defined('MB_CASE_FOLD'))
+		{
+			return mb_convert_case($text, MB_CASE_FOLD, 'UTF-8');
+		}
+
+		return utf8_case_fold($text);
+	}
+
+	/**
 	 * Search page bodies in small batches and retain only matching list metadata.
 	 *
 	 * @param string $status Visibility filter
@@ -917,7 +949,7 @@ class admin_controller implements admin_interface
 		$after_id = 0;
 		$total = 0;
 		$pages = [];
-		$folded_query = utf8_case_fold($query);
+		$folded_query = $this->fold_search_text($query);
 
 		while ($batch = $this->page_operator->get_pages(self::SEARCH_BATCH_SIZE, 0, $status, $after_id))
 		{
@@ -931,7 +963,7 @@ class admin_controller implements admin_interface
 					$page->get_content_for_edit(),
 				]);
 				$search_text = htmlspecialchars_decode(utf8_decode_ncr($search_text), ENT_COMPAT);
-				if (strpos(utf8_case_fold($search_text), $folded_query) === false)
+				if (strpos($this->fold_search_text($search_text), $folded_query) === false)
 				{
 					continue;
 				}
