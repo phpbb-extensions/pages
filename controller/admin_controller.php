@@ -732,7 +732,7 @@ class admin_controller implements admin_interface
 				'MESSAGE_TITLE'	=> $this->lang->lang('INFORMATION'),
 				'MESSAGE_TEXT'	=> $this->lang->lang('ACP_PAGES_DELETE_SUCCESS'),
 				'REFRESH_DATA'	=> array(
-					'time'	=> 3,
+					'time'	=> 0,
 					'url'	=> str_replace('&amp;', '&', $list_url),
 				)
 			));

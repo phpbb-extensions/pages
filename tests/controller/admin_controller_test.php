@@ -701,7 +701,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$response = json_response_test_double::get_data();
 		self::assertSame('Information', $response['MESSAGE_TITLE']);
 		self::assertSame('Page successfully deleted.', $response['MESSAGE_TEXT']);
-		self::assertSame(3, $response['REFRESH_DATA']['time']);
+		self::assertSame(0, $response['REFRESH_DATA']['time']);
 	}
 
 	public function test_delete_page_reports_operator_failure()

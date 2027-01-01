@@ -551,6 +551,8 @@ class admin_controller_test extends pages_functional_base
 		$response = json_decode(self::get_content(), true);
 		self::assertIsArray($response);
 
+		self::assertSame(0, $response['REFRESH_DATA']['time']);
+
 		$crawler = self::$client->request('GET', $response['REFRESH_DATA']['url']);
 		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
 		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
