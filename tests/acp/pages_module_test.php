@@ -90,11 +90,11 @@ class pages_module_test extends \phpbb_test_case
 		self::assertSame($expected_title, $this->module->page_title);
 	}
 
-	public function test_delete_confirmed_deletes_then_displays()
+	public function test_delete_confirmed_dispatches_to_delete_page()
 	{
 		$this->variables = array('action' => 'delete', 'page_id' => 7);
 		$this->controller->expects(self::once())->method('delete_page')->with(7);
-		$this->controller->expects(self::once())->method('display_pages');
+		$this->controller->expects(self::never())->method('display_pages');
 
 		$this->module->main(1, 'manage');
 	}

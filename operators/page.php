@@ -78,20 +78,28 @@ class page implements page_interface
 	}
 
 	/**
-	 * Get all pages
+	 * Get pages in ascending ID order.
 	 *
 	 * @param int $limit
 	 * @param int $start
+	 * @param string $status Visibility filter
+	 * @param int $after_id Only include IDs greater than this value when positive
 	 * @return array Array of page data entities
 	 * @access public
 	 */
-	public function get_pages($limit = 0, $start = 0)
+	public function get_pages($limit = 0, $start = 0, $status = 'all', $after_id = 0)
 	{
 		$entities = array();
+		$where = $this->get_page_status_condition($status);
+		if ($after_id > 0)
+		{
+			$where .= ' AND page_id > ' . (int) $after_id;
+		}
 
 		// Load all page data from the database
 		$sql = 'SELECT *
 			FROM ' . $this->pages_table . '
+			WHERE ' . $where . '
 			ORDER BY page_id ASC';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
@@ -617,20 +625,37 @@ class page implements page_interface
 	}
 
 	/**
-	 * Get the total number of pages
+	 * Get the total number of pages matching the visibility filter.
 	 *
+	 * @param string $status Visibility filter
 	 * @return int
 	 * @access public
 	 */
-	public function get_total_pages()
+	public function get_total_pages($status = 'all')
 	{
 		$sql = 'SELECT COUNT(*) AS pages
-			FROM ' . $this->pages_table;
+			FROM ' . $this->pages_table . '
+			WHERE ' . $this->get_page_status_condition($status);
 		$result = $this->db->sql_query($sql);
 		$pages = $this->db->sql_fetchfield('pages');
 		$this->db->sql_freeresult($result);
 
 		return (int) $pages;
+	}
+
+	private function get_page_status_condition(string $status): string
+	{
+		switch ($status)
+		{
+			case 'published':
+				return 'page_display <> 0 AND page_display_to_guests <> 0';
+			case 'members':
+				return 'page_display <> 0 AND page_display_to_guests = 0';
+			case 'private':
+				return 'page_display = 0';
+			default:
+				return '1 = 1';
+		}
 	}
 
 	/**

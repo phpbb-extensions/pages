@@ -18,14 +18,16 @@ namespace phpbb\pages\operators;
 interface page_interface
 {
 	/**
-	 * Get all pages
+	 * Get pages in ascending ID order.
 	 *
 	 * @param int $limit
 	 * @param int $start
+	 * @param string $status Visibility filter
+	 * @param int $after_id Only include IDs greater than this value when positive
 	 * @return array Array of page data entities
 	 * @access public
 	 */
-	public function get_pages($limit = 0, $start = 0);
+	public function get_pages($limit = 0, $start = 0, $status = 'all', $after_id = 0);
 
 	/**
 	* Add a page
@@ -149,10 +151,11 @@ interface page_interface
 	public function get_link_locations();
 
 	/**
-	 * Get the total number of pages
+	 * Get the total number of pages matching the visibility filter.
 	 *
+	 * @param string $status Visibility filter
 	 * @return int
 	 * @access public
 	 */
-	public function get_total_pages();
+	public function get_total_pages($status = 'all');
 }

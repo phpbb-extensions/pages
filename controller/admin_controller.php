@@ -10,7 +10,25 @@
 
 namespace phpbb\pages\controller;
 
+use phpbb\cache\driver\driver_interface;
+use phpbb\config\config;
+use phpbb\controller\helper;
+use phpbb\event\dispatcher_interface;
+use phpbb\json_response;
+use phpbb\language\language;
+use phpbb\log\log;
+use phpbb\pages\entity\page_interface;
+use phpbb\pages\operators\page as page_operator;
+use phpbb\pages\operators\page_interface as page_operator_interface;
+use phpbb\pages\routing\route_cache;
 use phpbb\pages\url_helper;
+use phpbb\pagination;
+use phpbb\path_helper;
+use phpbb\request\request;
+use phpbb\request\request_interface;
+use phpbb\template\template;
+use phpbb\textformatter\data_access;
+use phpbb\user;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -19,49 +37,59 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class admin_controller implements admin_interface
 {
 	private const PREVIEW_MAX_BYTES = 256 * 1024;
-	/** @var \phpbb\cache\driver\driver_interface */
+	private const SEARCH_BATCH_SIZE = 16;
+	private const LIST_QUERY_STRING_MAX_BYTES = 2048;
+
+	private const PAGE_STATUS_OPTIONS = [
+		'all' => 'ACP_PAGES_ALL_STATUSES',
+		'published' => 'ACP_PAGES_PUBLISHED',
+		'members' => 'ACP_PAGES_PUBLISHED_NO_GUEST',
+		'private' => 'ACP_PAGES_PRIVATE',
+	];
+
+	/** @var driver_interface */
 	protected $cache;
 
-	/** @var \phpbb\pages\routing\route_cache */
+	/** @var route_cache */
 	protected $route_cache;
 
-	/** @var \phpbb\controller\helper */
+	/** @var helper */
 	protected $helper;
 
-	/** @var \phpbb\language\language */
+	/** @var language */
 	protected $lang;
 
-	/** @var \phpbb\log\log */
+	/** @var log */
 	protected $log;
 
-	/** @var \phpbb\pages\operators\page_interface */
+	/** @var page_operator_interface */
 	protected $page_operator;
 
-	/** @var \phpbb\request\request */
+	/** @var request */
 	protected $request;
 
-	/** @var \phpbb\template\template */
+	/** @var template */
 	protected $template;
 
-	/** @var \phpbb\user */
+	/** @var user */
 	protected $user;
 
-	/** @var \phpbb\pagination */
+	/** @var pagination */
 	protected $pagination;
 
-	/** @var \phpbb\config\config */
+	/** @var config */
 	protected $config;
 
-	/** @var \phpbb\path_helper */
+	/** @var path_helper */
 	protected $path_helper;
 
-	/** @var \phpbb\textformatter\data_access */
+	/** @var data_access */
 	protected $text_formatter_data;
 
 	/** @var ContainerInterface */
 	protected $container;
 
-	/** @var \phpbb\event\dispatcher_interface */
+	/** @var dispatcher_interface */
 	protected $dispatcher;
 
 	/** @var string phpBB root path */
@@ -76,26 +104,43 @@ class admin_controller implements admin_interface
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\cache\driver\driver_interface  $cache            Cache driver interface
-	 * @param \phpbb\pages\routing\route_cache      $route_cache      Route cache
-	 * @param \phpbb\controller\helper              $helper           Controller helper object
-	 * @param \phpbb\language\language              $lang             Language object
-	 * @param \phpbb\log\log                        $log              The phpBB log system
-	 * @param \phpbb\pages\operators\page_interface $page_operator    Pages operator object
-	 * @param \phpbb\request\request                $request          Request object
-	 * @param \phpbb\template\template              $template         Template object
-	 * @param \phpbb\user                           $user             User object
-	 * @param \phpbb\pagination                     $pagination       Pagination service
-	 * @param \phpbb\config\config                  $config           Board configuration
-	 * @param \phpbb\path_helper                    $path_helper      Board path helper
-	 * @param \phpbb\textformatter\data_access      $text_formatter_data Text formatter data access
-	 * @param ContainerInterface                    $phpbb_container  Service container for fresh page entities
-	 * @param \phpbb\event\dispatcher_interface     $phpbb_dispatcher Event dispatcher
-	 * @param string                                $root_path        phpBB root path
-	 * @param string                                $php_ext          phpEx
-	 * @access public
+	 * @param driver_interface $cache
+	 * @param route_cache $route_cache
+	 * @param helper $helper
+	 * @param language $lang
+	 * @param log $log
+	 * @param page_operator_interface $page_operator
+	 * @param request $request
+	 * @param template $template
+	 * @param user $user
+	 * @param pagination $pagination
+	 * @param config $config
+	 * @param path_helper $path_helper
+	 * @param data_access $text_formatter_data
+	 * @param ContainerInterface $phpbb_container Service container for fresh page entities
+	 * @param dispatcher_interface $phpbb_dispatcher
+	 * @param string $root_path phpBB root path
+	 * @param string $php_ext PHP file extension
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\pages\routing\route_cache $route_cache, \phpbb\controller\helper $helper, \phpbb\language\language $lang, \phpbb\log\log $log, \phpbb\pages\operators\page_interface $page_operator, \phpbb\request\request $request, \phpbb\template\template $template, \phpbb\user $user, \phpbb\pagination $pagination, \phpbb\config\config $config, \phpbb\path_helper $path_helper, \phpbb\textformatter\data_access $text_formatter_data, ContainerInterface $phpbb_container, \phpbb\event\dispatcher_interface $phpbb_dispatcher, $root_path, $php_ext)
+	public function __construct(
+		driver_interface $cache,
+		route_cache $route_cache,
+		helper $helper,
+		language $lang,
+		log $log,
+		page_operator_interface $page_operator,
+		request $request,
+		template $template,
+		user $user,
+		pagination $pagination,
+		config $config,
+		path_helper $path_helper,
+		data_access $text_formatter_data,
+		ContainerInterface $phpbb_container,
+		dispatcher_interface $phpbb_dispatcher,
+		$root_path,
+		$php_ext
+	)
 	{
 		$this->cache = $cache;
 		$this->route_cache = $route_cache;
@@ -126,46 +171,54 @@ class admin_controller implements admin_interface
 	{
 		add_form_key('phpbb_pages_purge_icons');
 
-		$start		= $this->request->variable('start', 0);
-		$total		= $this->page_operator->get_total_pages();
-		$limit		= 25;
-
-		// Grab all the pages from the db
-		$entities = $this->page_operator->get_pages($limit, $start);
-
-		// Process each page entity for display
-		/* @var $entity \phpbb\pages\entity\page */
-		foreach ($entities as $entity)
+		[$status, $query, $encoded_query] = $this->get_list_filters();
+		$query_too_long = $query !== '' && $encoded_query === '';
+		$pagination_url = $this->get_list_url($status, $encoded_query);
+		$limit = 10;
+		$start = $this->request->variable('start', 0);
+		$start = max(0, $start - $start % $limit);
+		if ($query_too_long)
 		{
-			$route = $entity->get_route();
-			$icon_font = $entity->get_icon_font();
-			$icon_path = $icon_font ? '' : $this->page_operator->get_page_icon_path($route);
+			$pages = [];
+			$total = $start = 0;
+		}
+		else if ($query === '')
+		{
+			$total = $this->page_operator->get_total_pages($status);
+			$start = (int) $this->pagination->validate_start($start, $limit, $total);
+			$pages = array_map([$this, 'get_list_page_data'], $this->page_operator->get_pages($limit, $start, $status));
+		}
+		else
+		{
+			[$pages, $total] = $this->search_pages($status, $query, $start, $limit);
+			$start = (int) $this->pagination->validate_start($start, $limit, $total);
+		}
 
-			// Set output block vars for display in the template
-			$this->template->assign_block_vars('pages', array(
-				'PAGES_TITLE'		=> $entity->get_title(),
-				'PAGES_DESCRIPTION'	=> $entity->get_description(),
-				'PAGES_ROUTE'		=> $route,
-				'PAGES_TEMPLATE'	=> $entity->get_template(),
-				'ICON_FONT'			=> $icon_font,
+		$list_url = $this->get_list_url($status, $encoded_query, $start);
+		foreach ($pages as $page)
+		{
+			$icon_path = $page['ICON_FONT'] ? '' : $this->page_operator->get_page_icon_path($page['PAGES_ROUTE']);
+
+			$this->template->assign_block_vars('pages', $page + array(
 				'ICON_PATH'			=> url_helper::encode_url_path($icon_path),
-
-				'S_PAGES_DISPLAY'		=> $entity->get_page_display(),
-				'S_PAGES_GUEST_DISPLAY'	=> $entity->get_page_display_to_guests(),
-
-				'U_DELETE'			=> "{$this->u_action}&amp;action=delete&amp;page_id=" . $entity->get_id(),
-				'U_EDIT'			=> "{$this->u_action}&amp;action=edit&amp;page_id=" . $entity->get_id(),
-				'U_PAGES_ROUTE'		=> $this->helper->route('phpbb_pages_dynamic_route_' . $entity->get_id()),
+				'U_DELETE'			=> $this->get_list_action_url($list_url, 'delete', $page['ID']),
+				'U_EDIT'			=> $this->get_list_action_url($list_url, 'edit', $page['ID']),
+				'U_PAGES_ROUTE'		=> $this->helper->route('phpbb_pages_dynamic_route_' . $page['ID']),
 			));
 		}
 
-		$this->pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, $limit, $start);
+		$this->pagination->generate_template_pagination($pagination_url, 'pagination', 'start', $total, $limit, $start);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'U_ACTION'		=> $this->u_action,
 			'U_ADD_PAGE'	=> "{$this->u_action}&amp;action=add",
 			'U_ORDER_LINKS'	=> "{$this->u_action}&amp;action=order_links",
+			'PAGE_STATUS_OPTIONS' => self::PAGE_STATUS_OPTIONS,
+			'S_STATUS_FILTER' => $status,
+			'S_SEARCH_QUERY' => $query,
+			'S_SEARCH_QUERY_TOO_LONG' => $query_too_long,
+			'S_FILTERS_ACTIVE' => $status !== 'all' || $query !== '',
 		));
 	}
 
@@ -203,7 +256,7 @@ class admin_controller implements admin_interface
 		$focus_up = false;
 		if ($save || $move_up || $move_down)
 		{
-			$post = \phpbb\request\request_interface::POST;
+			$post = request_interface::POST;
 			$draft = $this->request->variable('ordered_pages', '', false, $post);
 			$submitted = preg_match('/^[1-9]\d*(?:,[1-9]\d*)*$/D', $draft) ? array_map('intval', explode(',', $draft)) : array();
 			$sorted = $submitted;
@@ -306,12 +359,9 @@ class admin_controller implements admin_interface
 	 */
 	public function add_page()
 	{
-		// Initiate a page entity
-		/* @var $entity \phpbb\pages\entity\page */
+		/** @var page_interface $entity */
 		$entity = $this->container->get('phpbb.pages.entity');
-
-		// Process the new page
-		$this->add_edit_page_data($entity);
+		$this->add_edit_page_data($entity, $this->u_action);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
@@ -330,26 +380,25 @@ class admin_controller implements admin_interface
 	 */
 	public function edit_page($page_id)
 	{
+		$list_url = $this->get_list_return_url();
 		try
 		{
-			// Initiate and load the page entity
-			/* @var $entity \phpbb\pages\entity\page */
+			/** @var page_interface $entity */
 			$entity = $this->container->get('phpbb.pages.entity')->load($page_id);
 		}
 		catch (\OutOfBoundsException | \InvalidArgumentException $e)
 		{
-			trigger_error($this->lang->lang('ACP_PAGES_EDIT_ERRORED') . adm_back_link($this->u_action), E_USER_WARNING);
+			trigger_error($this->lang->lang('ACP_PAGES_EDIT_ERRORED') . adm_back_link($list_url), E_USER_WARNING);
 			return;
 		}
 
-		// Process the edited page
-		$this->add_edit_page_data($entity);
+		$this->add_edit_page_data($entity, $list_url);
 
 		// Set output vars for display in the template
 		$this->template->assign_vars(array(
 			'S_EDIT_PAGE'	=> true,
 			'U_VIEW_PAGE'	=> $this->helper->route('phpbb_pages_dynamic_route_' . $entity->get_id()),
-			'U_ACTION'		=> "{$this->u_action}&amp;page_id={$page_id}&amp;action=edit",
+			'U_ACTION'		=> $list_url . "&amp;page_id={$page_id}&amp;action=edit",
 		));
 	}
 
@@ -358,7 +407,7 @@ class admin_controller implements admin_interface
 	 */
 	public function preview_page()
 	{
-		$response = new \phpbb\json_response();
+		$response = new json_response();
 		header('Cache-Control: no-store');
 		if (!check_form_key('phpbb_pages_add_edit_page', -1))
 		{
@@ -366,7 +415,7 @@ class admin_controller implements admin_interface
 			return;
 		}
 
-		$post = \phpbb\request\request_interface::POST;
+		$post = request_interface::POST;
 		$content = $this->request->variable('page_content', '', true, $post);
 		if (strlen(htmlspecialchars_decode($content, ENT_QUOTES)) > self::PREVIEW_MAX_BYTES)
 		{
@@ -374,6 +423,7 @@ class admin_controller implements admin_interface
 			return;
 		}
 
+		/** @var page_interface $entity */
 		$entity = $this->container->get('phpbb.pages.entity');
 		foreach (array('bbcode', 'magic_url', 'smilies', 'markdown', 'html') as $option)
 		{
@@ -391,6 +441,8 @@ class admin_controller implements admin_interface
 
 	/**
 	 * Return URLs for registered image files in a dedicated board directory.
+	 *
+	 * @return string[]
 	 */
 	private function get_preview_smilies(): array
 	{
@@ -418,17 +470,15 @@ class admin_controller implements admin_interface
 	/**
 	 * Process page data to be added or edited
 	 *
-	 * @param \phpbb\pages\entity\page_interface $entity The page entity object
+	 * @param page_interface $entity Page being created or edited
+	 * @param string $list_url ACP list URL with the current list context
 	 * @return void
 	 * @access protected
 	 * @throws \OutOfBoundsException
 	 */
-	protected function add_edit_page_data($entity)
+	protected function add_edit_page_data($entity, string $list_url)
 	{
-		// Create an array to collect errors that will be output to the user
 		$errors = array();
-
-		// Is the form submitted
 		$submit = $this->request->is_set_post('submit');
 		$saved_route = $entity->get_route();
 		$saved_template = $entity->get_template();
@@ -460,13 +510,8 @@ class admin_controller implements admin_interface
 			'page_description'			=> $this->request->variable('page_description', '', true),
 			'page_description_display'	=> $this->request->variable('page_description_display', false),
 			'page_content'				=> $this->request->variable('page_content', '', true),
-			'bbcode'					=> $this->request->variable('parse_bbcode', false),
-			'magic_url'					=> $this->request->variable('parse_magic_url', false),
-			'smilies'					=> $this->request->variable('parse_smilies', false),
-			'markdown'					=> $this->request->variable('parse_markdown', false),
-			'html'						=> $this->request->variable('parse_html', false),
-			'page_template'				=> $this->request->variable('page_template', $saved_template, false, \phpbb\request\request_interface::POST),
-			'page_links'				=> $this->request->variable('page_links', array(0), false, \phpbb\request\request_interface::POST),
+			'page_template'				=> $this->request->variable('page_template', $saved_template, false, request_interface::POST),
+			'page_links'				=> $this->request->variable('page_links', array(0), false, request_interface::POST),
 			'page_icon_font'			=> $this->request->variable('page_icon_font', ''),
 			'page_display'				=> $this->request->variable('page_display', 0),
 			'page_display_to_guests'	=> $this->request->variable('page_guest_display', 0),
@@ -477,32 +522,34 @@ class admin_controller implements admin_interface
 			$data['page_template'] = $saved_template;
 		}
 
-		// Grab the form data's message parsing options (possible values: 1 or 0)
-		// If submit use the data from the form
-		// If page edit use data stored in the entity
-		// If page add use default values
-		$content_parse_options = array(
-			'bbcode'	=> $submit ? $data['bbcode'] : ($entity->get_id() ? $entity->content_bbcode_enabled() : 1),
-			'magic_url'	=> $submit ? $data['magic_url'] : ($entity->get_id() ? $entity->content_magic_url_enabled() : 1),
-			'smilies'	=> $submit ? $data['smilies'] : ($entity->get_id() ? $entity->content_smilies_enabled() : 1),
-			'markdown'	=> $submit ? $data['markdown'] : ($entity->get_id() ? $entity->content_markdown_enabled() : 0),
-			'html'		=> $submit ? $data['html'] : ($entity->get_id() ? $entity->content_html_enabled() : 0),
-		);
+		$content_parse_options = [
+			'bbcode' => true,
+			'magic_url' => true,
+			'smilies' => true,
+			'markdown' => false,
+			'html' => false,
+		];
 
-		// Set the content parse options in the entity
-		foreach ($content_parse_options as $function => $enabled)
+		if ($submit || $entity->get_id())
 		{
-			$entity->{($enabled ? 'content_enable_' : 'content_disable_') . $function}();
+			foreach (array_keys($content_parse_options) as $option)
+			{
+				$content_parse_options[$option] = $submit
+					? $this->request->variable('parse_' . $option, false)
+					: $entity->{'content_' . $option . '_enabled'}();
+			}
 		}
 
-		// Purge temporary variable
-		unset($content_parse_options);
+		// Apply Markdown and HTML last because they can override other options.
+		foreach ($content_parse_options as $option => $enabled)
+		{
+			$entity->{($enabled ? 'content_enable_' : 'content_disable_') . $option}();
+		}
 
 		// If the form has been submitted, set all data and save it
 		if ($submit)
 		{
-			// Test if the form is valid
-			// Use -1 to allow unlimited time to submit form
+			// Allow unlimited time to submit the edit form.
 			if (!check_form_key('phpbb_pages_add_edit_page', -1))
 			{
 				$errors[] = $this->lang->lang('FORM_INVALID');
@@ -520,7 +567,6 @@ class admin_controller implements admin_interface
 				'set_page_display'				=> $data['page_display'],
 				'set_page_display_to_guests'	=> $data['page_display_to_guests'],
 				'set_page_title_switch'			=> $data['page_title_switch'],
-
 			);
 			$field_labels = array(
 				'set_title' => 'ACP_PAGES_FORM_TITLE',
@@ -530,14 +576,12 @@ class admin_controller implements admin_interface
 				'set_icon_font' => 'ACP_PAGES_FORM_ICON_FONT',
 			);
 
-			// Set the mapped page data in the entity
-			foreach ($map_fields as $entity_function => $page_data)
+			foreach ($map_fields as $setter => $value)
 			{
 				try
 				{
-					// Calling the $entity_function on the entity and passing it $page_data
-					$entity->$entity_function($page_data);
-					if ($entity_function === 'set_template' && empty($template_styles[$entity->get_template()])
+					$entity->$setter($value);
+					if ($setter === 'set_template' && empty($template_styles[$entity->get_template()])
 						&& (!$entity->get_id() || $entity->get_template() !== $saved_template))
 					{
 						$errors[] = $this->lang->lang('ACP_PAGES_TEMPLATE_UNAVAILABLE');
@@ -545,51 +589,30 @@ class admin_controller implements admin_interface
 				}
 				catch (\InvalidArgumentException $e)
 				{
-					// Catch exceptions and add them to errors array
-					$errors[] = $this->lang->lang($field_labels[$entity_function]) . $this->lang->lang('COLON') . ' ' . $this->lang->lang($e->getMessage());
+					$errors[] = $this->lang->lang($field_labels[$setter]) . $this->lang->lang('COLON') . ' ' . $this->lang->lang($e->getMessage());
 				}
 			}
 
-			// Purge temporary variable
-			unset($map_fields);
-
-			// Insert or update page
 			if (empty($errors))
 			{
 				if ($entity->get_id())
 				{
-					// Save the edited page entity to the database
 					$entity->save();
-
-					// Save the page link location data
-					$this->page_operator->insert_page_links($entity->get_id(), $data['page_links']);
-
-					// Log the action
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_EDITED_LOG', time(), array(utf8_encode_ncr($entity->get_title())));
-
-					// The result message to use
+					$log_operation = 'ACP_PAGES_EDITED_LOG';
 					$message = 'ACP_PAGES_EDIT_SUCCESS';
 				}
 				else
 				{
-					// Add the new page entity to the database
 					$entity = $this->page_operator->add_page($entity);
-
-					// Save the page link location data (now that we can access the new id)
-					$this->page_operator->insert_page_links($entity->get_id(), $data['page_links']);
-
-					// Log the action
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_ADDED_LOG', time(), array(utf8_encode_ncr($entity->get_title())));
-
-					// The result message to use
+					$log_operation = 'ACP_PAGES_ADDED_LOG';
 					$message = 'ACP_PAGES_ADD_SUCCESS';
 				}
 
-				// Purge compiled routes so the route collection is rebuilt
+				$this->page_operator->insert_page_links($entity->get_id(), $data['page_links']);
+				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, time(), array(utf8_encode_ncr($entity->get_title())));
 				$this->route_cache->purge();
 
-				// Show user confirmation of the page and provide link back to the previous screen
-				trigger_error($this->lang->lang($message) . adm_back_link($this->u_action));
+				trigger_error($this->lang->lang($message) . adm_back_link($list_url));
 			}
 		}
 
@@ -662,7 +685,7 @@ class admin_controller implements admin_interface
 			'S_BBCODE_IMG'		=> true,
 			'S_LINKS_ALLOWED'	=> true,
 
-			'U_BACK'			=> $this->u_action,
+			'U_BACK'			=> $list_url,
 		));
 
 		// Build custom bbcodes array
@@ -680,40 +703,29 @@ class admin_controller implements admin_interface
 	*/
 	public function delete_page($page_id)
 	{
+		$list_url = $this->get_list_return_url();
 		try
 		{
-			// Initiate and load the page entity
-			/* @var $entity \phpbb\pages\entity\page */
+			/** @var page_interface $entity */
 			$entity = $this->container->get('phpbb.pages.entity')->load($page_id);
 
-			// Delete the page
-			$this->page_operator->delete_page($page_id);
-
-			// Purge compiled routes so the route collection is rebuilt
-			$this->route_cache->purge();
+			$deleted = $this->page_operator->delete_page($page_id);
 		}
 		catch (\OutOfBoundsException | \InvalidArgumentException $e)
 		{
-			// Display an error message if delete failed
-			trigger_error($this->lang->lang('ACP_PAGES_DELETE_ERRORED') . adm_back_link($this->u_action), E_USER_WARNING);
+			$deleted = false;
+		}
+
+		if (!$deleted)
+		{
+			trigger_error($this->lang->lang('ACP_PAGES_DELETE_ERRORED') . adm_back_link($list_url), E_USER_WARNING);
 			return;
 		}
 
-		// Log the action
+		$this->route_cache->purge();
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_DELETED_LOG', time(), array(utf8_encode_ncr($entity->get_title())));
 
-		// If AJAX was used, show user a result message
-		if ($this->request->is_ajax())
-		{
-			$json_response = new \phpbb\json_response;
-			$json_response->send(array(
-				'MESSAGE_TITLE'	=> $this->lang->lang('INFORMATION'),
-				'MESSAGE_TEXT'	=> $this->lang->lang('ACP_PAGES_DELETE_SUCCESS'),
-				'REFRESH_DATA'	=> array(
-					'time'	=> 3
-				)
-			));
-		}
+		trigger_error($this->lang->lang('ACP_PAGES_DELETE_SUCCESS') . adm_back_link($list_url));
 	}
 
 	/**
@@ -729,7 +741,7 @@ class admin_controller implements admin_interface
 			trigger_error($this->lang->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
 
-		$this->cache->destroy(\phpbb\pages\operators\page::ICON_CACHE_KEY);
+		$this->cache->destroy(page_operator::ICON_CACHE_KEY);
 	}
 
 	/**
@@ -833,5 +845,176 @@ class admin_controller implements admin_interface
 				'OPTIONS'	=> $options,
 			]);
 		}
+	}
+
+	/**
+	 * Read the visibility and search filters. Omit the encoded value for oversized queries.
+	 *
+	 * @return array{string, string, string} Visibility, search text, and encoded search text
+	 */
+	private function get_list_filters(): array
+	{
+		$status = $this->request->variable('status', 'all');
+		$status = isset(self::PAGE_STATUS_OPTIONS[$status]) ? $status : 'all';
+		$query = htmlspecialchars_decode($this->request->variable('q', '', true), ENT_COMPAT);
+		$query = preg_replace('/\A\s+|\s+\z/u', '', $query) ?? '';
+		$encoded_query = rawurlencode($query);
+		// Budget for the longest row action, including the ACP base URL and pagination offset.
+		$list_url = $this->get_list_url($status, $encoded_query, PHP_INT_MAX);
+		$delete_url = $this->get_list_action_url($list_url, 'delete', PHP_INT_MAX);
+		$query_string = parse_url(str_replace('&amp;', '&', $delete_url), PHP_URL_QUERY);
+		return [$status, $query, strlen((string) $query_string) <= self::LIST_QUERY_STRING_MAX_BYTES ? $encoded_query : ''];
+	}
+
+	/**
+	 * Get the ACP list URL with the current filters and page offset.
+	 *
+	 * @return string List URL with HTML-escaped separators
+	 */
+	private function get_list_return_url(): string
+	{
+		[$status, , $encoded_query] = $this->get_list_filters();
+		return $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
+	}
+
+	/**
+	 * Build the ACP list URL with its active filters and page offset.
+	 *
+	 * @param string $status Visibility filter
+	 * @param string $encoded_query URL-encoded search text, or an empty string if omitted
+	 * @param int $start Page offset, or zero for the first page
+	 * @return string ACP list URL with HTML-escaped separators
+	 */
+	private function get_list_url(string $status, string $encoded_query, int $start = 0): string
+	{
+		$url = $this->u_action;
+		if ($status !== 'all')
+		{
+			$url .= '&amp;status=' . $status;
+		}
+		if ($encoded_query !== '')
+		{
+			$url .= '&amp;q=' . $encoded_query;
+		}
+		if ($start > 0)
+		{
+			$url .= '&amp;start=' . $start;
+		}
+		return $url;
+	}
+
+	/**
+	 * Build an ACP row action URL while preserving the list filters and offset.
+	 *
+	 * @param string $list_url ACP list URL with HTML-escaped separators
+	 * @param string $action Row action
+	 * @param int $page_id Page identifier
+	 * @return string Row action URL with HTML-escaped separators
+	 */
+	private function get_list_action_url(string $list_url, string $action, int $page_id): string
+	{
+		return $list_url . '&amp;action=' . $action . '&amp;page_id=' . $page_id;
+	}
+
+	/**
+	 * Extract the metadata needed by the ACP list.
+	 *
+	 * @param page_interface $page Page entity
+	 * @return array List row fields
+	 */
+	private function get_list_page_data(page_interface $page): array
+	{
+		return [
+			'ID' => $page->get_id(),
+			'PAGES_TITLE' => $page->get_title(),
+			'PAGES_DESCRIPTION' => $page->get_description(),
+			'PAGES_ROUTE' => $page->get_route(),
+			'PAGES_TEMPLATE' => $page->get_template(),
+			'ICON_FONT' => $page->get_icon_font(),
+			'STATUS' => $this->get_page_status($page),
+		];
+	}
+
+	/**
+	 * Normalize Unicode text and fold case for substring matching.
+	 *
+	 * @param string $text UTF-8 search query or searchable page text
+	 * @return string Normalized, case-folded text
+	 */
+	private function fold_search_text(string $text): string
+	{
+		$text = utf8_normalize_nfc($text);
+		if (defined('MB_CASE_FOLD'))
+		{
+			return mb_convert_case($text, MB_CASE_FOLD, 'UTF-8');
+		}
+
+		return utf8_case_fold($text);
+	}
+
+	/**
+	 * Search page bodies in small batches and retain only matching list metadata.
+	 *
+	 * @param string $status Visibility filter
+	 * @param string $query Search text
+	 * @param int $start Requested page offset
+	 * @param int $limit Number of results per page
+	 * @return array{0: array[], 1: int} List rows and total match count
+	 */
+	private function search_pages(string $status, string $query, int $start, int $limit): array
+	{
+		$after_id = 0;
+		$total = 0;
+		$pages = [];
+		$folded_query = $this->fold_search_text($query);
+
+		while ($batch = $this->page_operator->get_pages(self::SEARCH_BATCH_SIZE, 0, $status, $after_id))
+		{
+			foreach ($batch as $page)
+			{
+				$after_id = $page->get_id();
+				$search_text = implode("\n", [
+					$page->get_title(),
+					$page->get_description(),
+					$page->get_route(),
+					$page->get_content_for_edit(),
+				]);
+				$search_text = htmlspecialchars_decode(utf8_decode_ncr($search_text), ENT_COMPAT);
+				if (strpos($this->fold_search_text($search_text), $folded_query) === false)
+				{
+					continue;
+				}
+
+				// Keep the last available page until we reach the requested one.
+				if ($total <= $start && $total % $limit === 0)
+				{
+					$pages = [];
+				}
+				if ($total - $start < $limit)
+				{
+					$pages[] = $this->get_list_page_data($page);
+				}
+				$total++;
+			}
+			unset($batch, $page, $search_text);
+		}
+
+		return [$pages, $total];
+	}
+
+	/**
+	 * Get the status used by the ACP list and filter.
+	 *
+	 * @param page_interface $page Page to classify
+	 * @return string Status key from PAGE_STATUS_OPTIONS
+	 */
+	private function get_page_status(page_interface $page): string
+	{
+		if (!$page->get_page_display())
+		{
+			return 'private';
+		}
+
+		return $page->get_page_display_to_guests() ? 'published' : 'members';
 	}
 }
