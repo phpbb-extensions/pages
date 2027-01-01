@@ -108,7 +108,8 @@ class ext_test extends \phpbb_test_case
 			$this->createMock(\phpbb\db\tools\tools_interface::class),
 			$this->root . '/',
 			'php',
-			'test_'
+			'test_',
+			array()
 		);
 		$migration->create_icon_directories();
 	}

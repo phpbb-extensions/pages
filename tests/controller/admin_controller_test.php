@@ -834,7 +834,6 @@ class admin_controller_test extends \phpbb_database_test_case
 	protected function replace_controller_service($property, $service)
 	{
 		$reflection = new \ReflectionProperty(admin_controller::class, $property);
-		$reflection->setAccessible(true);
 		$reflection->setValue($this->controller, $service);
 	}
 }
