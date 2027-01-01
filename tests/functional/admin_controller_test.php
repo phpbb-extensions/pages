@@ -534,32 +534,47 @@ class admin_controller_test extends pages_functional_base
 		self::assertSame('Updated edit return fixture', $crawler->filter('.pages-page-title-text')->text());
 	}
 
-	public function test_ajax_delete_refreshes_filtered_list()
+	/**
+	* Verify that confirming or canceling a delete preserves the filtered list context.
+	*/
+	public function test_delete_confirmation_preserves_filtered_list()
 	{
-		$query = 'Delete & "refresh" fixture';
-		$this->create_page('Delete refresh fixture', $query);
-		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&status=published&q=" . rawurlencode($query));
+		$query = 'Delete & "return" fixture';
+		for ($number = 1; $number <= 11; $number++)
+		{
+			$this->create_page('Delete confirmation fixture ' . $number, $query);
+		}
+
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&status=published&start=10&q=" . rawurlencode($query));
 		$delete = $crawler->filter('.pages-icon-danger');
-		self::assertSame(1, $delete->count());
-		self::assertSame('true', $delete->attr('data-refresh'));
+		self::assertCount(1, $delete);
+		self::assertNull($delete->attr('data-ajax'));
 
-		$delete_url = $delete->link()->getUri();
-		$ajax = array('HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest');
-		self::$client->request('GET', $delete_url, array(), array(), $ajax);
-		$confirmation = json_decode(self::get_content(), true);
-		self::assertIsArray($confirmation);
-		$form_html = '<form method="post" action="' . htmlspecialchars($confirmation['S_CONFIRM_ACTION'], ENT_QUOTES, 'UTF-8') . '">'
-			. $confirmation['S_HIDDEN_FIELDS'] . '</form>';
-		$form = (new \Symfony\Component\DomCrawler\Crawler($form_html, $delete_url))->filter('form')->form();
-		self::$client->request('POST', $form->getUri(), $form->getPhpValues() + array('confirm' => $confirmation['YES_VALUE']), array(), $ajax);
-		$response = json_decode(self::get_content(), true);
-		self::assertIsArray($response);
+		$crawler = self::$client->click($delete->link());
+		$this->assertContainsLang('ACP_PAGES_DELETE_CONFIRM', $crawler->filter('#confirm')->text());
+		$crawler = self::submit($crawler->filter('#confirm input[name="cancel"]')->form());
 
-		self::assertSame(0, $response['REFRESH_DATA']['time']);
-
-		$crawler = self::$client->request('GET', $response['REFRESH_DATA']['url']);
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
 		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
 		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
-		$this->assertContainsLang('ACP_PAGES_FILTER_EMPTY', $crawler->filter('.pages-empty')->text());
+		self::assertSame('2', $crawler->filter('.pages-table-pagination [aria-current="page"]')->text());
+		self::assertSame('Delete confirmation fixture 11', $crawler->filter('.pages-page-title-text')->text());
+
+		$crawler = self::$client->click($crawler->filter('.pages-icon-danger')->link());
+		$crawler = self::submit($crawler->filter('#confirm input[name="confirm"]')->form());
+		$this->assertContainsLang('ACP_PAGES_DELETE_SUCCESS', $crawler->filter('.successbox')->text());
+
+		$back_link = $crawler->filter('.successbox a')->link();
+		parse_str(parse_url($back_link->getUri(), PHP_URL_QUERY), $back_params);
+		self::assertSame($query, $back_params['q']);
+		self::assertSame('published', $back_params['status']);
+		self::assertSame('10', $back_params['start']);
+		self::assertArrayNotHasKey('action', $back_params);
+
+		$crawler = self::$client->click($back_link);
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+		self::assertCount(10, $crawler->filter('.pages-page-title'));
+		self::assertNotContains('Delete confirmation fixture 11', $crawler->filter('.pages-page-title-text')->extract(array('_text')));
 	}
 }

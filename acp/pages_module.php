@@ -66,18 +66,17 @@ class pages_module
 				if (confirm_box(true))
 				{
 					$admin_controller->delete_page($page_id);
+					return;
 				}
-				else
-				{
-					confirm_box(false, $lang->lang('ACP_PAGES_DELETE_CONFIRM'), build_hidden_fields(array(
-						'page_id'	=> $page_id,
-						'mode'		=> $mode,
-						'action'	=> $action,
-						'status'	=> $request->variable('status', 'all'),
-						'q'			=> $request->variable('q', '', true),
-						'start'		=> $request->variable('start', 0),
-					)));
-				}
+
+				confirm_box(false, $lang->lang('ACP_PAGES_DELETE_CONFIRM'), build_hidden_fields(array(
+					'page_id'	=> $page_id,
+					'mode'		=> $mode,
+					'action'	=> $action,
+					'status'	=> $request->variable('status', 'all'),
+					'q'			=> $request->variable('q', '', true),
+					'start'		=> $request->variable('start', 0),
+				)));
 				break;
 
 			case 'purge_icons':

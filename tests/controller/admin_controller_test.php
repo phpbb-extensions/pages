@@ -267,23 +267,26 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('members', $delete_params['status']);
 		self::assertSame('STAFF & UPDATES', $delete_params['q']);
 
-		$this->ajax = true;
-		$this->controller->delete_page((int) $delete_params['page_id']);
-		$response = json_response_test_double::get_data();
-		self::assertSame('adm.php?i=pages&status=members&q=STAFF%20%26%20UPDATES&start=10', $response['REFRESH_DATA']['url']);
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully deleted.|back:adm.php?i=pages&amp;status=members&amp;q=STAFF%20%26%20UPDATES&amp;start=10');
+		try
+		{
+			$this->controller->delete_page((int) $delete_params['page_id']);
+		}
+		finally
+		{
+			$this->blocks = $this->assigned_vars = array();
+			$this->controller->display_pages();
+			self::assertEquals(1, $this->assigned_vars['CURRENT_PAGE']);
+			self::assertEquals(1, $this->assigned_vars['TOTAL_PAGES']);
+			self::assertCount(10, $this->blocks['pages']);
+			self::assertSame('Filter sample 16', $this->blocks['pages'][9]['PAGES_TITLE']);
 
-		$this->blocks = $this->assigned_vars = array();
-		$this->controller->display_pages();
-		self::assertEquals(1, $this->assigned_vars['CURRENT_PAGE']);
-		self::assertEquals(1, $this->assigned_vars['TOTAL_PAGES']);
-		self::assertCount(10, $this->blocks['pages']);
-		self::assertSame('Filter sample 16', $this->blocks['pages'][9]['PAGES_TITLE']);
-
-		$this->blocks = $this->assigned_vars = array();
-		$this->variables = array('status' => 'published');
-		$this->controller->display_pages();
-		self::assertContains('Filter sample 17', array_column($this->blocks['pages'], 'PAGES_TITLE'));
-		self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
+			$this->blocks = $this->assigned_vars = array();
+			$this->variables = array('status' => 'published');
+			$this->controller->display_pages();
+			self::assertContains('Filter sample 17', array_column($this->blocks['pages'], 'PAGES_TITLE'));
+			self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
+		}
 	}
 
 	/**
@@ -690,21 +693,15 @@ class admin_controller_test extends \phpbb_database_test_case
 			->with('admin', 2, '127.0.0.1', 'ACP_PAGES_DELETED_LOG', self::isType('int'), array('Deleted &#128512; page'));
 		$this->route_cache->expects(self::once())->method('purge');
 
-		$this->controller->delete_page(1);
-
-		self::assertSame(3, $this->page_operator->get_total_pages());
-	}
-
-	public function test_delete_page_ajax_returns_json_response()
-	{
-		$this->ajax = true;
-
-		$this->controller->delete_page(1);
-
-		$response = json_response_test_double::get_data();
-		self::assertSame('Information', $response['MESSAGE_TITLE']);
-		self::assertSame('Page successfully deleted.', $response['MESSAGE_TEXT']);
-		self::assertSame(0, $response['REFRESH_DATA']['time']);
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully deleted.|back:adm.php?i=pages');
+		try
+		{
+			$this->controller->delete_page(1);
+		}
+		finally
+		{
+			self::assertSame(3, $this->page_operator->get_total_pages());
+		}
 	}
 
 	public function test_delete_page_reports_operator_failure()
@@ -713,8 +710,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$operator = $this->getMockBuilder(\phpbb\pages\operators\page::class)
 			->disableOriginalConstructor()
 			->getMock();
-		$operator->method('delete_page')
-			->willThrowException(new \OutOfBoundsException('PAGE_NOT_FOUND'));
+		$operator->method('delete_page')->willReturn(false);
 		$this->replace_controller_service('page_operator', $operator);
 		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages');
 
@@ -723,7 +719,6 @@ class admin_controller_test extends \phpbb_database_test_case
 
 	public function test_delete_page_reports_missing_page()
 	{
-		$this->ajax = true;
 		$this->variables = array('status' => 'published', 'q' => 'Search &amp; filter', 'start' => 10);
 		$this->log->expects(self::never())->method('add');
 		$this->route_cache->expects(self::never())->method('purge');

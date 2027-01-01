@@ -380,8 +380,7 @@ class admin_controller implements admin_interface
 	 */
 	public function edit_page($page_id)
 	{
-		[$status, , $encoded_query] = $this->get_list_filters();
-		$list_url = $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
+		$list_url = $this->get_list_return_url();
 		try
 		{
 			/** @var page_interface $entity */
@@ -704,39 +703,29 @@ class admin_controller implements admin_interface
 	*/
 	public function delete_page($page_id)
 	{
-		[$status, , $encoded_query] = $this->get_list_filters();
-		$list_url = $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
+		$list_url = $this->get_list_return_url();
 		try
 		{
 			/** @var page_interface $entity */
 			$entity = $this->container->get('phpbb.pages.entity')->load($page_id);
 
-			$this->page_operator->delete_page($page_id);
-			$this->route_cache->purge();
+			$deleted = $this->page_operator->delete_page($page_id);
 		}
 		catch (\OutOfBoundsException | \InvalidArgumentException $e)
 		{
-			// Display an error message if delete failed
+			$deleted = false;
+		}
+
+		if (!$deleted)
+		{
 			trigger_error($this->lang->lang('ACP_PAGES_DELETE_ERRORED') . adm_back_link($list_url), E_USER_WARNING);
 			return;
 		}
 
-		// Log the action
+		$this->route_cache->purge();
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'ACP_PAGES_DELETED_LOG', time(), array(utf8_encode_ncr($entity->get_title())));
 
-		// If AJAX was used, show user a result message
-		if ($this->request->is_ajax())
-		{
-			$response = new json_response();
-			$response->send(array(
-				'MESSAGE_TITLE'	=> $this->lang->lang('INFORMATION'),
-				'MESSAGE_TEXT'	=> $this->lang->lang('ACP_PAGES_DELETE_SUCCESS'),
-				'REFRESH_DATA'	=> array(
-					'time'	=> 0,
-					'url'	=> str_replace('&amp;', '&', $list_url),
-				)
-			));
-		}
+		trigger_error($this->lang->lang('ACP_PAGES_DELETE_SUCCESS') . adm_back_link($list_url));
 	}
 
 	/**
@@ -875,6 +864,17 @@ class admin_controller implements admin_interface
 		$delete_url = $this->get_list_action_url($list_url, 'delete', PHP_INT_MAX);
 		$query_string = parse_url(str_replace('&amp;', '&', $delete_url), PHP_URL_QUERY);
 		return [$status, $query, strlen((string) $query_string) <= self::LIST_QUERY_STRING_MAX_BYTES ? $encoded_query : ''];
+	}
+
+	/**
+	 * Get the ACP list URL with the current filters and page offset.
+	 *
+	 * @return string List URL with HTML-escaped separators
+	 */
+	private function get_list_return_url(): string
+	{
+		[$status, , $encoded_query] = $this->get_list_filters();
+		return $this->get_list_url($status, $encoded_query, $this->request->variable('start', 0));
 	}
 
 	/**
