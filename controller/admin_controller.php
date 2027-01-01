@@ -917,7 +917,7 @@ class admin_controller implements admin_interface
 		$after_id = 0;
 		$total = 0;
 		$pages = [];
-		$normalized_query = utf8_strtolower($query);
+		$folded_query = utf8_case_fold($query);
 
 		while ($batch = $this->page_operator->get_pages(self::SEARCH_BATCH_SIZE, 0, $status, $after_id))
 		{
@@ -931,7 +931,7 @@ class admin_controller implements admin_interface
 					$page->get_content_for_edit(),
 				]);
 				$search_text = htmlspecialchars_decode(utf8_decode_ncr($search_text), ENT_COMPAT);
-				if (strpos(utf8_strtolower($search_text), $normalized_query) === false)
+				if (strpos(utf8_case_fold($search_text), $folded_query) === false)
 				{
 					continue;
 				}

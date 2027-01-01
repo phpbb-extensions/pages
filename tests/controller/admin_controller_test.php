@@ -283,6 +283,34 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
 	}
 
+	public static function unicode_search_data()
+	{
+		return array(
+			'Greek final sigma' => array('Οδηγός', 'Σ'),
+			'German sharp S' => array('Straße', 'STRASSE'),
+		);
+	}
+
+	/**
+	* @dataProvider unicode_search_data
+	*/
+	public function test_display_pages_searches_with_unicode_case_folding($title, $query)
+	{
+		$this->db->sql_multi_insert('phpbb_pages', array(
+			array(
+				'page_title' => $title,
+				'page_route' => 'unicode_search',
+				'page_content' => '<t>Sample content</t>',
+				'page_display' => 1,
+			),
+		));
+		$this->variables = array('q' => $query);
+
+		$this->controller->display_pages();
+
+		self::assertSame(array($title), array_column($this->blocks['pages'] ?? array(), 'PAGES_TITLE'));
+	}
+
 	public function test_add_page_initial_form_uses_real_entity()
 	{
 		$this->controller->add_page();
