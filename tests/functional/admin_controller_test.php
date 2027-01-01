@@ -127,6 +127,13 @@ class admin_controller_test extends pages_functional_base
 
 		// Confirm new page appears in Pages list
 		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
+		$query = '😀 中文 кириллица';
+		$crawler = self::submit($filters, array('q' => $query, 'status' => 'published'));
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertCount(1, $crawler->filter('.pages-page-title'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
 		$title = $crawler->filterXPath('//tr[td/code = "' . $route . '"]')->filter('.pages-page-title');
 		self::assertSame($page_title, $title->text());
 		$icon = $title->children()->first();
@@ -136,6 +143,25 @@ class admin_controller_test extends pages_functional_base
 		// Confirm the log entry has been added correctly
 		$crawler = self::request('GET', "adm/index.php?i=acp_logs&mode=admin&sid={$this->sid}");
 		self::assertStringContainsString(strip_tags($this->lang('ACP_PAGES_ADDED_LOG', $page_title)), $crawler->text());
+	}
+
+	/**
+	* Verify the field length limit and server rejection when a POST bypasses it.
+	*/
+	public function test_acp_search_rejects_an_oversized_post_query()
+	{
+		$query = str_repeat('漢', 1000);
+		$this->create_page('Long CJK search sample', $query);
+
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}");
+		self::assertSame('160', $crawler->filter('input[name="q"]')->attr('maxlength'));
+		$filters = $crawler->selectButton($this->lang('ACP_PAGES_FILTER'))->form();
+		$crawler = self::submit($filters, array('q' => $query));
+
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
+		$this->assertContainsLang('ACP_PAGES_SEARCH_QUERY_TOO_LONG', $crawler->filter('.pages-notice-error[role=alert]')->text());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertCount(0, $crawler->filter('.pages-page-title, .pages-table-pagination'));
 	}
 
 	/**
@@ -482,5 +508,73 @@ class admin_controller_test extends pages_functional_base
 		$crawler = self::submit($form);
 
 		$this->assertContainsLang('ACL_A_PAGES', $crawler->text());
+	}
+
+	/**
+	 * Verify the edit form returns to the filtered list on cancel and save.
+	 */
+	public function test_edit_returns_to_filtered_list()
+	{
+		$query = 'Edit & "return" fixture';
+		$this->create_page('Edit return fixture', $query);
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&status=published&q=" . rawurlencode($query));
+		$edit = $crawler->filter('.pages-page-title')->link();
+		$crawler = self::$client->click($edit);
+		$crawler = self::$client->click($crawler->selectLink($this->lang('CANCEL'))->link());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+
+		$crawler = self::$client->click($crawler->filter('.pages-page-title')->link());
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form, array('page_title' => 'Updated edit return fixture'));
+		$this->assertContainsLang('ACP_PAGES_EDIT_SUCCESS', $crawler->filter('.successbox')->text());
+		$crawler = self::$client->click($crawler->filter('.successbox a')->link());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+		self::assertSame('Updated edit return fixture', $crawler->filter('.pages-page-title-text')->text());
+	}
+
+	/**
+	* Verify that confirming or canceling a delete preserves the filtered list context.
+	*/
+	public function test_delete_confirmation_preserves_filtered_list()
+	{
+		$query = 'Delete & "return" fixture';
+		for ($number = 1; $number <= 11; $number++)
+		{
+			$this->create_page('Delete confirmation fixture ' . $number, $query);
+		}
+
+		$crawler = self::request('GET', "adm/index.php?i=\\phpbb\\pages\\acp\\pages_module&mode=manage&sid={$this->sid}&status=published&start=10&q=" . rawurlencode($query));
+		$delete = $crawler->filter('.pages-icon-danger');
+		self::assertCount(1, $delete);
+		self::assertNull($delete->attr('data-ajax'));
+
+		$crawler = self::$client->click($delete->link());
+		$this->assertContainsLang('ACP_PAGES_DELETE_CONFIRM', $crawler->filter('#confirm')->text());
+		$crawler = self::submit($crawler->filter('#confirm input[name="cancel"]')->form());
+
+		self::assertSame('POST', self::$client->getInternalRequest()->getMethod());
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+		self::assertSame('2', $crawler->filter('.pages-table-pagination [aria-current="page"]')->text());
+		self::assertSame('Delete confirmation fixture 11', $crawler->filter('.pages-page-title-text')->text());
+
+		$crawler = self::$client->click($crawler->filter('.pages-icon-danger')->link());
+		$crawler = self::submit($crawler->filter('#confirm input[name="confirm"]')->form());
+		$this->assertContainsLang('ACP_PAGES_DELETE_SUCCESS', $crawler->filter('.successbox')->text());
+
+		$back_link = $crawler->filter('.successbox a')->link();
+		parse_str(parse_url($back_link->getUri(), PHP_URL_QUERY), $back_params);
+		self::assertSame($query, $back_params['q']);
+		self::assertSame('published', $back_params['status']);
+		self::assertSame('10', $back_params['start']);
+		self::assertArrayNotHasKey('action', $back_params);
+
+		$crawler = self::$client->click($back_link);
+		self::assertSame($query, $crawler->filter('input[name="q"]')->attr('value'));
+		self::assertSame('published', $crawler->filter('select[name="status"] option[selected]')->attr('value'));
+		self::assertCount(10, $crawler->filter('.pages-page-title'));
+		self::assertNotContains('Delete confirmation fixture 11', $crawler->filter('.pages-page-title-text')->extract(array('_text')));
 	}
 }

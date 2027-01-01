@@ -18,6 +18,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class admin_controller_test extends \phpbb_database_test_case
 {
+	private const SEARCH_LIST_URL = 'adm.php?i=-phpbb-pages-acp-pages_module&amp;mode=manage&amp;icat=42&amp;sid=0123456789abcdef0123456789abcdef';
+
 	/** @var admin_controller */
 	protected $controller;
 
@@ -65,8 +67,21 @@ class admin_controller_test extends \phpbb_database_test_case
 		return array('phpbb/pages');
 	}
 
+	/**
+	* Load dedicated search data for pagination, Unicode, and query length cases.
+	*
+	* @return \PHPUnit\DbUnit\DataSet\IDataSet
+	*/
 	public function getDataSet()
 	{
+		switch ($this->name())
+		{
+			case 'test_display_pages_filters_before_paginating':
+			case 'test_display_pages_searches_with_unicode_case_folding':
+			case 'test_display_pages_limits_encoded_search_query':
+				return $this->createXMLDataSet(__DIR__ . '/fixtures/admin_search.xml');
+		}
+
 		return $this->createXMLDataSet(__DIR__ . '/../operators/fixtures/page.xml');
 	}
 
@@ -146,9 +161,6 @@ class admin_controller_test extends \phpbb_database_test_case
 			'phpbb_pages_pages_links'
 		);
 
-		$pagination = $this->getMockBuilder(\phpbb\pagination::class)
-			->disableOriginalConstructor()
-			->getMock();
 		$path_helper = $this->createMock(\phpbb\path_helper::class);
 		$path_helper->method('get_web_root_path')->willReturn('./../');
 		$text_formatter_data = $this->createMock(\phpbb\textformatter\data_access::class);
@@ -188,6 +200,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$helper->method('route')->willReturnCallback(function ($route) {
 			return '/' . $route;
 		});
+		$pagination = new \phpbb\pagination($this->template, $user, $helper, $phpbb_dispatcher);
 		$this->log = $this->createMock(\phpbb\log\log::class);
 		$this->route_cache = $this->getMockBuilder(\phpbb\pages\routing\route_cache::class)
 			->disableOriginalConstructor()
@@ -222,6 +235,143 @@ class admin_controller_test extends \phpbb_database_test_case
 		self::assertSame('title_1', $this->blocks['pages'][0]['PAGES_TITLE']);
 		self::assertSame('/phpbb_pages_dynamic_route_1', $this->blocks['pages'][0]['U_PAGES_ROUTE']);
 		self::assertSame('adm.php?i=pages&amp;action=add', $this->assigned_vars['U_ADD_PAGE']);
+	}
+
+	public function test_display_pages_filters_before_paginating()
+	{
+		$this->variables = array(
+			'status' => 'members',
+			'q' => 'STAFF &amp; UPDATES',
+			'start' => 10,
+		);
+		$this->controller->display_pages();
+
+		self::assertSame(array('Filter sample 18'), array_column($this->blocks['pages'], 'PAGES_TITLE'));
+		self::assertSame('members', $this->blocks['pages'][0]['STATUS']);
+		self::assertEquals(2, $this->assigned_vars['CURRENT_PAGE']);
+		self::assertEquals(2, $this->assigned_vars['TOTAL_PAGES']);
+		self::assertSame('STAFF & UPDATES', $this->assigned_vars['S_SEARCH_QUERY']);
+		self::assertSame('adm.php?i=pages&amp;status=members&amp;q=STAFF%20%26%20UPDATES', $this->blocks['pagination'][0]['PAGE_URL']);
+		self::assertStringContainsString('&amp;start=10&amp;action=edit', $this->blocks['pages'][0]['U_EDIT']);
+		$delete_url = $this->blocks['pages'][0]['U_DELETE'];
+		parse_str(parse_url(htmlspecialchars_decode($delete_url), PHP_URL_QUERY), $delete_params);
+		self::assertSame('10', $delete_params['start']);
+		self::assertSame('members', $delete_params['status']);
+		self::assertSame('STAFF & UPDATES', $delete_params['q']);
+
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully deleted.|back:adm.php?i=pages&amp;status=members&amp;q=STAFF%20%26%20UPDATES&amp;start=10');
+		try
+		{
+			$this->controller->delete_page((int) $delete_params['page_id']);
+		}
+		finally
+		{
+			$this->blocks = $this->assigned_vars = array();
+			$this->controller->display_pages();
+			self::assertEquals(1, $this->assigned_vars['CURRENT_PAGE']);
+			self::assertEquals(1, $this->assigned_vars['TOTAL_PAGES']);
+			self::assertCount(10, $this->blocks['pages']);
+			self::assertSame('Filter sample 16', $this->blocks['pages'][9]['PAGES_TITLE']);
+
+			$this->blocks = $this->assigned_vars = array();
+			$this->variables = array('status' => 'published');
+			$this->controller->display_pages();
+			self::assertContains('Filter sample 17', array_column($this->blocks['pages'], 'PAGES_TITLE'));
+			self::assertSame(array('published'), array_unique(array_column($this->blocks['pages'], 'STATUS')));
+		}
+	}
+
+	/**
+	* Provide page titles and queries that should match after Unicode normalization and case folding.
+	*
+	* @return array Search cases keyed by description
+	*/
+	public static function unicode_search_data()
+	{
+		$cases = array(
+			'Greek final sigma' => array('Οδηγός', 'Σ'),
+			'German sharp S' => array('Straße directory', 'STRASSE DIRECTORY'),
+			'decomposed stored accent' => array("Cafe\u{0301}", 'CAFÉ'),
+			'Unicode padding' => array('Padded search title', "\u{3000}Padded search title\u{00A0}"),
+		);
+		if (defined('MB_CASE_FOLD'))
+		{
+			$cases['capital sharp S'] = array('STRAẞE guide', 'strasse guide');
+			$cases['Georgian uppercase'] = array('Ა', 'ა');
+		}
+		return $cases;
+	}
+
+	/**
+	* Verify that Unicode equivalents and queries with surrounding whitespace find the stored page.
+	*
+	* @param string $title Stored page title
+	* @param string $query Search text
+	*/
+	#[DataProvider('unicode_search_data')]
+	public function test_display_pages_searches_with_unicode_case_folding($title, $query)
+	{
+		$this->variables = array('q' => $query);
+
+		$this->controller->display_pages();
+
+		self::assertArrayHasKey('pages', $this->blocks);
+		self::assertSame(array($title), array_column($this->blocks['pages'], 'PAGES_TITLE'));
+	}
+
+	/**
+	* Provide queries at and above the URL-encoded byte limit.
+	*
+	* @return array Search length cases keyed by description
+	*/
+	public static function search_query_length_data()
+	{
+		$base_query = parse_url(str_replace('&amp;', '&', self::SEARCH_LIST_URL), PHP_URL_QUERY);
+		$url_overhead = strlen($base_query . '&status=members&q=&start=' . PHP_INT_MAX . '&action=delete&page_id=' . PHP_INT_MAX);
+		$query_budget = 2048 - $url_overhead;
+		$prefix = str_repeat('漢', intdiv($query_budget, 9));
+		$suffix = 'abcdefghi';
+
+		return array(
+			'at the full query string limit' => array($prefix . substr($suffix, 0, $query_budget % 9), false),
+			'one byte over the full query string limit' => array($prefix . substr($suffix, 0, $query_budget % 9 + 1), true),
+			'at the old q-only limit' => array(str_repeat('漢', 227) . 'abcde', true),
+			'pasted CJK passage' => array(str_repeat('漢', 1000), true),
+		);
+	}
+
+	/**
+	* Verify the encoded query limit before matching and generating edit links.
+	*
+	* @param string $query Search text
+	* @param bool $too_long Whether the encoded query exceeds the limit
+	*/
+	#[DataProvider('search_query_length_data')]
+	public function test_display_pages_limits_encoded_search_query($query, $too_long)
+	{
+		$this->controller->set_page_url(self::SEARCH_LIST_URL);
+		$this->variables = array('q' => $query, 'status' => 'members');
+
+		$this->controller->display_pages();
+
+		$pages = $this->blocks['pages'] ?? array();
+		self::assertSame($too_long ? array() : array('Long search sample'), array_column($pages, 'PAGES_TITLE'));
+		self::assertSame($query, $this->assigned_vars['S_SEARCH_QUERY']);
+		self::assertSame($too_long, $this->assigned_vars['S_SEARCH_QUERY_TOO_LONG']);
+		if (!$too_long)
+		{
+			$edit_query = parse_url(str_replace('&amp;', '&', $pages[0]['U_EDIT']), PHP_URL_QUERY);
+			self::assertLessThanOrEqual(2048, strlen($edit_query));
+			parse_str($edit_query, $params);
+			self::assertSame('edit', $params['action']);
+			self::assertSame('members', $params['status']);
+			self::assertSame($query, $params['q']);
+			self::assertSame('25', $params['page_id']);
+
+			$delete_query = parse_url(str_replace('&amp;', '&', $pages[0]['U_DELETE']), PHP_URL_QUERY);
+			$longest_query = str_replace('&page_id=25', '&page_id=' . PHP_INT_MAX, $delete_query) . '&start=' . PHP_INT_MAX;
+			self::assertSame(2048, strlen($longest_query));
+		}
 	}
 
 	public function test_add_page_initial_form_uses_real_entity()
@@ -393,10 +543,14 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		global $config;
 		$config['enable_mod_rewrite'] = true;
+		$this->variables = array('status' => 'published', 'q' => 'Staff &amp; updates', 'start' => 10);
 
 		$this->controller->edit_page(1);
 
 		self::assertTrue($this->assigned_vars['S_EDIT_PAGE']);
+		$list_url = 'adm.php?i=pages&amp;status=published&amp;q=Staff%20%26%20updates&amp;start=10';
+		self::assertSame($list_url, $this->assigned_vars['U_BACK']);
+		self::assertSame($list_url . '&amp;page_id=1&amp;action=edit', $this->assigned_vars['U_ACTION']);
 		self::assertSame('title_1', $this->assigned_vars['PAGES_TITLE']);
 		self::assertSame('https://board.example.com/forum/', $this->assigned_vars['PAGES_ROUTE_URL']);
 		self::assertSame('page_1', $this->assigned_vars['PAGES_ROUTE']);
@@ -512,11 +666,12 @@ class admin_controller_test extends \phpbb_database_test_case
 	{
 		$this->post['submit'] = true;
 		$this->variables = $this->valid_page_data('page-1-updated', 'Updated 😀 Кириллица page');
+		$this->variables += array('status' => 'published', 'q' => 'Staff &amp; updates', 'start' => 10);
 		$this->route_cache->expects(self::once())->method('purge');
 		$this->log->expects(self::once())
 			->method('add')
 			->with('admin', 2, '127.0.0.1', 'ACP_PAGES_EDITED_LOG', self::isType('int'), array('Updated &#128512; &#1050;&#1080;&#1088;&#1080;&#1083;&#1083;&#1080;&#1094;&#1072; page'));
-		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully updated.|back:adm.php?i=pages');
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully updated.|back:adm.php?i=pages&amp;status=published&amp;q=Staff%20%26%20updates&amp;start=10');
 
 		$this->controller->edit_page(1);
 	}
@@ -540,21 +695,15 @@ class admin_controller_test extends \phpbb_database_test_case
 			->with('admin', 2, '127.0.0.1', 'ACP_PAGES_DELETED_LOG', self::isType('int'), array('Deleted &#128512; page'));
 		$this->route_cache->expects(self::once())->method('purge');
 
-		$this->controller->delete_page(1);
-
-		self::assertSame(3, $this->page_operator->get_total_pages());
-	}
-
-	public function test_delete_page_ajax_returns_json_response()
-	{
-		$this->ajax = true;
-
-		$this->controller->delete_page(1);
-
-		$response = json_response_test_double::get_data();
-		self::assertSame('Information', $response['MESSAGE_TITLE']);
-		self::assertSame('Page successfully deleted.', $response['MESSAGE_TEXT']);
-		self::assertSame(3, $response['REFRESH_DATA']['time']);
+		$this->setExpectedTriggerError(E_USER_NOTICE, 'Page successfully deleted.|back:adm.php?i=pages');
+		try
+		{
+			$this->controller->delete_page(1);
+		}
+		finally
+		{
+			self::assertSame(3, $this->page_operator->get_total_pages());
+		}
 	}
 
 	public function test_delete_page_reports_operator_failure()
@@ -563,8 +712,7 @@ class admin_controller_test extends \phpbb_database_test_case
 		$operator = $this->getMockBuilder(\phpbb\pages\operators\page::class)
 			->disableOriginalConstructor()
 			->getMock();
-		$operator->method('delete_page')
-			->willThrowException(new \OutOfBoundsException('PAGE_NOT_FOUND'));
+		$operator->method('delete_page')->willReturn(false);
 		$this->replace_controller_service('page_operator', $operator);
 		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages');
 
@@ -573,10 +721,10 @@ class admin_controller_test extends \phpbb_database_test_case
 
 	public function test_delete_page_reports_missing_page()
 	{
-		$this->ajax = true;
+		$this->variables = array('status' => 'published', 'q' => 'Search &amp; filter', 'start' => 10);
 		$this->log->expects(self::never())->method('add');
 		$this->route_cache->expects(self::never())->method('purge');
-		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages');
+		$this->setExpectedTriggerError(E_USER_WARNING, 'Page could not be deleted.|back:adm.php?i=pages&amp;status=published&amp;q=Search%20%26%20filter&amp;start=10');
 
 		$this->controller->delete_page(9999);
 	}

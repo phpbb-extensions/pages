@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset>
+	<table name="phpbb_pages">
+		<column>page_id</column>
+		<column>page_title</column>
+		<column>page_route</column>
+		<column>page_content</column>
+		<column>page_display</column>
+		<column>page_display_to_guests</column>
+		<!-- Filtered pagination crosses the search batch boundary. -->
+		<row>
+			<value>1</value>
+			<value>Filter sample 1</value>
+			<value>filter_sample_1</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>2</value>
+			<value>Filter sample 2</value>
+			<value>filter_sample_2</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>3</value>
+			<value>Filter sample 3</value>
+			<value>filter_sample_3</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>4</value>
+			<value>Filter sample 4</value>
+			<value>filter_sample_4</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>5</value>
+			<value>Filter sample 5</value>
+			<value>filter_sample_5</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>6</value>
+			<value>Filter sample 6</value>
+			<value>filter_sample_6</value>
+			<value><![CDATA[<t>Other content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>7</value>
+			<value>Filter sample 7</value>
+			<value>filter_sample_7</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>8</value>
+			<value>Filter sample 8</value>
+			<value>filter_sample_8</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>9</value>
+			<value>Filter sample 9</value>
+			<value>filter_sample_9</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>10</value>
+			<value>Filter sample 10</value>
+			<value>filter_sample_10</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>11</value>
+			<value>Filter sample 11</value>
+			<value>filter_sample_11</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>12</value>
+			<value>Filter sample 12</value>
+			<value>filter_sample_12</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>13</value>
+			<value>Filter sample 13</value>
+			<value>filter_sample_13</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>14</value>
+			<value>Filter sample 14</value>
+			<value>filter_sample_14</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>15</value>
+			<value>Filter sample 15</value>
+			<value>filter_sample_15</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>16</value>
+			<value>Filter sample 16</value>
+			<value>filter_sample_16</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>17</value>
+			<value>Filter sample 17</value>
+			<value>filter_sample_17</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>18</value>
+			<value>Filter sample 18</value>
+			<value>filter_sample_18</value>
+			<value><![CDATA[<t>Staff &amp; updates</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<!-- Store Unicode as literal character references for MSSQL. -->
+		<row>
+			<value>19</value>
+			<value>&amp;#927;&amp;#948;&amp;#951;&amp;#947;&amp;#972;&amp;#962;</value>
+			<value>greek_final_sigma</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>20</value>
+			<value>Stra&amp;#223;e directory</value>
+			<value>german_sharp_s</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>21</value>
+			<value>Cafe&amp;#769;</value>
+			<value>decomposed_accent</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>22</value>
+			<value>Padded search title</value>
+			<value>unicode_padding</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>23</value>
+			<value>STRA&amp;#7838;E guide</value>
+			<value>capital_sharp_s</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<row>
+			<value>24</value>
+			<value>&amp;#7312;</value>
+			<value>georgian_uppercase</value>
+			<value><![CDATA[<t>Sample content</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+		<!-- Body contains the boundary queries and the old 2,048-byte q value. -->
+		<row>
+			<value>25</value>
+			<value>Long search sample</value>
+			<value>long_search</value>
+			<value><![CDATA[<t>&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;&#28450;abcdefghi</t>]]></value>
+			<value>1</value>
+			<value>0</value>
+		</row>
+	</table>
+	<table name="phpbb_pages_pages_links">
+		<column>page_id</column>
+		<column>page_link_id</column>
+	</table>
+</dataset>
