@@ -25,6 +25,20 @@ class pages_functional_base extends \phpbb_functional_test_case
 		return array('phpbb/pages');
 	}
 
+	/**
+	* Set the test board's start date before the ACP login required to enable Pages.
+	*
+	* @param string $extension Extension name
+	* @return void
+	*/
+	public function install_ext($extension): void
+	{
+		$config = new \phpbb\config\db($this->get_db(), $this->get_cache_driver(), self::$config['table_prefix'] . 'config');
+		$config->set('board_startdate', time() - 86400);
+
+		parent::install_ext($extension);
+	}
+
 	protected function setUp(): void
 	{
 		parent::setUp();
